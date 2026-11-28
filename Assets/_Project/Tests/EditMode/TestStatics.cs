@@ -74,12 +74,30 @@ namespace FutharksAdventure.Tests
             return new Player(maxHealth, food, hatchets, visionRange, atkDmg);
         }
 
-        public static Creature CreateEnemy(
+        public static Enemy CreateEnemy(
             int maxHealth = 10,
             int visionRange = 6,
             int atkDmg = 3)
         {
             return new Enemy(maxHealth, visionRange, atkDmg);
+        }
+
+        /// <summary>
+        /// Toutes les probabilites valent 0 par defaut :
+        /// chaque test n'active que ce qu'il veut observer.
+        /// </summary>
+        public static EnemyBrainSettings CreateBrainSettings(
+            int strollForward = 0,
+            int strollLeftRight = 0,
+            int strollBackward = 0,
+            int strollStay = 0,
+            int chaseCloser = 0,
+            int chaseStay = 0,
+            int chaseFurther = 0)
+        {
+            return new EnemyBrainSettings(
+                strollForward, strollLeftRight, strollBackward, strollStay,
+                chaseCloser, chaseStay, chaseFurther);
         }
     }
 
@@ -122,12 +140,29 @@ namespace FutharksAdventure.Tests
             return world;
         }
 
-        /// <summary>Cree un ennemi et le place sur la carte.</summary>
-        public Creature PlaceEnemy(GridPosition position, int maxHealth = 10, int atkDmg = 3)
+        /// <summary>Cree un ennemi et le place sur la carte (sans cap : LastPosition == Position).</summary>
+        public Enemy PlaceEnemy(GridPosition position, int maxHealth = 10, int atkDmg = 3, int visionRange = 6)
         {
-            var enemy = TestFactory.CreateEnemy(maxHealth: maxHealth, atkDmg: atkDmg);
+            var enemy = TestFactory.CreateEnemy(maxHealth: maxHealth, visionRange: visionRange, atkDmg: atkDmg);
             Occupancy.Place(enemy, position);
             return enemy;
+        }
+
+        /// <summary>
+        /// Place un ennemi sur "from" puis le deplace sur "to" :
+        /// LastPosition = from, son cap est donc to - from.
+        /// </summary>
+        public Enemy PlaceEnemyWithHeading(GridPosition from, GridPosition to, int visionRange = 6)
+        {
+            var enemy = PlaceEnemy(from, visionRange: visionRange);
+            Occupancy.Move(enemy, to);
+            return enemy;
+        }
+
+        /// <summary>Cree le cerveau d'un ennemi, cible = le joueur du monde.</summary>
+        public StrollChaseBrain CreateBrain(Enemy enemy, EnemyBrainSettings settings, Random random)
+        {
+            return new StrollChaseBrain(enemy, Player, Grid, Occupancy, Resolver, random, settings);
         }
     }
 

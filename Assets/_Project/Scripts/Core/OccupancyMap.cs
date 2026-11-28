@@ -49,6 +49,7 @@ namespace FutharksAdventure.Core
 
             _occupancyDico[position] = entity;
             entity.Position = position;
+            entity.LastPosition = position;
         }
 
         /// <summary>
@@ -69,6 +70,7 @@ namespace FutharksAdventure.Core
             _occupancyDico.Remove(entity.Position);
             _occupancyDico[position] = entity;
 
+            entity.LastPosition = entity.Position;
             entity.Position = position;
         }
 
@@ -80,6 +82,14 @@ namespace FutharksAdventure.Core
             else if (IsOccupied(entity.Position))
                 throw new InvalidOperationException("l'entité fournie ne correspond pas à celle enregistrée sur cette position");
             else throw new InvalidOperationException("Il n'y a rien a enlever à cette position");
+        }
+
+        internal void Stay(Entity entity)
+        {
+            if (entity is null) throw new ArgumentNullException(nameof(entity));
+            if (GetEntity(entity.Position) != entity) throw new InvalidOperationException("l'entité fournie ne correspond pas à celle enregistrée sur cette position");
+
+            entity.LastPosition = entity.Position;
         }
     }
 }

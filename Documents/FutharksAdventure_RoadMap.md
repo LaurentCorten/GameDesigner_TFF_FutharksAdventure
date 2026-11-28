@@ -151,7 +151,7 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 ### 4.2 IA des ennemis (Core) - feature/enemy-ai
 - [x] WeightedRandom.TryPick (selection ponderee) : poids int, 0 valide, negatif = exception,
       liste vide ou total 0 = false
-- [ ] BFS : premier pas vers une cible, seuls les murs bloquent
+- [x] BFS : premier pas vers une cible, seuls les murs bloquent
 - [ ] IEnemyBrain (interface anticipee pour l'attaque a distance et le boss du palier 0.5) + cerveau Stroll/Chase ;
       (D) le joueur est-il une dependance du cerveau ou un parametre de Decide ?
 - [ ] Etat recalcule a chaque tour : Chase si le joueur est dans le carre de rayon VisionRange (murs ignores), sinon Stroll

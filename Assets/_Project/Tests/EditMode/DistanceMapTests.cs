@@ -41,71 +41,161 @@ namespace FutharksAdventure.Tests
             new[] { U, 0, 1, 2, U },   // y = 1
             new[] { U, U, U, U, U });  // y = 0
 
-        // --- GetDistanceToTarget ---
+        // --- Bake : distances ---
+
+        [Test]
+        public void Bake_Target_IsAtZero()
+        {
+            var map = DistanceMap.Bake(TestFloors.CreateRoom7x7(), P(4, 4));
+
+            Assert.That(map.GetTileValue(P(4, 4)), Is.EqualTo(0));
+        }
+
+        [TestCase(4, 7, 3)] // tout droit au nord
+        [TestCase(7, 7, 6)] // coin : 3 + 3
+        [TestCase(1, 1, 6)] // coin oppose
+        [TestCase(5, 4, 1)] // voisine directe
+        public void Bake_OpenRoom_EqualsStepCount(int x, int y, int expected)
+        {
+            var map = DistanceMap.Bake(TestFloors.CreateRoom7x7(), P(4, 4));
+
+            Assert.That(map.GetTileValue(P(x, y)), Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void Bake_Corridor_CountsSteps()
+        {
+            var map = DistanceMap.Bake(TestFloors.CreateCorridor3x1(), P(1, 1));
+
+            Assert.That(map.GetTileValue(P(3, 1)), Is.EqualTo(2));
+        }
+
+        [Test]
+        public void Bake_WallInTheWay_GoesAround()
+        {
+            // (2,1) -> (2,7) : 6, -> (6,7) : 4, -> (6,1) : 6  => 16
+            var map = DistanceMap.Bake(TestFloors.CreateRoom7x7SplitByWall(), P(6, 1));
+
+            Assert.That(map.GetTileValue(P(2, 1)), Is.EqualTo(16));
+        }
+
+        // --- Bake : cases inaccessibles ---
+
+        [Test]
+        public void Bake_WallTile_IsUnreachable()
+        {
+            var map = DistanceMap.Bake(TestFloors.CreateRoom7x7SplitByWall(), P(6, 1));
+
+            Assert.That(map.GetTileValue(P(4, 3)), Is.EqualTo(U));
+        }
+
+        [Test]
+        public void Bake_EmptyTile_IsUnreachable()
+        {
+            var map = DistanceMap.Bake(TestFloors.CreateCorridor3x1(), P(1, 1));
+
+            Assert.That(map.GetTileValue(P(0, 0)), Is.EqualTo(U));
+        }
+
+        [Test]
+        public void Bake_UnconnectedRoom_IsUnreachable()
+        {
+            var map = DistanceMap.Bake(TestFloors.CreateTwoUnconnectedRooms(), P(2, 2));
+
+            Assert.That(map.GetTileValue(P(6, 2)), Is.EqualTo(U));
+        }
+
+        // --- Bake : gardes ---
+
+        [Test]
+        public void Bake_TargetOnWall_Throws()
+        {
+            Assert.That(() => DistanceMap.Bake(TestFloors.CreateRoom7x7(), P(0, 0)),
+                Throws.TypeOf<ArgumentException>());
+        }
+
+        [Test]
+        public void Bake_TargetOutsideGrid_Throws()
+        {
+            Assert.That(() => DistanceMap.Bake(TestFloors.CreateRoom7x7(), P(-1, -1)),
+                Throws.TypeOf<ArgumentException>());
+        }
+
+        [Test]
+        public void Bake_NullGrid_Throws()
+        {
+            Assert.That(() => DistanceMap.Bake(null, P(4, 4)),
+                Throws.TypeOf<ArgumentNullException>());
+        }
+
+        // --- GetTileValue ---
 
         [TestCase(2, 2, 0)]
         [TestCase(2, 3, 1)]
         [TestCase(1, 3, 2)]
-        public void GetDistanceToTarget_ReturnsStoredValue(int x, int y, int expected)
+        public void GetTileValue_ReturnsStoredValue(int x, int y, int expected)
         {
-            Assert.That(RoomMap().GetDistanceToTarget(P(x, y)), Is.EqualTo(expected));
+            Assert.That(RoomMap().GetTileValue(P(x, y)), Is.EqualTo(expected));
         }
 
         [Test]
-        public void GetDistanceToTarget_UnreachableTile_ReturnsUnreachable()
+        public void GetTileValue_UnreachableTile_ReturnsUnreachable()
         {
-            Assert.That(RoomMap().GetDistanceToTarget(P(0, 0)), Is.EqualTo(U));
+            Assert.That(RoomMap().GetTileValue(P(0, 0)), Is.EqualTo(U));
         }
 
         [TestCase(-1, 0)]
         [TestCase(0, -1)]
         [TestCase(5, 0)]
         [TestCase(0, 3)]
-        public void GetDistanceToTarget_OutsideMap_Throws(int x, int y)
+        public void GetTileValue_OutsideMap_Throws(int x, int y)
         {
-            Assert.That(() => CorridorMap().GetDistanceToTarget(P(x, y)),
+            Assert.That(() => CorridorMap().GetTileValue(P(x, y)),
                 Throws.TypeOf<ArgumentOutOfRangeException>());
         }
 
-        // --- GetApproachingDirections : directions renvoyées ---
+        // --- GetDirectionsValues : contenu ---
 
-        [Test]
-        public void GetApproachingDirections_StraightLine_SingleDirection()
+        [Test] // les 4 cardinales, dans l'ordre de AllCardinals, U compris, jamais None
+        public void GetDirectionsValues_ReturnsAllDirectionsInOrderWithTheirValues()
         {
-            // (3,1) est à 2 : seule la voisine Ouest (2,1) est à 1
-            Assert.That(CorridorMap().GetApproachingDirections(P(3, 1)),
-                Is.EquivalentTo(new[] { Direction.West }));
+            // (1,3) : Nord (1,4) = U, Est (2,3) = 1, Sud (1,2) = 1, Ouest (0,3) = U
+            Assert.That(RoomMap().GetDirectionsValues(P(1, 3)), Is.EqualTo(new[]
+            {
+                (Direction.None, 2),
+                (Direction.North, U),
+                (Direction.East, 1),
+                (Direction.South, 1),
+                (Direction.West, U)
+            }));
         }
 
         [Test]
-        public void GetApproachingDirections_Corner_TwoDirections()
+        public void GetDirectionsValues_Corridor_ShowsCloserAndFurther()
         {
-            // (1,3) est à 2 : Est (2,3) et Sud (1,2) sont à 1
-            Assert.That(RoomMap().GetApproachingDirections(P(1, 3)),
-                Is.EquivalentTo(new[] { Direction.East, Direction.South }));
+            // (2,1) est a 1 : Ouest (1,1) = 0 (la cible), Est (3,1) = 2
+            Assert.That(CorridorMap().GetDirectionsValues(P(2, 1)), Is.EqualTo(new[]
+            {
+                (Direction.None, 1),
+                (Direction.North, U),
+                (Direction.East, 2),
+                (Direction.South, U),
+                (Direction.West, 0)
+            }));
+        }
+
+        // --- GetDirectionsValues : erreurs ---
+        [Test]
+        public void GetDirectionsValues_FromTarget_Throws()
+        {
+            Assert.That(() => RoomMap().GetDirectionsValues(P(2, 2)),
+                Throws.TypeOf<ArgumentException>());
         }
 
         [Test]
-        public void GetApproachingDirections_NeverReturnsFartherNeighbor()
+        public void GetDirectionsValues_FromUnreachableTile_Throws()
         {
-            // (2,1) est à 1 : Ouest (1,1) est à 0, Est (3,1) est à 2 et ne doit pas sortir
-            Assert.That(CorridorMap().GetApproachingDirections(P(2, 1)),
-                Is.EquivalentTo(new[] { Direction.West }));
-        }
-
-        [Test]
-        public void GetApproachingDirections_AtDistanceOne_PointsToTarget()
-        {
-            // (2,3) est à 1 : la seule voisine à 0 est la cible, au Sud
-            Assert.That(RoomMap().GetApproachingDirections(P(2, 3)),
-                Is.EquivalentTo(new[] { Direction.South }));
-        }
-
-        // --- GetApproachingDirections : erreurs ---
-        [Test]
-        public void GetApproachingDirections_FromUnreachableTile_Throws()
-        {
-            // (3,3) est inaccessible, alors que ses voisines (2,3) et (3,2) sont à 1
+            // (3,3) est U, ses voisines Ouest (2,3) et Sud (3,2) sont a 1
             var map = FromRows(
                 new[] { U, U, U, U, U },
                 new[] { U, 2, 1, U, U },
@@ -113,37 +203,29 @@ namespace FutharksAdventure.Tests
                 new[] { U, 2, 1, 2, U },
                 new[] { U, U, U, U, U });
 
-            Assert.That(() => map.GetApproachingDirections(P(3, 3)),
-                Throws.TypeOf<ArgumentException>());
-        }
-
-
-        [Test]
-        public void GetApproachingDirections_OnTarget_Throws()
-        {
-            Assert.That(() => RoomMap().GetApproachingDirections(P(2, 2)),
+            Assert.That(() => map.GetDirectionsValues(P(3, 3)),
                 Throws.TypeOf<ArgumentException>());
         }
 
         [TestCase(-1, 2)]
         [TestCase(5, 2)]
-        public void GetApproachingDirections_FromOutsideMap_Throws(int x, int y)
+        public void GetDirectionsValues_FromOutsideMap_Throws(int x, int y)
         {
-            Assert.That(() => RoomMap().GetApproachingDirections(P(x, y)),
+            Assert.That(() => RoomMap().GetDirectionsValues(P(x, y)),
                 Throws.TypeOf<ArgumentOutOfRangeException>());
         }
 
         [Test]
-        public void GetApproachingDirections_ReachableTileOnBorder_Throws()
+        public void GetDirectionsValues_TileOnBorder_Throws()
         {
-            // (0,1) est accessible (distance 1) mais au bord : sa voisine Ouest (-1,1) est hors carte.
+            // (0,1) est au bord : sa voisine Ouest (-1,1) est hors carte.
             // Le générateur entoure toujours le sol de murs : ce cas révèle un bug.
             var map = FromRows(
                 new[] { U, U, U },
                 new[] { 1, 0, U },
                 new[] { U, U, U });
 
-            Assert.That(() => map.GetApproachingDirections(P(0, 1)),
+            Assert.That(() => map.GetDirectionsValues(P(0, 1)),
                 Throws.TypeOf<ArgumentOutOfRangeException>());
         }
 
