@@ -8,9 +8,9 @@ namespace FutharksAdventure.Core
     public class DistanceMap
     {
         public const int UNREACHABLE = -1;
-        private int[,] _distances;
-        private int _mapHeight;
-        private int _mapWidth;
+        private readonly int[,] _distances;
+        private readonly int _mapHeight;
+        private readonly int _mapWidth;
 
         internal DistanceMap(int[,] distances)
         {
@@ -83,7 +83,7 @@ namespace FutharksAdventure.Core
             if (_distances[moverPosition.X, moverPosition.Y] <= 0) throw new ArgumentException(nameof(moverPosition));
 
             int current = _distances[moverPosition.X, moverPosition.Y];
-            List<(Direction, int)> directionsAndValues= new() {(Direction.None, current)};
+            List<(Direction, int)> directionsAndValues= new(5) {(Direction.None, current)};
 
             foreach(Direction dir in DirectionExtensions.AllCardinals)
             {

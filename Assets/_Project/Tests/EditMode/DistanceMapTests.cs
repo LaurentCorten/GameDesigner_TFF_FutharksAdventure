@@ -156,7 +156,7 @@ namespace FutharksAdventure.Tests
 
         // --- GetDirectionsValues : contenu ---
 
-        [Test] // les 4 cardinales, dans l'ordre de AllCardinals, U compris, jamais None
+        [Test]
         public void GetDirectionsValues_ReturnsAllDirectionsInOrderWithTheirValues()
         {
             // (1,3) : Nord (1,4) = U, Est (2,3) = 1, Sud (1,2) = 1, Ouest (0,3) = U

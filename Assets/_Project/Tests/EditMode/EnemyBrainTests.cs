@@ -10,7 +10,7 @@ namespace FutharksAdventure.Tests
     /// En Stroll, le joueur est loin (7,7) et l'ennemi a une vue de 1.
     /// Contrat : UN seul random.Next par Decide (un seul tirage pondere).
     /// </summary>
-    public class StrollChaseBrainTests
+    public class EnemyBrainTests
     {
         private const int SHORT_SIGHT = 1;
         private static readonly GridPosition FarPlayer = new GridPosition(7, 7);
@@ -60,16 +60,16 @@ namespace FutharksAdventure.Tests
         }
 
         // =========================================================
-        // Interface et absence d'effet de bord
+        // Self et absence d'effet de bord
         // =========================================================
 
         [Test]
-        public void Brain_IsAnEnemyBrain_AndExposesItsEnemy()
+        public void Brain_ExposesItsEnemy()
         {
             var world = Room(FarPlayer);
             var enemy = world.PlaceEnemy(P(3, 3));
 
-            IEnemyBrain brain = world.CreateBrain(enemy, TestFactory.CreateBrainSettings(), new FakeRandom(0));
+            EnemyBrain brain = world.CreateBrain(enemy, TestFactory.CreateBrainSettings(), new FakeRandom(0));
 
             Assert.That(brain.Self, Is.SameAs(enemy));
         }
@@ -475,7 +475,7 @@ namespace FutharksAdventure.Tests
         }
 
         // =========================================================
-        // Gardes du constructeur
+        // Gardes du constructeur (settings est une struct : jamais null)
         // =========================================================
 
         private TestWorld _guardWorld;
@@ -494,7 +494,7 @@ namespace FutharksAdventure.Tests
         public void Constructor_NullSelf_Throws()
         {
             var w = _guardWorld;
-            Assert.That(() => new StrollChaseBrain(null, w.Player, w.Grid, w.Occupancy, w.Resolver, new FakeRandom(0), _guardSettings),
+            Assert.That(() => new EnemyBrain(null, w.Player, w.Grid, w.Occupancy, w.Resolver, new FakeRandom(0), _guardSettings),
                 Throws.TypeOf<ArgumentNullException>());
         }
 
@@ -502,7 +502,7 @@ namespace FutharksAdventure.Tests
         public void Constructor_NullTarget_Throws()
         {
             var w = _guardWorld;
-            Assert.That(() => new StrollChaseBrain(_guardEnemy, null, w.Grid, w.Occupancy, w.Resolver, new FakeRandom(0), _guardSettings),
+            Assert.That(() => new EnemyBrain(_guardEnemy, null, w.Grid, w.Occupancy, w.Resolver, new FakeRandom(0), _guardSettings),
                 Throws.TypeOf<ArgumentNullException>());
         }
 
@@ -510,7 +510,7 @@ namespace FutharksAdventure.Tests
         public void Constructor_NullGrid_Throws()
         {
             var w = _guardWorld;
-            Assert.That(() => new StrollChaseBrain(_guardEnemy, w.Player, null, w.Occupancy, w.Resolver, new FakeRandom(0), _guardSettings),
+            Assert.That(() => new EnemyBrain(_guardEnemy, w.Player, null, w.Occupancy, w.Resolver, new FakeRandom(0), _guardSettings),
                 Throws.TypeOf<ArgumentNullException>());
         }
 
@@ -518,7 +518,7 @@ namespace FutharksAdventure.Tests
         public void Constructor_NullOccupancyMap_Throws()
         {
             var w = _guardWorld;
-            Assert.That(() => new StrollChaseBrain(_guardEnemy, w.Player, w.Grid, null, w.Resolver, new FakeRandom(0), _guardSettings),
+            Assert.That(() => new EnemyBrain(_guardEnemy, w.Player, w.Grid, null, w.Resolver, new FakeRandom(0), _guardSettings),
                 Throws.TypeOf<ArgumentNullException>());
         }
 
@@ -526,7 +526,7 @@ namespace FutharksAdventure.Tests
         public void Constructor_NullResolver_Throws()
         {
             var w = _guardWorld;
-            Assert.That(() => new StrollChaseBrain(_guardEnemy, w.Player, w.Grid, w.Occupancy, null, new FakeRandom(0), _guardSettings),
+            Assert.That(() => new EnemyBrain(_guardEnemy, w.Player, w.Grid, w.Occupancy, null, new FakeRandom(0), _guardSettings),
                 Throws.TypeOf<ArgumentNullException>());
         }
 
@@ -534,15 +534,7 @@ namespace FutharksAdventure.Tests
         public void Constructor_NullRandom_Throws()
         {
             var w = _guardWorld;
-            Assert.That(() => new StrollChaseBrain(_guardEnemy, w.Player, w.Grid, w.Occupancy, w.Resolver, null, _guardSettings),
-                Throws.TypeOf<ArgumentNullException>());
-        }
-
-        [Test]
-        public void Constructor_NullSettings_Throws()
-        {
-            var w = _guardWorld;
-            Assert.That(() => new StrollChaseBrain(_guardEnemy, w.Player, w.Grid, w.Occupancy, w.Resolver, new FakeRandom(0), null),
+            Assert.That(() => new EnemyBrain(_guardEnemy, w.Player, w.Grid, w.Occupancy, w.Resolver, null, _guardSettings),
                 Throws.TypeOf<ArgumentNullException>());
         }
     }

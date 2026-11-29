@@ -2,6 +2,7 @@
 
 
 using System;
+using System.Collections.Generic;
 
 namespace FutharksAdventure.Core
 {
@@ -11,6 +12,8 @@ namespace FutharksAdventure.Core
         private readonly IntentResolver _resolver;
         private readonly EventBus _eventBus;
         private readonly DamageHandler _damageHandler;
+
+        private List<EnemyBrain> _inMapNpcs = new List<EnemyBrain>();
 
         public TurnManager(Player player, IntentResolver resolver, EventBus eventBus, DamageHandler damageHandler)
         {
@@ -62,7 +65,27 @@ namespace FutharksAdventure.Core
         private void ExecuteTurn()
         {
             ConsumeTurnCost();
+
+            foreach (EnemyBrain enemyBrain in _inMapNpcs)
+            {
+                if (enemyBrain.Self.IsDead)
+                    continue;
+
+                HandleEnemyAction(enemyBrain);
+            }
+
+            // TODO: Clean _inMapNpcs des deads sur le tour
             _eventBus.Publish(new TurnResolved());
+        }
+
+        private bool HandleEnemyAction(EnemyBrain enemyBrain)
+        {
+            if (enemyBrain is null) throw new ArgumentNullException(nameof(enemyBrain));
+
+            GameAction action = enemyBrain.Decide();
+            action.TryExecute();
+
+            return true;
         }
 
         private void ConsumeTurnCost()

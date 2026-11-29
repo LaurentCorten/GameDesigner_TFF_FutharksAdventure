@@ -160,9 +160,9 @@ namespace FutharksAdventure.Tests
         }
 
         /// <summary>Cree le cerveau d'un ennemi, cible = le joueur du monde.</summary>
-        public StrollChaseBrain CreateBrain(Enemy enemy, EnemyBrainSettings settings, Random random)
+        public EnemyBrain CreateBrain(Enemy enemy, EnemyBrainSettings settings, Random random)
         {
-            return new StrollChaseBrain(enemy, Player, Grid, Occupancy, Resolver, random, settings);
+            return new EnemyBrain(enemy, Player, Grid, Occupancy, Resolver, random, settings);
         }
     }
 
