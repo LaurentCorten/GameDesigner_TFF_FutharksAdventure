@@ -25,7 +25,7 @@ namespace FutharksAdventure.Tests
             _player = _world.Player;
             _resolver = _world.Resolver;
             _damageHandler = _world.DamageHandler;
-            _turnManager = _world.TurnManager;
+            _turnManager = _world.TurnManager; // aucun ennemi actif : les PlaceEnemy ci-dessous restent inertes
         }
 
         [Test]
@@ -73,30 +73,55 @@ namespace FutharksAdventure.Tests
             Assert.That(log, Is.EqualTo(new[] { "moved", "turn" }));
         }
 
+        // =========================================================
+        // Gardes du constructeur
+        // =========================================================
+
         [Test]
         public void Constructor_NullPlayer_Throws()
         {
-            Assert.Throws<ArgumentNullException>(() => new TurnManager(null, _resolver, _bus, _damageHandler));
+            Assert.That(() => new TurnManager(null, _resolver, _bus, _damageHandler, new List<EnemyBrain>()),
+                Throws.TypeOf<ArgumentNullException>());
         }
 
         [Test]
         public void Constructor_NullResolver_Throws()
         {
-            Assert.Throws<ArgumentNullException>(() => new TurnManager(_player, null, _bus, _damageHandler));
+            Assert.That(() => new TurnManager(_player, null, _bus, _damageHandler, new List<EnemyBrain>()),
+                Throws.TypeOf<ArgumentNullException>());
         }
 
         [Test]
         public void Constructor_NullEventBus_Throws()
         {
-            Assert.Throws<ArgumentNullException>(() => new TurnManager(_player, _resolver, null, _damageHandler));
+            Assert.That(() => new TurnManager(_player, _resolver, null, _damageHandler, new List<EnemyBrain>()),
+                Throws.TypeOf<ArgumentNullException>());
         }
 
         [Test]
         public void Constructor_NullDamageHandler_Throws()
         {
-            Assert.That(() => new TurnManager(_player, _resolver, _bus, null),
+            Assert.That(() => new TurnManager(_player, _resolver, _bus, null, new List<EnemyBrain>()),
                 Throws.TypeOf<ArgumentNullException>());
         }
+
+        [Test]
+        public void Constructor_NullEnemyBrains_Throws()
+        {
+            Assert.That(() => new TurnManager(_player, _resolver, _bus, _damageHandler, null),
+                Throws.TypeOf<ArgumentNullException>());
+        }
+
+        [Test] // un étage sans ennemi est valide
+        public void Constructor_EmptyEnemyBrains_DoesNotThrow()
+        {
+            Assert.That(() => new TurnManager(_player, _resolver, _bus, _damageHandler, new List<EnemyBrain>()),
+                Throws.Nothing);
+        }
+
+        // =========================================================
+        // Attaque du joueur (ennemis inertes)
+        // =========================================================
 
         [Test]
         public void SubmitMove_TowardEnemy_ReturnsTrueAndPlayerStays()

@@ -1,5 +1,7 @@
 using FutharksAdventure.Core;
+using NUnit.Framework;
 using System;
+using System.Collections.Generic;
 using Unity.Cinemachine;
 using UnityEngine;
 
@@ -34,6 +36,7 @@ namespace FutharksAdventure.Game
         private InputController _inputController;
         private DamageHandler _damageHandler;
         private TargetSelector _targetSelector;
+        private List<EnemyBrain> _enemyBrains;
 
 
         private void Awake()
@@ -47,7 +50,8 @@ namespace FutharksAdventure.Game
             _floorGrid = BuildTestFloor();
             _targetSelector = new TargetSelector(_floorGrid, _occupancyMap);
             _intentResolver = new IntentResolver(_floorGrid, _occupancyMap, _eventBus, _damageHandler, _targetSelector);
-            _turnManager = new TurnManager(_player, _intentResolver, _eventBus, _damageHandler);
+            //TODO: assigner _enemyBrains
+            _turnManager = new TurnManager(_player, _intentResolver, _eventBus, _damageHandler, _enemyBrains);
             _inputController = new InputController(_inputMap, _turnManager);
             _playerStatsDisplay.Init(_eventBus, _player);
 
