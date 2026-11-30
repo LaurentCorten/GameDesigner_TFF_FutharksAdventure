@@ -168,7 +168,7 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
       EnemyBrainSettings, EnemyBrain (detection, attaque, proportions exactes, cases occupees, cap)
 - Reportes : BrainContext (behaviours sans etat, crees une seule fois) ; migration des gardes vers Guard (Phase 9)
 
-### 4.3 Tour des ennemis (Core) - feature/enemy-turn
+### 4.3 Tour des ennemis (Core) - feature/enemy-turn [termine]
 - [x] Phase ennemie dans le TurnManager : Decide() puis TryExecute() pour chaque cerveau, dans l'ordre de la liste
 - [x] Bootstrap : instance de System.Random, un EnemyBrain par ennemi (EnemyBrainSettings par defaut via MockEnemyConfig)
 - [x] (D) Reconfirmer la gestion provisoire de l'echec d'une action ennemie (voir 4.1)
@@ -178,10 +178,10 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 - [x] (T) Conflit de case : le premier de la liste gagne
 
 ### 4.4 Mort des ennemis - feature/enemy-views
-- [ ] CreatureDied publie par le DamageHandler pour les non-joueurs
+- [x] CreatureDied publie par le DamageHandler pour les non-joueurs
       (ApplyDamage retire deja la creature de l'OccupancyMap) ; points de score en Phase 8
-- [ ] EntityView reutilisee pour les ennemis : apparition, deplacement, disparition a la mort
-- [ ] (T) CreatureDied publie une seule fois, jamais pour le joueur
+- [x] EntityView reutilisee pour les ennemis : apparition, deplacement, disparition a la mort
+- [x] (T) CreatureDied publie une seule fois, jamais pour le joueur
 
 ### 4.5 Donnees des ennemis - feature/enemy-data
 - [ ] EnemyConfig (SO, un asset par monstre) : nom, PV, degats, VisionRange, les 7 probabilites ([Range(0,100)]),
