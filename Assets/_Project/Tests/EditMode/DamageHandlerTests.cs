@@ -63,11 +63,13 @@ namespace FutharksAdventure.Tests
             Assert.That(_enemy.CurrentHealth, Is.EqualTo(0));
         }
 
-        [Test] // coup valide sans degats : retour visuel necessaire
+        [Test] // coup valide sans dégâts : retour visuel nécessaire, mais pas de mort
         public void ApplyDamage_Zero_PublishesHealthChangedAndChangesNothing()
         {
             HealthChanged? received = null;
+            int enemyDeaths = 0;
             _bus.Subscribe<HealthChanged>(e => received = e);
+            _bus.Subscribe<EnemyDied>(_ => enemyDeaths++);
 
             _damageHandler.ApplyDamage(_enemy, 0);
 
@@ -76,23 +78,27 @@ namespace FutharksAdventure.Tests
             Assert.That(received.Value.Amount, Is.EqualTo(0));
             Assert.That(_enemy.CurrentHealth, Is.EqualTo(10));
             Assert.That(_enemy.IsDead, Is.False);
+            Assert.That(enemyDeaths, Is.EqualTo(0));
         }
 
         [Test]
-        public void ApplyDamage_Survives_StaysOnMapAndNoPlayerDied()
+        public void ApplyDamage_Survives_StaysOnMapAndNoDeathEvent()
         {
-            bool died = false;
-            _bus.Subscribe<PlayerDied>(_ => died = true);
+            bool playerDied = false;
+            int enemyDeaths = 0;
+            _bus.Subscribe<PlayerDied>(_ => playerDied = true);
+            _bus.Subscribe<EnemyDied>(_ => enemyDeaths++);
 
             _damageHandler.ApplyDamage(_player, 3);
             _damageHandler.ApplyDamage(_enemy, 3);
 
-            Assert.That(died, Is.False);
+            Assert.That(playerDied, Is.False);
+            Assert.That(enemyDeaths, Is.EqualTo(0));
             Assert.That(_occupancy.GetEntity(PlayerCell), Is.SameAs(_player));
             Assert.That(_occupancy.GetEntity(EnemyCell), Is.SameAs(_enemy));
         }
 
-        // --- Mort d'un non-joueur ---
+        // --- Mort d'un ennemi ---
 
         [Test]
         public void ApplyDamage_KillsEnemy_RemovesItFromMap()
@@ -115,6 +121,65 @@ namespace FutharksAdventure.Tests
             Assert.That(_occupancy.GetEntity(PlayerCell), Is.SameAs(_player));
         }
 
+        [Test]
+        public void ApplyDamage_KillsEnemy_PublishesEnemyDiedOnceWithSameInstance()
+        {
+            var received = new List<EnemyDied>();
+            _bus.Subscribe<EnemyDied>(e => received.Add(e));
+
+            _damageHandler.ApplyDamage(_enemy, 10);
+
+            Assert.That(received.Count, Is.EqualTo(1));
+            Assert.That(received[0].Enemy, Is.SameAs(_enemy));
+        }
+
+        [Test] // overkill : une seule mort, même avec un gros coup
+        public void ApplyDamage_KillsEnemyWithOverkill_PublishesEnemyDiedOnce()
+        {
+            int enemyDeaths = 0;
+            _bus.Subscribe<EnemyDied>(_ => enemyDeaths++);
+
+            _damageHandler.ApplyDamage(_enemy, 25);
+
+            Assert.That(enemyDeaths, Is.EqualTo(1));
+        }
+
+        [Test] // d'abord le coup, ensuite la mort
+        public void ApplyDamage_KillsEnemy_HealthChangedBeforeEnemyDied()
+        {
+            var log = new List<string>();
+            _bus.Subscribe<HealthChanged>(_ => log.Add("health"));
+            _bus.Subscribe<EnemyDied>(_ => log.Add("died"));
+
+            _damageHandler.ApplyDamage(_enemy, 10);
+
+            Assert.That(log, Is.EqualTo(new[] { "health", "died" }));
+        }
+
+        [Test] // à la réception de EnemyDied, le monde est déjà cohérent : la case est libre (futur drop)
+        public void ApplyDamage_KillsEnemy_TileAlreadyFreeWhenEnemyDiedIsReceived()
+        {
+            bool? occupiedAtPublish = null;
+            _bus.Subscribe<EnemyDied>(_ => occupiedAtPublish = _occupancy.IsOccupied(EnemyCell));
+
+            _damageHandler.ApplyDamage(_enemy, 10);
+
+            Assert.That(occupiedAtPublish.HasValue, Is.True, "EnemyDied n'a pas été publié");
+            Assert.That(occupiedAtPublish.Value, Is.False);
+        }
+
+        [Test] // contrat du point 3 : l'instance morte reste lisible, sa position est la case de sa mort
+        public void ApplyDamage_KillsEnemy_EnemyKeepsDeathPosition()
+        {
+            GridPosition? positionAtPublish = null;
+            _bus.Subscribe<EnemyDied>(e => positionAtPublish = e.Enemy.Position);
+
+            _damageHandler.ApplyDamage(_enemy, 10);
+
+            Assert.That(positionAtPublish, Is.EqualTo(EnemyCell));
+            Assert.That(_enemy.Position, Is.EqualTo(EnemyCell));
+        }
+
         // --- Mort du joueur ---
 
         [Test]
@@ -127,6 +192,17 @@ namespace FutharksAdventure.Tests
 
             Assert.That(_player.IsDead, Is.True);
             Assert.That(deaths, Is.EqualTo(1));
+        }
+
+        [Test] // les deux événements n'ont pas le même public
+        public void ApplyDamage_KillsPlayer_NoEnemyDied()
+        {
+            int enemyDeaths = 0;
+            _bus.Subscribe<EnemyDied>(_ => enemyDeaths++);
+
+            _damageHandler.ApplyDamage(_player, 10);
+
+            Assert.That(enemyDeaths, Is.EqualTo(0));
         }
 
         [Test]
@@ -151,15 +227,28 @@ namespace FutharksAdventure.Tests
 
         // --- Bugs et gardes ---
 
-        [Test] // cible deja morte = bug
-        public void ApplyDamage_AlreadyDead_ThrowsAndPublishesNothing()
+        [Test] // cible déjà morte = bug
+        public void ApplyDamage_PlayerAlreadyDead_ThrowsAndPublishesNothing()
         {
             _damageHandler.ApplyDamage(_player, 10);
             bool published = false;
             _bus.Subscribe<HealthChanged>(_ => published = true);
             _bus.Subscribe<PlayerDied>(_ => published = true);
+            _bus.Subscribe<EnemyDied>(_ => published = true);
 
             Assert.That(() => _damageHandler.ApplyDamage(_player, 1), Throws.TypeOf<InvalidOperationException>());
+            Assert.That(published, Is.False);
+        }
+
+        [Test] // ennemi déjà mort (déjà retiré de la carte) = bug, pas de seconde mort
+        public void ApplyDamage_EnemyAlreadyDead_ThrowsAndPublishesNothing()
+        {
+            _damageHandler.ApplyDamage(_enemy, 10);
+            bool published = false;
+            _bus.Subscribe<HealthChanged>(_ => published = true);
+            _bus.Subscribe<EnemyDied>(_ => published = true);
+
+            Assert.That(() => _damageHandler.ApplyDamage(_enemy, 1), Throws.TypeOf<InvalidOperationException>());
             Assert.That(published, Is.False);
         }
 

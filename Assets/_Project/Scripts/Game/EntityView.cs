@@ -1,6 +1,7 @@
 using FutharksAdventure.Core;
 using UnityEngine;
 
+
 namespace FutharksAdventure.Game
 {
     public class EntityView : MonoBehaviour
@@ -18,6 +19,7 @@ namespace FutharksAdventure.Game
             _gridView = gridView;
 
             _eventBus.Subscribe<EntityMoved>(OnEntityMoved);
+            _eventBus.Subscribe<EnemyDied>(OnEnemyDied);
             SetPosition();
         }
 
@@ -25,10 +27,12 @@ namespace FutharksAdventure.Game
         private void OnEnable()
         {
             _eventBus?.Subscribe<EntityMoved>(OnEntityMoved);
+            _eventBus?.Subscribe<EnemyDied>(OnEnemyDied);
             SetPosition();
         }
         private void OnDisable()
         {
+            _eventBus?.Unsubscribe<EnemyDied>(OnEnemyDied);
             _eventBus?.Unsubscribe<EntityMoved>(OnEntityMoved);
         }
 
@@ -37,6 +41,12 @@ namespace FutharksAdventure.Game
         {
             if(evt.Entity == _entity)
                 SetPosition();
+        }
+
+        private void OnEnemyDied(EnemyDied evt) // TEMPORARY
+        {
+            if (evt.Enemy == _entity)
+                Destroy(gameObject);
         }
 
         private void SetPosition()

@@ -48,4 +48,14 @@ namespace FutharksAdventure.Core
     }
 
     public readonly struct PlayerDied { }
+
+    public readonly struct EnemyDied
+    {
+        public Enemy Enemy { get; }
+
+        public EnemyDied(Enemy enemy)
+        {
+            Enemy = enemy;
+        }
+    }
 }
