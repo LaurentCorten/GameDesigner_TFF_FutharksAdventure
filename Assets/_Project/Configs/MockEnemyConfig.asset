@@ -15,3 +15,10 @@ MonoBehaviour:
   _maxHealth: 5
   _visionRange: 6
   _attackDamage: 4
+  _strollForwardProbability: 80
+  _strollEachSideProbability: 8
+  _strollBackwardProbability: 2
+  _strollStayProbability: 2
+  _chaseCloserProbability: 95
+  _chaseStayProbability: 4
+  _chaseFurtherProbability: 1

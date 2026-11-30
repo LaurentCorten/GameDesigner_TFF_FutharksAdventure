@@ -169,13 +169,13 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 - Reportes : BrainContext (behaviours sans etat, crees une seule fois) ; migration des gardes vers Guard (Phase 9)
 
 ### 4.3 Tour des ennemis (Core) - feature/enemy-turn
-- [ ] Phase ennemie dans le TurnManager : Decide() puis TryExecute() pour chaque cerveau, dans l'ordre de la liste
-- [ ] Bootstrap : instance de System.Random, un EnemyBrain par ennemi (EnemyBrainSettings par defaut via MockEnemyConfig)
-- [ ] (D) Reconfirmer la gestion provisoire de l'echec d'une action ennemie (voir 4.1)
-- [ ] (T) Les ennemis jouent apres le cout du tour et avant TurnResolved ; aucun ennemi ne joue si l'action du joueur est refusee
-- [ ] (T) Deux ennemis frappent un joueur mourant dans le meme tour : un seul PlayerDied (condition = passage vivant -> mort)
-- [ ] (T) Ennemi mort en cours de tour : saute, puis purge de la liste
-- [ ] (T) Conflit de case : le premier de la liste gagne
+- [x] Phase ennemie dans le TurnManager : Decide() puis TryExecute() pour chaque cerveau, dans l'ordre de la liste
+- [x] Bootstrap : instance de System.Random, un EnemyBrain par ennemi (EnemyBrainSettings par defaut via MockEnemyConfig)
+- [x] (D) Reconfirmer la gestion provisoire de l'echec d'une action ennemie (voir 4.1)
+- [x] (T) Les ennemis jouent apres le cout du tour et avant TurnResolved ; aucun ennemi ne joue si l'action du joueur est refusee
+- [x] (T) Deux ennemis frappent un joueur mourant dans le meme tour : un seul PlayerDied (condition = passage vivant -> mort)
+- [x] (T) Ennemi mort en cours de tour : saute, puis purge de la liste
+- [x] (T) Conflit de case : le premier de la liste gagne
 
 ### 4.4 Mort des ennemis - feature/enemy-views
 - [ ] CreatureDied publie par le DamageHandler pour les non-joueurs

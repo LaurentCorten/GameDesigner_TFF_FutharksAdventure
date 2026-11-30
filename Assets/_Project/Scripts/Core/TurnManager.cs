@@ -1,8 +1,8 @@
-
-
-
 using System;
 using System.Collections.Generic;
+using System.Linq;
+
+
 
 namespace FutharksAdventure.Core
 {
@@ -13,23 +13,15 @@ namespace FutharksAdventure.Core
         private readonly EventBus _eventBus;
         private readonly DamageHandler _damageHandler;
 
-        private List<EnemyBrain> _inMapNpcs = new List<EnemyBrain>();
+        private List<EnemyBrain> _inMapNpcs;
 
-        public TurnManager(Player player, IntentResolver resolver, EventBus eventBus, DamageHandler damageHandler)
+        public TurnManager(Player player, IntentResolver resolver, EventBus eventBus, DamageHandler damageHandler, IReadOnlyList<EnemyBrain> enemyBrains)
         {
-            if (player is null)
-                throw new ArgumentNullException(nameof(player));
-            if (resolver is null)
-                throw new ArgumentNullException(nameof(resolver));
-            if (eventBus is null)
-                throw new ArgumentNullException(nameof(eventBus));
-            if (damageHandler is null)
-                throw new ArgumentNullException(nameof(damageHandler));
-
-            _player = player;
-            _resolver = resolver;
-            _eventBus = eventBus;
-            _damageHandler = damageHandler;
+            _player = Guard.NotNull(player, nameof(player));
+            _resolver = Guard.NotNull(resolver, nameof(resolver));
+            _eventBus = Guard.NotNull(eventBus, nameof(eventBus));
+            _damageHandler = Guard.NotNull(damageHandler, nameof(damageHandler));
+            _inMapNpcs = Guard.NotNull(enemyBrains, nameof(enemyBrains)).ToList();
         }
 
         public bool SubmitMove(Direction direction)
@@ -68,24 +60,25 @@ namespace FutharksAdventure.Core
 
             foreach (EnemyBrain enemyBrain in _inMapNpcs)
             {
+                if (_player.IsDead) break;
                 if (enemyBrain.Self.IsDead)
                     continue;
 
                 HandleEnemyAction(enemyBrain);
             }
 
-            // TODO: Clean _inMapNpcs des deads sur le tour
+            _inMapNpcs.RemoveAll(brain => brain.Self.IsDead);
             _eventBus.Publish(new TurnResolved());
         }
 
-        private bool HandleEnemyAction(EnemyBrain enemyBrain)
+        private void HandleEnemyAction(EnemyBrain enemyBrain)
         {
-            if (enemyBrain is null) throw new ArgumentNullException(nameof(enemyBrain));
+            Guard.NotNull(enemyBrain, nameof(enemyBrain));
 
             GameAction action = enemyBrain.Decide();
-            action.TryExecute();
 
-            return true;
+            if (!action.TryExecute())
+                throw new InvalidOperationException($"Le TryExecute Enemy a échoué, ça ne devrait pas être possible. Position : ({enemyBrain.Self.Position.X},{enemyBrain.Self.Position.Y})");
         }
 
         private void ConsumeTurnCost()

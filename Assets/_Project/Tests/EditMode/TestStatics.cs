@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using FutharksAdventure.Core;
 
 namespace FutharksAdventure.Tests
@@ -56,6 +57,28 @@ namespace FutharksAdventure.Tests
             RoomCarver.CarveRoom(grid, new GridPosition(6, 2), 3, 3, Sides.None);
             return grid;
         }
+
+        // Grille 6x6 en T : seules 5 cases sont praticables, tout le reste est Empty.
+        // La grille deborde d'une case autour du T pour que tous les voisins restent dans la grille.
+        // Deux ennemis en W et E n'ont qu'une seule case qui les rapproche : C.
+        //
+        //  y=5  . . . . . .
+        //  y=4  . . W C E .     W = (2,4), C = (3,4), E = (4,4)
+        //  y=3  . . . P . .     P = joueur au depart (3,3)
+        //  y=2  . . . o . .     o = case de repli du joueur (3,2)
+        //  y=1  . . . . . .
+        //  y=0  . . . . . .
+        //       0 1 2 3 4 5  (x)
+        public static FloorGrid CreateTJunction()
+        {
+            var grid = new FloorGrid(6, 6);
+            grid.SetTileType(new GridPosition(3, 2), TileType.Floor);
+            grid.SetTileType(new GridPosition(3, 3), TileType.Floor);
+            grid.SetTileType(new GridPosition(2, 4), TileType.Floor);
+            grid.SetTileType(new GridPosition(3, 4), TileType.Floor);
+            grid.SetTileType(new GridPosition(4, 4), TileType.Floor);
+            return grid;
+        }
     }
 
     /// <summary>
@@ -103,7 +126,9 @@ namespace FutharksAdventure.Tests
 
     /// <summary>
     /// Petit monde de test deja assemble : grille, carte des occupants, bus,
-    /// gestion des degats, selection de cible, resolver, TurnManager et joueur place.
+    /// gestion des degats, selection de cible, resolver, joueur place.
+    /// Le TurnManager est construit au premier acces, avec les ennemis actifs
+    /// places jusque-la (meme ordre que dans le jeu : ennemis d'abord, TurnManager ensuite).
     /// Si l'assemblage change (nouvelle dependance), on ne corrige qu'ici.
     /// </summary>
     internal class TestWorld
@@ -114,33 +139,48 @@ namespace FutharksAdventure.Tests
         public DamageHandler DamageHandler { get; }
         public TargetSelector TargetSelector { get; }
         public IntentResolver Resolver { get; }
-        public TurnManager TurnManager { get; }
         public Player Player { get; }
 
-        private TestWorld(FloorGrid grid, Player player)
+        /// <summary>L'unique instance de hasard partagee par tous les cerveaux du monde.</summary>
+        public Random Random { get; }
+
+        private readonly List<EnemyBrain> _enemyBrains = new List<EnemyBrain>();
+        private TurnManager _turnManager;
+
+        /// <summary>
+        /// Construit au premier acces : placer les ennemis actifs AVANT de l'utiliser.
+        /// </summary>
+        public TurnManager TurnManager =>
+            _turnManager ??= new TurnManager(Player, Resolver, Bus, DamageHandler, _enemyBrains);
+
+        private TestWorld(FloorGrid grid, Player player, Random random)
         {
             Grid = grid;
             Player = player;
+            Random = random;
             Occupancy = new OccupancyMap();
             Bus = new EventBus();
             DamageHandler = new DamageHandler(Bus, Occupancy);
             TargetSelector = new TargetSelector(Grid, Occupancy);
             Resolver = new IntentResolver(Grid, Occupancy, Bus, DamageHandler, TargetSelector);
-            TurnManager = new TurnManager(Player, Resolver, Bus, DamageHandler);
         }
 
         /// <summary>
         /// Cree le monde et place le joueur. Sans joueur fourni,
         /// utilise TestFactory.CreatePlayer() avec ses valeurs par defaut.
+        /// Sans hasard fourni, utilise FakeRandom(0) (premiere option de poids non nul).
         /// </summary>
-        public static TestWorld Create(FloorGrid grid, GridPosition playerPosition, Player player = null)
+        public static TestWorld Create(FloorGrid grid, GridPosition playerPosition, Player player = null, Random random = null)
         {
-            var world = new TestWorld(grid, player ?? TestFactory.CreatePlayer());
+            var world = new TestWorld(grid, player ?? TestFactory.CreatePlayer(), random ?? new FakeRandom(0));
             world.Occupancy.Place(world.Player, playerPosition);
             return world;
         }
 
-        /// <summary>Cree un ennemi et le place sur la carte (sans cap : LastPosition == Position).</summary>
+        /// <summary>
+        /// Ennemi INERTE : place sur la carte, sans cerveau, il ne joue jamais.
+        /// Sert de cible ou d'obstacle. Sans cap : LastPosition == Position.
+        /// </summary>
         public Enemy PlaceEnemy(GridPosition position, int maxHealth = 10, int atkDmg = 3, int visionRange = 6)
         {
             var enemy = TestFactory.CreateEnemy(maxHealth: maxHealth, visionRange: visionRange, atkDmg: atkDmg);
@@ -149,7 +189,23 @@ namespace FutharksAdventure.Tests
         }
 
         /// <summary>
-        /// Place un ennemi sur "from" puis le deplace sur "to" :
+        /// Ennemi ACTIF : place sur la carte, avec un cerveau ajoute a la liste du TurnManager.
+        /// L'ordre des appels = l'ordre de jeu. Interdit apres le premier acces au TurnManager.
+        /// </summary>
+        public Enemy PlaceActiveEnemy(GridPosition position, EnemyBrainSettings settings,
+            int maxHealth = 10, int atkDmg = 3, int visionRange = 6)
+        {
+            if (_turnManager != null)
+                throw new InvalidOperationException(
+                    "TestWorld : placer les ennemis actifs AVANT le premier acces au TurnManager");
+
+            var enemy = PlaceEnemy(position, maxHealth, atkDmg, visionRange);
+            _enemyBrains.Add(CreateBrain(enemy, settings, Random));
+            return enemy;
+        }
+
+        /// <summary>
+        /// Place un ennemi inerte sur "from" puis le deplace sur "to" :
         /// LastPosition = from, son cap est donc to - from.
         /// </summary>
         public Enemy PlaceEnemyWithHeading(GridPosition from, GridPosition to, int visionRange = 6)
