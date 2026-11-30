@@ -94,7 +94,7 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 - [x] (T) Tests de gardes complementaires (EventBus, MoveAction, IntentResolver, TurnManager, FloorGrid, OccupancyMap, RoomCarver, Direction)
 - [x] Conventions : `is null` en C# pur, `== null` pour UnityEngine.Object ; style NUnit Assert.That
 - Reportes : input en Button (palier), conversion GridPosition -> monde (au prochain besoin),
-  ratio de la Game view (Phase 10, Pixel Perfect Camera), repasse de proprete (Phase 11)
+  ratio de la Game view (Palier 0.5, Pixel Perfect Camera), repasse de proprete (Phase 9)
 
 ---
 
@@ -120,7 +120,7 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 - [x] Attaque melee : MoveAction vers une case ennemie => AttackAction
 - [x] Degats fixes, toujours touche (le test de touche est un ajout de palier)
 - [x] ThrowAction + selection automatique de cible (regles GDD 4.5) :
-      alignement 4 axes, portee = VisionRange (carre), ligne de visee non blogit pushquee par un mur,
+      alignement 4 axes, portee = VisionRange (carre), ligne de visee non bloquee par un mur,
       pas de case adjacente, plus proche, egalite -> cible precedente, sinon moins de PV
       (D) egalite de PV aussi : premier de la liste
 - [x] Aucune cible ou stock vide : action refusee, aucun tour, aucune hachette perdue
@@ -135,19 +135,64 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 
 ## Phase 4 - Ennemis
 
-- [ ] (D) Algorithme de deplacement vers le joueur (BFS ou plus simple)
-- [ ] (D) Orchestration du tour des ennemis dans le TurnManager
-- [ ] CreatureDied : publie par le DamageHandler pour les non-joueurs ; EntityView disparait a la mort
-- [ ] Cerveau d'ennemi (strategie par comportement) : Chaser, Wanderer
-- [ ] EnemyData (SO) : nom, PV, degats, VisionRange, randomStepChance, score, drop (MockEnemyConfig evolue)
-- [ ] 2 types de monstres garantis aux stats distinctes ; 3e type (+)
-- [ ] 1 action par tour : deplacement OU attaque ; conflit de case : premier de la liste gagne
-- [ ] Mort : retire de la grille, evenement (score plus tard)
-- [ ] EntityView reutilisee pour les ennemis (apparition, deplacement, disparition)
-- [ ] Projectile visuel du lancer de hachette ; (D) blocage de l'input pendant l'animation ou projectile instantane
-- [ ] (T) Detection, poursuite, attaque, mort ; aucun ennemi ne traverse un mur ou un autre ennemi
+### 4.1 Decisions
+- [x] (D) Ordre du tour : action du joueur (couts preleves a l'usage) -> cout du tour -> ennemis dans l'ordre de la liste -> TurnResolved
+- [x] (D) Deroule sequentiel garde pour le proto : un joueur qui fuit n'est plus adjacent quand le monstre joue
+      (resolution simultanee reportee, voir paliers)
+- [x] (D) Les ennemis utilisent les memes GameAction que le joueur (MoveAction, AttackAction, StayAction)
+- [x] (D) Deplacement : BFS sur les murs seulement (les autres creatures sont ignorees pour le calcul) ;
+      cases occupees par une autre creature que la cible ecartees avant le tirage ; aucune option : rester sur place (StayAction)
+- [x] (D) Liste des ennemis : List<EnemyBrain> dans le TurnManager (chaque cerveau expose Self), passee au constructeur,
+      construite en debut d'etage ; ennemis morts sautes (IsDead), purges en fin de tour ; AddEnemy si besoin (Phase 5)
+- [x] (D) Hasard : une seule instance de System.Random injectee (anticipation de la Phase 5)
+- [ ] (D) PROVISOIRE, a reconfirmer en 4.3 : joueur mort pendant la phase ennemie => arret de la phase ennemie ;
+      sinon TryExecute false d'une action ennemie = bug (exception), pas de nouvel essai ; un seul PlayerDied
+
+### 4.2 IA des ennemis (Core) - feature/enemy-ai [termine]
+- [x] WeightedRandom.TryPick (selection ponderee) : poids int, 0 valide, negatif = exception, liste vide ou total 0 = false
+- [x] DistanceMap.Bake (BFS depuis la cible, seuls les murs bloquent) ; GetTileValue ; GetDirectionsValues
+      (None + 4 cardinales, exception depuis la cible ou une case U) ; Pathfinder supprime
+- [x] Direction.None (= 0, decalage (0,0)) ; AllCardinals derive de l'enum, sans None
+- [x] Entity.LastPosition ecrite par l'OccupancyMap (Place, Move, Stay) ; cap = Position - LastPosition
+- [x] StayAction : rester est un choix (toujours acceptee, aucun evenement, efface le cap), creee par ResolveMove(None)
+- [x] EnemyBrainSettings (readonly struct) : 7 probabilites [0,100]
+      (StrollForward, StrollEachSide, StrollBackward, StrollStay, ChaseCloser, ChaseStay, ChaseFurther)
+- [x] EnemyBrain (pattern Strategy, IEnemyBrain abandonnee) : Decide() -> GameAction ;
+      Chase si le joueur est dans le carre de rayon VisionRange (Chebyshev, murs ignores) ET accessible, sinon Stroll ;
+      cible adjacente => pas de Stay ; un seul tirage pondere ; total 0 => Stay
+- [x] ChaseBehaviour : categories closer / stay / further (d-1 / d / d+1), parts exactes sans division
+- [x] StrollBehaviour : forward / chaque cote / backward / stay selon le cap ;
+      sans cap : cardinales libres a egalite, Stay a 0 (jamais deux Stay d'affilee, sauf si bloque)
+- [x] Guard (Core, internal) : NotNull, InRange
+- [x] (T) WeightedRandom, DistanceMap, Direction, OccupancyMap (LastPosition), StayAction, IntentResolver (None),
+      EnemyBrainSettings, EnemyBrain (detection, attaque, proportions exactes, cases occupees, cap)
+- Reportes : BrainContext (behaviours sans etat, crees une seule fois) ; migration des gardes vers Guard (Phase 9)
+
+### 4.3 Tour des ennemis (Core) - feature/enemy-turn
+- [ ] Phase ennemie dans le TurnManager : Decide() puis TryExecute() pour chaque cerveau, dans l'ordre de la liste
+- [ ] Bootstrap : instance de System.Random, un EnemyBrain par ennemi (EnemyBrainSettings par defaut via MockEnemyConfig)
+- [ ] (D) Reconfirmer la gestion provisoire de l'echec d'une action ennemie (voir 4.1)
+- [ ] (T) Les ennemis jouent apres le cout du tour et avant TurnResolved ; aucun ennemi ne joue si l'action du joueur est refusee
 - [ ] (T) Deux ennemis frappent un joueur mourant dans le meme tour : un seul PlayerDied (condition = passage vivant -> mort)
-- [ ] (V) Combat jouable a l'ecran, famine fonctionnelle
+- [ ] (T) Ennemi mort en cours de tour : saute, puis purge de la liste
+- [ ] (T) Conflit de case : le premier de la liste gagne
+
+### 4.4 Mort des ennemis - feature/enemy-views
+- [ ] CreatureDied publie par le DamageHandler pour les non-joueurs
+      (ApplyDamage retire deja la creature de l'OccupancyMap) ; points de score en Phase 8
+- [ ] EntityView reutilisee pour les ennemis : apparition, deplacement, disparition a la mort
+- [ ] (T) CreatureDied publie une seule fois, jamais pour le joueur
+
+### 4.5 Donnees des ennemis - feature/enemy-data
+- [ ] EnemyConfig (SO, un asset par monstre) : nom, PV, degats, VisionRange, les 7 probabilites ([Range(0,100)]),
+      score, drop ; traduit en Enemy + EnemyBrainSettings par le Bootstrap ; remplace MockEnemyConfig
+- [ ] 2 types de monstres garantis aux stats distinctes ; 3e type (+)
+
+### 4.6 Projectile - feature/throw-projectile
+- [ ] Projectile visuel du lancer de hachette ; (D) input bloque pendant l'animation, ou projectile instantane
+
+### 4.7 Validation
+- [ ] (V) Combat jouable a l'ecran, famine fonctionnelle, un monstre peut etre seme
 
 ---
 
@@ -219,7 +264,7 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 - [ ] Objectif : la famine met la pression sans etre injuste, le boss est un vrai pic
 - [ ] Corriger les bugs bloquants ; definir la configuration minimale
 - [ ] (V) Criteres du GDD 10.4 valides, hors leaderboard (reporte au palier 0.5)
-- [ ] (+) Repasse de proprete : un fichier par type, langue des commentaires, noms des tests
+- [ ] (+) Repasse de proprete : un fichier par type, langue des commentaires, noms des tests, migration des gardes des constructeurs vers Guard (Core)
 
 ---
 
@@ -252,7 +297,7 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 - Palier 3 : lootables de score
 - Palier 4 : grandes potions, plus de sorts
 - Palier 5 : familiers
-- Palier a definir : test de touche (Dex), support manette, refacto des inputs directionnels en actions Button plutot que Value
+- Palier a definir : test de touche (Dex), support manette, refacto des inputs directionnels en actions Button plutot que Value, tester alternative = Resolution simultanee du tour : decisions de toutes les creatures -> TurnResolved -> application des changements -> mise en scene (le joueur qui fuit un monstre adjacent prend un coup en passant)
 
 ## Hors scope pour le moment
 

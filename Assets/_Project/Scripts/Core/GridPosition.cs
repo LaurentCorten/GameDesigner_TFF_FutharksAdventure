@@ -1,5 +1,5 @@
-
 using System;
+
 
 namespace FutharksAdventure.Core
 {
@@ -18,6 +18,11 @@ namespace FutharksAdventure.Core
         public static GridPosition operator + (GridPosition pos1, GridPosition pos2)
         {
             return new GridPosition(pos1.X + pos2.X, pos1.Y + pos2.Y);
+        }
+
+        public static GridPosition operator -(GridPosition pos1, GridPosition pos2)
+        {
+            return new GridPosition(pos1.X - pos2.X, pos1.Y - pos2.Y);
         }
 
         public bool Equals(GridPosition otherGridPos)
@@ -42,6 +47,21 @@ namespace FutharksAdventure.Core
         public static bool operator != (GridPosition pos1, GridPosition pos2)
         {
             return !pos1.Equals(pos2);
+        }
+    }
+
+    public static class GridPositionExtensions
+    {
+        public static Direction ToDirection(this GridPosition gridOffset)
+        {
+            if (gridOffset == Direction.None.ToGridOffset())
+                return Direction.None;
+
+            foreach (Direction direction in DirectionExtensions.AllCardinals)
+                if (direction.ToGridOffset() == gridOffset)
+                    return direction;
+
+            throw new ArgumentOutOfRangeException(nameof(gridOffset), gridOffset, null);
         }
     }
 }

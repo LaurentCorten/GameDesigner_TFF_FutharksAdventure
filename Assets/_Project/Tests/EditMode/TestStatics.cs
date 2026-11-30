@@ -1,3 +1,4 @@
+using System;
 using FutharksAdventure.Core;
 
 namespace FutharksAdventure.Tests
@@ -29,6 +30,32 @@ namespace FutharksAdventure.Tests
                 grid.SetTileType(new GridPosition(x, 1), TileType.Floor);
             return grid;
         }
+
+        // Piece 7x7 coupee par un mur vertical en x = 4, de y = 1 a y = 6.
+        // Seul passage entre les deux moities : la case (4,7), en haut.
+        //
+        //  y=7  . . . o . . .     o = passage
+        //  y=6  . . . # . . .     # = mur
+        //  ...  . . . # . . .
+        //  y=1  . . . # . . .
+        //       1 2 3 4 5 6 7  (x)
+        public static FloorGrid CreateRoom7x7SplitByWall()
+        {
+            var grid = CreateRoom7x7();
+            for (int y = 1; y <= 6; y++)
+                grid.SetTileType(new GridPosition(4, y), TileType.Wall);
+            return grid;
+        }
+
+        // Grille 9x5 : deux pieces 3x3 sans porte, separees par un mur commun en x = 4.
+        // Piece A : sol de (1,1) a (3,3). Piece B : sol de (5,1) a (7,3).
+        public static FloorGrid CreateTwoUnconnectedRooms()
+        {
+            var grid = new FloorGrid(9, 5);
+            RoomCarver.CarveRoom(grid, new GridPosition(2, 2), 3, 3, Sides.None);
+            RoomCarver.CarveRoom(grid, new GridPosition(6, 2), 3, 3, Sides.None);
+            return grid;
+        }
     }
 
     /// <summary>
@@ -47,12 +74,30 @@ namespace FutharksAdventure.Tests
             return new Player(maxHealth, food, hatchets, visionRange, atkDmg);
         }
 
-        public static Creature CreateEnemy(
+        public static Enemy CreateEnemy(
             int maxHealth = 10,
             int visionRange = 6,
             int atkDmg = 3)
         {
             return new Enemy(maxHealth, visionRange, atkDmg);
+        }
+
+        /// <summary>
+        /// Toutes les probabilites valent 0 par defaut :
+        /// chaque test n'active que ce qu'il veut observer.
+        /// </summary>
+        public static EnemyBrainSettings CreateBrainSettings(
+            int strollForward = 0,
+            int strollEachSide = 0,
+            int strollBackward = 0,
+            int strollStay = 0,
+            int chaseCloser = 0,
+            int chaseStay = 0,
+            int chaseFurther = 0)
+        {
+            return new EnemyBrainSettings(
+                strollForward, strollEachSide, strollBackward, strollStay,
+                chaseCloser, chaseStay, chaseFurther);
         }
     }
 
@@ -95,12 +140,64 @@ namespace FutharksAdventure.Tests
             return world;
         }
 
-        /// <summary>Cree un ennemi et le place sur la carte.</summary>
-        public Creature PlaceEnemy(GridPosition position, int maxHealth = 10, int atkDmg = 3)
+        /// <summary>Cree un ennemi et le place sur la carte (sans cap : LastPosition == Position).</summary>
+        public Enemy PlaceEnemy(GridPosition position, int maxHealth = 10, int atkDmg = 3, int visionRange = 6)
         {
-            var enemy = TestFactory.CreateEnemy(maxHealth: maxHealth, atkDmg: atkDmg);
+            var enemy = TestFactory.CreateEnemy(maxHealth: maxHealth, visionRange: visionRange, atkDmg: atkDmg);
             Occupancy.Place(enemy, position);
             return enemy;
         }
+
+        /// <summary>
+        /// Place un ennemi sur "from" puis le deplace sur "to" :
+        /// LastPosition = from, son cap est donc to - from.
+        /// </summary>
+        public Enemy PlaceEnemyWithHeading(GridPosition from, GridPosition to, int visionRange = 6)
+        {
+            var enemy = PlaceEnemy(from, visionRange: visionRange);
+            Occupancy.Move(enemy, to);
+            return enemy;
+        }
+
+        /// <summary>Cree le cerveau d'un ennemi, cible = le joueur du monde.</summary>
+        public EnemyBrain CreateBrain(Enemy enemy, EnemyBrainSettings settings, Random random)
+        {
+            return new EnemyBrain(enemy, Player, Grid, Occupancy, Resolver, random, settings);
+        }
+    }
+
+    /// <summary>
+    /// Faux générateur aléatoire : Next(maxValue) renvoie toujours la valeur choisie.
+    /// Les autres méthodes lèvent une exception pour imposer le contrat Next(maxValue).
+    /// </summary>
+    internal class FakeRandom : Random
+    {
+        private readonly int _value;
+
+        /// <summary>Dernier maxValue reçu (-1 si Next n'a jamais été appelé).</summary>
+        public int LastMaxValue { get; private set; } = -1;
+
+        public FakeRandom(int value)
+        {
+            _value = value;
+        }
+
+        public override int Next(int maxValue)
+        {
+            LastMaxValue = maxValue;
+            if (_value < 0 || _value >= maxValue)
+                throw new InvalidOperationException(
+                    $"FakeRandom mal configure : {_value} hors de [0, {maxValue}[");
+            return _value;
+        }
+
+        public override int Next() =>
+            throw new NotSupportedException("Utiliser Next(maxValue)");
+
+        public override int Next(int minValue, int maxValue) =>
+            throw new NotSupportedException("Utiliser Next(maxValue)");
+
+        public override double NextDouble() =>
+            throw new NotSupportedException("Utiliser Next(maxValue)");
     }
 }

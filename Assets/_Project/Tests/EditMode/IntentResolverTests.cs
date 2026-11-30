@@ -99,6 +99,7 @@ namespace FutharksAdventure.Tests
         [TestCase(Direction.East)]
         [TestCase(Direction.South)]
         [TestCase(Direction.West)]
+        [TestCase(Direction.None)]
         public void ResolveMove_EveryDefinedDirection_ReturnsAnAction(Direction direction)
         {
             Assert.That(_resolver.ResolveMove(_player, direction), Is.Not.Null);
@@ -111,6 +112,25 @@ namespace FutharksAdventure.Tests
                 Throws.TypeOf<ArgumentOutOfRangeException>());
             Assert.That(_player.Position, Is.EqualTo(Center));
             Assert.That(_occupancy.GetEntity(Center), Is.SameAs(_player));
+        }
+
+        // --- ResolveMove : None ---
+
+        [Test]
+        public void ResolveMove_None_ReturnsStayAction()
+        {
+            Assert.That(_resolver.ResolveMove(_player, Direction.None), Is.InstanceOf<StayAction>());
+        }
+
+        [Test] // la case "visee" est la sienne : surtout pas d'attaque sur soi-meme
+        public void ResolveMove_None_ExecutedAction_KeepsPositionAndHealth()
+        {
+            var enemy = _world.PlaceEnemy(East, maxHealth: 10);
+
+            Assert.That(_resolver.ResolveMove(enemy, Direction.None).TryExecute(), Is.True);
+
+            Assert.That(enemy.Position, Is.EqualTo(East));
+            Assert.That(enemy.CurrentHealth, Is.EqualTo(10));
         }
 
         // --- ResolveThrow ---

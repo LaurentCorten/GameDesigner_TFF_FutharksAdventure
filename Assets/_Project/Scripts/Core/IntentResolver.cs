@@ -33,6 +33,9 @@ namespace FutharksAdventure.Core
         {
             if (creature is null) throw new ArgumentNullException(nameof(creature));
 
+            if (direction is Direction.None)
+                return new StayAction(creature, _occupancyMap);
+
             GridPosition targetPosition = creature.Position + direction.ToGridOffset();
             Entity occupant = _occupancyMap.GetEntity(targetPosition);
 

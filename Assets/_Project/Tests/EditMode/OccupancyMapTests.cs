@@ -95,6 +95,75 @@ namespace FutharksAdventure.Tests
             Assert.Throws<ArgumentNullException>(() => _map.Move(null, new GridPosition(1, 1)));
         }
 
+        // --- LastPosition ---
+
+        [Test] // a l'apparition, pas de cap : LastPosition == Position
+        public void Place_SetsLastPositionToPosition()
+        {
+            var pos = new GridPosition(1, 1);
+
+            _map.Place(_player, pos);
+
+            Assert.That(_player.LastPosition, Is.EqualTo(pos));
+        }
+
+        [Test]
+        public void Move_SetsLastPositionToPreviousPosition()
+        {
+            var from = new GridPosition(1, 1);
+            _map.Place(_player, from);
+
+            _map.Move(_player, new GridPosition(1, 2));
+
+            Assert.That(_player.LastPosition, Is.EqualTo(from));
+        }
+
+        [Test]
+        public void Move_Twice_LastPositionIsTheIntermediateCell()
+        {
+            _map.Place(_player, new GridPosition(1, 1));
+            _map.Move(_player, new GridPosition(1, 2));
+
+            _map.Move(_player, new GridPosition(1, 3));
+
+            Assert.That(_player.LastPosition, Is.EqualTo(new GridPosition(1, 2)));
+        }
+
+        [Test] // rester sur place efface le cap
+        public void Stay_SetsLastPositionToCurrentPosition()
+        {
+            _map.Place(_player, new GridPosition(1, 1));
+            _map.Move(_player, new GridPosition(1, 2));
+
+            _map.Stay(_player);
+
+            Assert.That(_player.LastPosition, Is.EqualTo(new GridPosition(1, 2)));
+        }
+
+        [Test]
+        public void Stay_KeepsPositionAndOccupancy()
+        {
+            var pos = new GridPosition(1, 1);
+            _map.Place(_player, pos);
+
+            _map.Stay(_player);
+
+            Assert.That(_player.Position, Is.EqualTo(pos));
+            Assert.That(_map.GetEntity(pos), Is.SameAs(_player));
+        }
+
+        [Test]
+        public void Stay_NullEntity_Throws()
+        {
+            Assert.That(() => _map.Stay(null), Throws.TypeOf<ArgumentNullException>());
+        }
+
+        [Test]
+        public void Stay_EntityNotPlaced_Throws()
+        {
+            Assert.That(() => _map.Stay(_player), Throws.TypeOf<InvalidOperationException>());
+        }
+
         // --- GetEntity ---
 
         [Test]
