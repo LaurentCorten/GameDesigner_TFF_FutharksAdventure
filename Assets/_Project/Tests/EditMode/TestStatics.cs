@@ -88,7 +88,7 @@ namespace FutharksAdventure.Tests
         /// </summary>
         public static EnemyBrainSettings CreateBrainSettings(
             int strollForward = 0,
-            int strollLeftRight = 0,
+            int strollEachSide = 0,
             int strollBackward = 0,
             int strollStay = 0,
             int chaseCloser = 0,
@@ -96,7 +96,7 @@ namespace FutharksAdventure.Tests
             int chaseFurther = 0)
         {
             return new EnemyBrainSettings(
-                strollForward, strollLeftRight, strollBackward, strollStay,
+                strollForward, strollEachSide, strollBackward, strollStay,
                 chaseCloser, chaseStay, chaseFurther);
         }
     }

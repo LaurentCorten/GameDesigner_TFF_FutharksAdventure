@@ -16,36 +16,40 @@ namespace FutharksAdventure.Core
             _self = self;
         }
 
-        public List<(Direction direction, int weight)> EstablishWeightList()
+        public List<(Direction direction, int weight)> EstablishWeightList(List<Direction> validDirections)
         {
-            List<(Direction direction, int weight)> weights = new();
+            List<(Direction direction, int weight)> result = new();
             GridPosition capVector = _self.Position - _self.LastPosition;
 
             if (capVector == Direction.None.ToGridOffset())
             {
-                weights.Add((Direction.None, 0));
+                result.Add((Direction.None, 0));
 
                 foreach (Direction dir in DirectionExtensions.AllCardinals)
                 {
-                    weights.Add((dir, 1));
+                    if (validDirections.Contains(dir))
+                        result.Add((dir, 1));
                 }
             }
             else
             {                
-                weights.Add((Direction.None, _enemyBrainSettings.StrollStayProbability));
+                result.Add((Direction.None, _enemyBrainSettings.StrollStayProbability));
 
                 foreach (Direction dir in DirectionExtensions.AllCardinals)
                 {
+                    if (!validDirections.Contains(dir))
+                        continue;
+
                     if (dir.ToGridOffset() == capVector)
-                        weights.Add((dir, _enemyBrainSettings.StrollForwardProbability));
+                        result.Add((dir, _enemyBrainSettings.StrollForwardProbability));
                     else if (new GridPosition(Math.Abs(capVector.X), Math.Abs(capVector.Y)) - new GridPosition(Math.Abs(dir.ToGridOffset().X), Math.Abs(dir.ToGridOffset().Y)) == Direction.None.ToGridOffset())
-                        weights.Add((dir, _enemyBrainSettings.StrollBackwardProbability));
+                        result.Add((dir, _enemyBrainSettings.StrollBackwardProbability));
                     else
-                        weights.Add((dir, _enemyBrainSettings.StrollSideIndividualProbability));
+                        result.Add((dir, _enemyBrainSettings.StrollEachSideProbability));
                 }
             }
 
-            return weights;
+            return result;
         }
     }
 }

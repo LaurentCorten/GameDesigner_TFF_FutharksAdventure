@@ -51,7 +51,7 @@ namespace FutharksAdventure.Tests
             return counts;
         }
 
-        /// <summary>Vérifie qu'une position sort exactement dans la proportion numerator / denominator.</summary>
+        /// <summary>Verifie qu'une position sort exactement dans la proportion numerator / denominator.</summary>
         private static void AssertShare(Dictionary<GridPosition, int> counts, int total,
             GridPosition position, int numerator, int denominator)
         {
@@ -102,7 +102,7 @@ namespace FutharksAdventure.Tests
             Assert.That(Manhattan(enemy.Position, world.Player.Position), Is.EqualTo(distanceBefore - 1));
         }
 
-        [Test] // Chebyshev 4 > 3 : Stroll, dont toutes les probabilités sont a 0 => reste sur place
+        [Test] // Chebyshev 4 > 3 : Stroll, dont toutes les probabilites sont a 0 => reste sur place
         public void Decide_PlayerOutsideVisionSquare_Strolls()
         {
             var world = Room(P(1, 4));
@@ -266,7 +266,7 @@ namespace FutharksAdventure.Tests
             Assert.That(ally.CurrentHealth, Is.EqualTo(10));
         }
 
-        [Test] // une des deux cases qui rapprochent est occupée : il prend l'autre
+        [Test] // une des deux cases qui rapprochent est occupee : il prend l'autre
         public void Decide_Chase_OneOfTwoCloserTilesOccupied_TakesTheOther()
         {
             var world = Room(P(5, 5));
@@ -315,14 +315,14 @@ namespace FutharksAdventure.Tests
             Assert.That(enemy.Position, Is.EqualTo(P(3, 2)));
         }
 
-        [Test]
-        public void Decide_Stroll_LeftRight_SplitEqually()
+        [Test] // chaque cote a sa propre probabilite : meme valeur => moitie / moitie
+        public void Decide_Stroll_EachSide_BothSidesEqually()
         {
             var counts = Distribution(random =>
             {
                 var world = Room(FarPlayer);
                 var enemy = world.PlaceEnemyWithHeading(P(3, 2), P(3, 3), SHORT_SIGHT);
-                Play(world, enemy, TestFactory.CreateBrainSettings(strollLeftRight: 100), random);
+                Play(world, enemy, TestFactory.CreateBrainSettings(strollEachSide: 100), random);
                 return enemy.Position;
             }, out int total);
 
@@ -343,7 +343,7 @@ namespace FutharksAdventure.Tests
             Assert.That(enemy.LastPosition, Is.EqualTo(P(3, 3)));
         }
 
-        [Test] // 40 / 40 (20 + 20) / 10 / 10 : proportions exactes
+        [Test] // 40 / 20 / 20 / 10 / 10 : proportions exactes
         public void Decide_Stroll_AllProbabilities_AreRespected()
         {
             var counts = Distribution(random =>
@@ -351,7 +351,7 @@ namespace FutharksAdventure.Tests
                 var world = Room(FarPlayer);
                 var enemy = world.PlaceEnemyWithHeading(P(3, 3), P(3, 4), SHORT_SIGHT); // cap Nord
                 Play(world, enemy, TestFactory.CreateBrainSettings(
-                    strollForward: 40, strollLeftRight: 40, strollBackward: 10, strollStay: 10), random);
+                    strollForward: 40, strollEachSide: 20, strollBackward: 10, strollStay: 10), random);
                 return enemy.Position;
             }, out int total);
 
@@ -363,7 +363,7 @@ namespace FutharksAdventure.Tests
         }
 
         // =========================================================
-        // Stroll : murs et cases occupées
+        // Stroll : murs et cases occupees
         // =========================================================
 
         [Test] // forward = mur, rien d'autre : total 0 => Stay
@@ -390,15 +390,31 @@ namespace FutharksAdventure.Tests
             Assert.That(ally.CurrentHealth, Is.EqualTo(10));
         }
 
-        [Test] // un cote est un mur : toute la part LeftRight va de l'autre cote
+        [Test] // un cote est un mur, seuls les cotes sont possibles : il prend l'autre cote
         public void Decide_Stroll_OneSideIsWall_TakesTheOtherSide()
         {
             var world = Room(FarPlayer);
             var enemy = world.PlaceEnemyWithHeading(P(1, 2), P(1, 3), SHORT_SIGHT); // Ouest (0,3) = mur
 
-            Play(world, enemy, TestFactory.CreateBrainSettings(strollLeftRight: 100));
+            Play(world, enemy, TestFactory.CreateBrainSettings(strollEachSide: 100));
 
             Assert.That(enemy.Position, Is.EqualTo(P(2, 3)));
+        }
+
+        [Test] // un cote bloque perd sa part ; l'autre garde la sienne (pas doublee) : 50 / 25 sur 75
+        public void Decide_Stroll_OneSideIsWall_OtherSideKeepsItsOwnProbability()
+        {
+            var counts = Distribution(random =>
+            {
+                var world = Room(FarPlayer);
+                var enemy = world.PlaceEnemyWithHeading(P(1, 2), P(1, 3), SHORT_SIGHT); // Ouest (0,3) = mur
+                Play(world, enemy, TestFactory.CreateBrainSettings(strollForward: 50, strollEachSide: 25), random);
+                return enemy.Position;
+            }, out int total);
+
+            Assert.That(counts.Keys, Is.EquivalentTo(new[] { P(1, 4), P(2, 3) }));
+            AssertShare(counts, total, P(1, 4), 50, 75); // forward
+            AssertShare(counts, total, P(2, 3), 25, 75); // cote Est
         }
 
         // =========================================================

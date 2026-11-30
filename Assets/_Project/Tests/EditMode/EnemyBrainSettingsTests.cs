@@ -7,7 +7,7 @@ namespace FutharksAdventure.Tests
     public class EnemyBrainSettingsTests
     {
         // index : ordre des parametres du constructeur
-        // 0 StrollForward, 1 StrollLeftRight, 2 StrollBackward, 3 StrollStay,
+        // 0 StrollForward, 1 StrollEachSide, 2 StrollBackward, 3 StrollStay,
         // 4 ChaseCloser, 5 ChaseStay, 6 ChaseFurther
         private static EnemyBrainSettings CreateWith(int index, int value)
         {
@@ -34,7 +34,7 @@ namespace FutharksAdventure.Tests
             var settings = TestFactory.CreateBrainSettings(1, 2, 3, 4, 5, 6, 7);
 
             Assert.That(settings.StrollForwardProbability, Is.EqualTo(1));
-            Assert.That(settings.StrollSideIndividualProbability, Is.EqualTo(2));
+            Assert.That(settings.StrollEachSideProbability, Is.EqualTo(2));
             Assert.That(settings.StrollBackwardProbability, Is.EqualTo(3));
             Assert.That(settings.StrollStayProbability, Is.EqualTo(4));
             Assert.That(settings.ChaseCloserProbability, Is.EqualTo(5));

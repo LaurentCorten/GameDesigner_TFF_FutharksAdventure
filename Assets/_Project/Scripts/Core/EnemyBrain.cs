@@ -15,9 +15,6 @@ namespace FutharksAdventure.Core
         private readonly Random _random;
         private readonly EnemyBrainSettings _enemyBrainSettings;
 
-        private readonly ChaseBehaviour _chaseBehaviour;
-        private readonly StrollBehaviour _strollBehaviour;
-        private IBrainBehaviour _behaviour;
 
         public Enemy Self => _self;
 
@@ -30,32 +27,30 @@ namespace FutharksAdventure.Core
             _intentResolver = Guard.NotNull(intentResolver, nameof(intentResolver));
             _random = Guard.NotNull(random, nameof(random));
             _enemyBrainSettings = enemyBrainSettings;
-
-            //_chaseBehaviour = new ChaseBehaviour(enemyBrainSettings);
-            _strollBehaviour = new StrollBehaviour(enemyBrainSettings, self);
         }
 
         public GameAction Decide()
         {
+            IBrainBehaviour behaviour;
+            DistanceMap distanceMap;
             Direction result;
-            DistanceMap distanceMap = DistanceMap.Bake(_floorGrid, _player.Position);
 
-            if (IsPlayerInVisionRange() && distanceMap.GetTileValue(_self.Position) != -1)
-                _behaviour = _chaseBehaviour;
+            if (IsPlayerInVisionRange())
+            {
+                distanceMap = DistanceMap.Bake(_floorGrid, _player.Position);
+                if (distanceMap.GetTileValue(_self.Position) != DistanceMap.UNREACHABLE)
+                    behaviour = new ChaseBehaviour(_enemyBrainSettings, _self, distanceMap);
+                else
+                    behaviour = new StrollBehaviour(_enemyBrainSettings, _self);
+            }
             else
-                _behaviour = _strollBehaviour;
+            {
+                behaviour = new StrollBehaviour(_enemyBrainSettings, _self);
+            }
 
-            List<(Direction direction, int weight)> weights = _behaviour.EstablishWeightList();
+            List<Direction> validDirections = SelectValidDirections();
 
-            int totalValidOptions = CleanInvalidOptions(weights);
-
-            //if (totalValidOptions > 1)
-            //{
-            //    for (int i = 0; i < weights.Count; i++)
-            //    {
-            //        weights[i] = (weights[i].direction, weights[i].weight * totalValidOptions - 1);
-            //    } 
-            //}
+            List<(Direction direction, int weight)> weights = behaviour.EstablishWeightList(validDirections);
 
             WeightedRandom.TryPick(weights, _random, out result);
 
@@ -64,29 +59,34 @@ namespace FutharksAdventure.Core
 
         private bool IsPlayerInVisionRange()
         {
+            int chebyshevDistance = Math.Max(Math.Abs(_player.Position.X - _self.Position.X), Math.Abs(_player.Position.Y - _self.Position.Y));
+            
+            if (chebyshevDistance <= _self.VisionRange)
+                return true;
+
             return false;
         }
 
-        private int CleanInvalidOptions(List<(Direction direction, int weight)> weights)
+        private List<Direction> SelectValidDirections()
         {
-            int totalValidOptions = 0;
-            for (int i=0; i < weights.Count; i++)
+            bool isPlayerNext = false;
+            List<Direction> result = new List<Direction>();
+
+            foreach(Direction dir in DirectionExtensions.AllCardinals)
             {
-                GridPosition targetPosition = _self.Position + weights[i].direction.ToGridOffset();
-                if (!_floorGrid.IsWalkable(targetPosition) || _occupancyMap.IsOccupied(targetPosition))
-                    weights[i] = (weights[i].direction, 0);
-                else
-                    totalValidOptions += 1;
+                GridPosition checkedPosition = _self.Position + dir.ToGridOffset();
+
+                if (_occupancyMap.GetEntity(checkedPosition) is Player)
+                    isPlayerNext = true;
+
+                if (_floorGrid.IsWalkable(checkedPosition) && _occupancyMap.GetEntity(checkedPosition) is not Enemy)
+                    result.Add(dir);
             }
 
-            if(totalValidOptions == 0)
-            {
-                weights.Clear();
-                weights.Add((Direction.None, 1));
-                totalValidOptions = 1;
-            }
+            if (!isPlayerNext)
+                result.Insert(0, Direction.None);
 
-            return totalValidOptions;
+            return result;
         }
     }
 }
