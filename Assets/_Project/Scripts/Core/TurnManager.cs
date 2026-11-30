@@ -17,18 +17,11 @@ namespace FutharksAdventure.Core
 
         public TurnManager(Player player, IntentResolver resolver, EventBus eventBus, DamageHandler damageHandler, IReadOnlyList<EnemyBrain> enemyBrains)
         {
-            Guard.NotNull(player, nameof(player));
-            Guard.NotNull(resolver, nameof(resolver));
-            Guard.NotNull(eventBus, nameof(eventBus));
-            Guard.NotNull(damageHandler, nameof(damageHandler));
-            Guard.NotNull(enemyBrains, nameof(enemyBrains));
-
-            _player = player;
-            _resolver = resolver;
-            _eventBus = eventBus;
-            _damageHandler = damageHandler;
-            _inMapNpcs = enemyBrains.ToList();
-
+            _player = Guard.NotNull(player, nameof(player));
+            _resolver = Guard.NotNull(resolver, nameof(resolver));
+            _eventBus = Guard.NotNull(eventBus, nameof(eventBus));
+            _damageHandler = Guard.NotNull(damageHandler, nameof(damageHandler));
+            _inMapNpcs = Guard.NotNull(enemyBrains, nameof(enemyBrains)).ToList();
         }
 
         public bool SubmitMove(Direction direction)
