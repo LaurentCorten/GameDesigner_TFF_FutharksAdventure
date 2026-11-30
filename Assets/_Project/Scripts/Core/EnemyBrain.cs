@@ -45,7 +45,17 @@ namespace FutharksAdventure.Core
             else
                 _behaviour = _strollBehaviour;
 
-            IReadOnlyList<(Direction direction, int weight)> weights = _behaviour.EstablishWeightList();
+            List<(Direction direction, int weight)> weights = _behaviour.EstablishWeightList();
+
+            int totalValidOptions = CleanInvalidOptions(weights);
+
+            //if (totalValidOptions > 1)
+            //{
+            //    for (int i = 0; i < weights.Count; i++)
+            //    {
+            //        weights[i] = (weights[i].direction, weights[i].weight * totalValidOptions - 1);
+            //    } 
+            //}
 
             WeightedRandom.TryPick(weights, _random, out result);
 
@@ -54,7 +64,29 @@ namespace FutharksAdventure.Core
 
         private bool IsPlayerInVisionRange()
         {
-            throw new NotImplementedException();
+            return false;
+        }
+
+        private int CleanInvalidOptions(List<(Direction direction, int weight)> weights)
+        {
+            int totalValidOptions = 0;
+            for (int i=0; i < weights.Count; i++)
+            {
+                GridPosition targetPosition = _self.Position + weights[i].direction.ToGridOffset();
+                if (!_floorGrid.IsWalkable(targetPosition) || _occupancyMap.IsOccupied(targetPosition))
+                    weights[i] = (weights[i].direction, 0);
+                else
+                    totalValidOptions += 1;
+            }
+
+            if(totalValidOptions == 0)
+            {
+                weights.Clear();
+                weights.Add((Direction.None, 1));
+                totalValidOptions = 1;
+            }
+
+            return totalValidOptions;
         }
     }
 }

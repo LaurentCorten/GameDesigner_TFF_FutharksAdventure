@@ -51,7 +51,7 @@ namespace FutharksAdventure.Tests
             return counts;
         }
 
-        /// <summary>Verifie qu'une position sort exactement dans la proportion numerator / denominator.</summary>
+        /// <summary>Vérifie qu'une position sort exactement dans la proportion numerator / denominator.</summary>
         private static void AssertShare(Dictionary<GridPosition, int> counts, int total,
             GridPosition position, int numerator, int denominator)
         {
@@ -102,7 +102,7 @@ namespace FutharksAdventure.Tests
             Assert.That(Manhattan(enemy.Position, world.Player.Position), Is.EqualTo(distanceBefore - 1));
         }
 
-        [Test] // Chebyshev 4 > 3 : Stroll, dont toutes les probabilites sont a 0 => reste sur place
+        [Test] // Chebyshev 4 > 3 : Stroll, dont toutes les probabilités sont a 0 => reste sur place
         public void Decide_PlayerOutsideVisionSquare_Strolls()
         {
             var world = Room(P(1, 4));
@@ -266,7 +266,7 @@ namespace FutharksAdventure.Tests
             Assert.That(ally.CurrentHealth, Is.EqualTo(10));
         }
 
-        [Test] // une des deux cases qui rapprochent est occupee : il prend l'autre
+        [Test] // une des deux cases qui rapprochent est occupée : il prend l'autre
         public void Decide_Chase_OneOfTwoCloserTilesOccupied_TakesTheOther()
         {
             var world = Room(P(5, 5));
@@ -363,7 +363,7 @@ namespace FutharksAdventure.Tests
         }
 
         // =========================================================
-        // Stroll : murs et cases occupees
+        // Stroll : murs et cases occupées
         // =========================================================
 
         [Test] // forward = mur, rien d'autre : total 0 => Stay

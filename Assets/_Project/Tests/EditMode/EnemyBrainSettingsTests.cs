@@ -34,7 +34,7 @@ namespace FutharksAdventure.Tests
             var settings = TestFactory.CreateBrainSettings(1, 2, 3, 4, 5, 6, 7);
 
             Assert.That(settings.StrollForwardProbability, Is.EqualTo(1));
-            Assert.That(settings.StrollLeftRightProbability, Is.EqualTo(2));
+            Assert.That(settings.StrollSideIndividualProbability, Is.EqualTo(2));
             Assert.That(settings.StrollBackwardProbability, Is.EqualTo(3));
             Assert.That(settings.StrollStayProbability, Is.EqualTo(4));
             Assert.That(settings.ChaseCloserProbability, Is.EqualTo(5));

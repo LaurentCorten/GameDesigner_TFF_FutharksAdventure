@@ -9,19 +9,19 @@ namespace FutharksAdventure.Core
         private const int MAX_PROBABILITY = 100;
 
         public int StrollForwardProbability {get;}
-        public int StrollLeftRightProbability {get;}
+        public int StrollSideIndividualProbability {get;}
         public int StrollBackwardProbability {get;}
         public int StrollStayProbability {get;}
         public int ChaseCloserProbability {get;}
         public int ChaseStayProbability {get;}
         public int ChaseFurtherProbability { get;}
 
-        public EnemyBrainSettings(int strollForward, int strollLeftRight, int strollBackward, int strollStay, int chaseCloser, int chaseStay, int chaseFurther)
+        public EnemyBrainSettings(int strollForward, int strollAnySide, int strollBackward, int strollStay, int chaseCloser, int chaseStay, int chaseFurther)
         {
             StrollForwardProbability = Guard.InRange
                 (strollForward, MIN_PROBABILITY, MAX_PROBABILITY, nameof(strollForward));
-            StrollLeftRightProbability = Guard.InRange
-                (strollLeftRight, MIN_PROBABILITY, MAX_PROBABILITY, nameof(strollLeftRight));
+            StrollSideIndividualProbability = Guard.InRange
+                (strollAnySide, MIN_PROBABILITY, MAX_PROBABILITY, nameof(strollAnySide));
             StrollBackwardProbability = Guard.InRange
                 (strollBackward, MIN_PROBABILITY, MAX_PROBABILITY, nameof(strollBackward));
             StrollStayProbability = Guard.InRange

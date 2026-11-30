@@ -6,6 +6,6 @@ namespace FutharksAdventure.Core
 {
     internal interface IBrainBehaviour
     {
-        IReadOnlyList<(Direction direction, int weight)> EstablishWeightList();
+        List<(Direction direction, int weight)> EstablishWeightList();
     }
 }
