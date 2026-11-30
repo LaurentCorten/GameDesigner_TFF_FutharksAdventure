@@ -137,37 +137,45 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 
 ### 4.1 Decisions
 - [x] (D) Ordre du tour : action du joueur (couts preleves a l'usage) -> cout du tour -> ennemis dans l'ordre de la liste -> TurnResolved
-- [x] (D) Joueur tue pendant la phase ennemie : les ennemis suivants finissent le tour en silence
-      (AttackAction refuse une cible morte) ; un seul PlayerDied
 - [x] (D) Deroule sequentiel garde pour le proto : un joueur qui fuit n'est plus adjacent quand le monstre joue
       (resolution simultanee reportee, voir paliers)
-- [x] (D) Les ennemis utilisent les memes GameAction que le joueur (MoveAction, AttackAction)
-- [x] (D) Deplacement : BFS sur les murs seulement (les autres creatures sont ignorees pour le calcul du chemin) ;
-      case suivante occupee -> autre case voisine qui rapproche aussi ; si aucune : [a trancher]
-- [x] (D) Liste des ennemis : List<Enemy> dans le TurnManager, passee au constructeur, construite en debut d'etage ;
-      ennemis morts sautes pendant la boucle (IsDead), purges en fin de tour ; AddEnemy si besoin avec le generateur (Phase 5)
-- [x] (D) Hasard : une instance de System.Random injectee des la Phase 4 (anticipation de la Phase 5)
+- [x] (D) Les ennemis utilisent les memes GameAction que le joueur (MoveAction, AttackAction, StayAction)
+- [x] (D) Deplacement : BFS sur les murs seulement (les autres creatures sont ignorees pour le calcul) ;
+      cases occupees par une autre creature que la cible ecartees avant le tirage ; aucune option : rester sur place (StayAction)
+- [x] (D) Liste des ennemis : List<EnemyBrain> dans le TurnManager (chaque cerveau expose Self), passee au constructeur,
+      construite en debut d'etage ; ennemis morts sautes (IsDead), purges en fin de tour ; AddEnemy si besoin (Phase 5)
+- [x] (D) Hasard : une seule instance de System.Random injectee (anticipation de la Phase 5)
+- [ ] (D) PROVISOIRE, a reconfirmer en 4.3 : joueur mort pendant la phase ennemie => arret de la phase ennemie ;
+      sinon TryExecute false d'une action ennemie = bug (exception), pas de nouvel essai ; un seul PlayerDied
 
-### 4.2 IA des ennemis (Core) - feature/enemy-ai
-- [x] WeightedRandom.TryPick (selection ponderee) : poids int, 0 valide, negatif = exception,
-      liste vide ou total 0 = false
-- [x] BFS : premier pas vers une cible, seuls les murs bloquent
-- [ ] IEnemyBrain (interface anticipee pour l'attaque a distance et le boss du palier 0.5) + cerveau Stroll/Chase ;
-      (D) le joueur est-il une dependance du cerveau ou un parametre de Decide ?
-- [ ] Etat recalcule a chaque tour : Chase si le joueur est dans le carre de rayon VisionRange (murs ignores), sinon Stroll
-- [ ] Adjacent au joueur (4 directions) = attaque systematique
-- [ ] Chase : pas du BFS ; avec la probabilite randomStepChance, pas aleatoire pondere a la place
-      (lateral fort, recul faible, direction de poursuite exclue) pour pouvoir etre seme
-- [ ] Stroll : tirage pondere parmi les 4 directions + rester sur place, malus vers LastPosition (anti aller-retour)
-- [ ] Aucune option possible (total 0) -> RefusedAction, le monstre reste sur place
-- [ ] (T) WeightedRandom (FakeRandom dans TestStatics), BFS, cerveau Stroll/Chase
+### 4.2 IA des ennemis (Core) - feature/enemy-ai [termine]
+- [x] WeightedRandom.TryPick (selection ponderee) : poids int, 0 valide, negatif = exception, liste vide ou total 0 = false
+- [x] DistanceMap.Bake (BFS depuis la cible, seuls les murs bloquent) ; GetTileValue ; GetDirectionsValues
+      (None + 4 cardinales, exception depuis la cible ou une case U) ; Pathfinder supprime
+- [x] Direction.None (= 0, decalage (0,0)) ; AllCardinals derive de l'enum, sans None
+- [x] Entity.LastPosition ecrite par l'OccupancyMap (Place, Move, Stay) ; cap = Position - LastPosition
+- [x] StayAction : rester est un choix (toujours acceptee, aucun evenement, efface le cap), creee par ResolveMove(None)
+- [x] EnemyBrainSettings (readonly struct) : 7 probabilites [0,100]
+      (StrollForward, StrollEachSide, StrollBackward, StrollStay, ChaseCloser, ChaseStay, ChaseFurther)
+- [x] EnemyBrain (pattern Strategy, IEnemyBrain abandonnee) : Decide() -> GameAction ;
+      Chase si le joueur est dans le carre de rayon VisionRange (Chebyshev, murs ignores) ET accessible, sinon Stroll ;
+      cible adjacente => pas de Stay ; un seul tirage pondere ; total 0 => Stay
+- [x] ChaseBehaviour : categories closer / stay / further (d-1 / d / d+1), parts exactes sans division
+- [x] StrollBehaviour : forward / chaque cote / backward / stay selon le cap ;
+      sans cap : cardinales libres a egalite, Stay a 0 (jamais deux Stay d'affilee, sauf si bloque)
+- [x] Guard (Core, internal) : NotNull, InRange
+- [x] (T) WeightedRandom, DistanceMap, Direction, OccupancyMap (LastPosition), StayAction, IntentResolver (None),
+      EnemyBrainSettings, EnemyBrain (detection, attaque, proportions exactes, cases occupees, cap)
+- Reportes : BrainContext (behaviours sans etat, crees une seule fois) ; migration des gardes vers Guard (Phase 9)
 
 ### 4.3 Tour des ennemis (Core) - feature/enemy-turn
-- [ ] Phase ennemie dans le TurnManager : 1 action par ennemi (deplacement OU attaque) ;
-      conflit de case : le premier de la liste gagne
-- [ ] (T) Detection, poursuite, attaque ; aucun ennemi ne traverse un mur ou un autre ennemi
+- [ ] Phase ennemie dans le TurnManager : Decide() puis TryExecute() pour chaque cerveau, dans l'ordre de la liste
+- [ ] Bootstrap : instance de System.Random, un EnemyBrain par ennemi (EnemyBrainSettings par defaut via MockEnemyConfig)
+- [ ] (D) Reconfirmer la gestion provisoire de l'echec d'une action ennemie (voir 4.1)
+- [ ] (T) Les ennemis jouent apres le cout du tour et avant TurnResolved ; aucun ennemi ne joue si l'action du joueur est refusee
 - [ ] (T) Deux ennemis frappent un joueur mourant dans le meme tour : un seul PlayerDied (condition = passage vivant -> mort)
 - [ ] (T) Ennemi mort en cours de tour : saute, puis purge de la liste
+- [ ] (T) Conflit de case : le premier de la liste gagne
 
 ### 4.4 Mort des ennemis - feature/enemy-views
 - [ ] CreatureDied publie par le DamageHandler pour les non-joueurs
@@ -176,8 +184,8 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 - [ ] (T) CreatureDied publie une seule fois, jamais pour le joueur
 
 ### 4.5 Donnees des ennemis - feature/enemy-data
-- [ ] EnemyData (SO) : nom, PV, degats, VisionRange, randomStepChance, poids de deplacement
-      (Stroll et pas aleatoire), score, drop ; remplace MockEnemyConfig
+- [ ] EnemyConfig (SO, un asset par monstre) : nom, PV, degats, VisionRange, les 7 probabilites ([Range(0,100)]),
+      score, drop ; traduit en Enemy + EnemyBrainSettings par le Bootstrap ; remplace MockEnemyConfig
 - [ ] 2 types de monstres garantis aux stats distinctes ; 3e type (+)
 
 ### 4.6 Projectile - feature/throw-projectile
@@ -256,7 +264,7 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 - [ ] Objectif : la famine met la pression sans etre injuste, le boss est un vrai pic
 - [ ] Corriger les bugs bloquants ; definir la configuration minimale
 - [ ] (V) Criteres du GDD 10.4 valides, hors leaderboard (reporte au palier 0.5)
-- [ ] (+) Repasse de proprete : un fichier par type, langue des commentaires, noms des tests
+- [ ] (+) Repasse de proprete : un fichier par type, langue des commentaires, noms des tests, migration des gardes des constructeurs vers Guard (Core)
 
 ---
 

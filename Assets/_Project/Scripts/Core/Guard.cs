@@ -1,5 +1,4 @@
-﻿using FutharksAdventure.Core;
-using System;
+﻿using System;
 
 namespace FutharksAdventure.Core
 {
