@@ -16,22 +16,16 @@ namespace FutharksAdventure.Core
 
         public IntentResolver(FloorGrid grid, OccupancyMap occupancyMap, EventBus eventBus, DamageHandler damageHandler, TargetSelector targetSelector)
         {
-            if (grid is null) throw new ArgumentNullException(nameof(grid));
-            if (occupancyMap is null) throw new ArgumentNullException(nameof(occupancyMap));
-            if (eventBus is null) throw new ArgumentNullException(nameof(eventBus));
-            if (damageHandler is null) throw new ArgumentNullException(nameof(damageHandler));
-            if (targetSelector is null) throw new ArgumentNullException(nameof(targetSelector));
-            
-            _grid = grid;
-            _occupancyMap = occupancyMap;
-            _eventBus = eventBus;
-            _damageHandler = damageHandler;
-            _targetSelector = targetSelector;
+            _grid = Guard.NotNull(grid, nameof(grid));
+            _occupancyMap = Guard.NotNull(occupancyMap, nameof(occupancyMap));
+            _eventBus = Guard.NotNull(eventBus, nameof(eventBus));
+            _damageHandler = Guard.NotNull(damageHandler, nameof(damageHandler));
+            _targetSelector = Guard.NotNull(targetSelector, nameof(targetSelector));
         }
 
         public GameAction ResolveMove(Creature creature, Direction direction)
         {
-            if (creature is null) throw new ArgumentNullException(nameof(creature));
+            Guard.NotNull(creature, nameof(creature));
 
             if (direction is Direction.None)
                 return new StayAction(creature, _occupancyMap);
@@ -50,7 +44,7 @@ namespace FutharksAdventure.Core
 
         public GameAction ResolveThrow(Creature thrower)
         {
-            if (thrower is null) throw new ArgumentNullException(nameof(thrower));
+            Guard.NotNull(thrower, nameof(thrower));
 
             if (thrower is Player player)
                 return new ThrowAction(_eventBus, _targetSelector, _damageHandler, player);

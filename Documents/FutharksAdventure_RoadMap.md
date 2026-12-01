@@ -177,22 +177,29 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 - [x] (T) Ennemi mort en cours de tour : saute, puis purge de la liste
 - [x] (T) Conflit de case : le premier de la liste gagne
 
-### 4.4 Mort des ennemis - feature/enemy-views
-- [x] CreatureDied publie par le DamageHandler pour les non-joueurs
-      (ApplyDamage retire deja la creature de l'OccupancyMap) ; points de score en Phase 8
-- [x] EntityView reutilisee pour les ennemis : apparition, deplacement, disparition a la mort
-- [x] (T) CreatureDied publie une seule fois, jamais pour le joueur
+### 4.4 Mort des ennemis - feature/enemy-views [termine]
+- [x] EnemyDied (porte l'instance d'Enemy) publie par le DamageHandler a la mort d'un ennemi ;
+      ordre : HealthChanged -> retrait de l'OccupancyMap -> EnemyDied ; PlayerDied inchange ; points de score en Phase 8
+- [x] EntityView reutilisee pour les ennemis : apparition, deplacement, disparition a la mort (Destroy, TEMPORARY)
+- [x] (T) EnemyDied publie une seule fois, jamais pour le joueur ; case deja libre et position conservee a la reception
 
-### 4.5 Donnees des ennemis - feature/enemy-data
-- [ ] EnemyConfig (SO, un asset par monstre) : nom, PV, degats, VisionRange, les 7 probabilites ([Range(0,100)]),
-      score, drop ; traduit en Enemy + EnemyBrainSettings par le Bootstrap ; remplace MockEnemyConfig
-- [ ] 2 types de monstres garantis aux stats distinctes ; 3e type (+)
+### 4.5 Donnees des ennemis - feature/enemy-data [termine]
+- [x] EnemyConfig (SO, un asset par monstre, ex-MockEnemyConfig) : nom, PV, degats, VisionRange,
+      les 7 probabilites ([Range(0,100)]), prefab de vue ; score et drop ajoutes le moment venu (Phases 7 et 8)
+- [x] Enemy.Name (Core) ; DataMappers (Game, statique) : EnemyConfig -> Enemy + EnemyBrainSettings + prefab
+- [x] Prefab de base Enemy + un Prefab Variant par type
+- [x] 2 types de monstres garantis aux stats distinctes ; 3e type (+)
 
-### 4.6 Projectile - feature/throw-projectile
-- [ ] Projectile visuel du lancer de hachette ; (D) input bloque pendant l'animation, ou projectile instantane
+### 4.6 Projectile - feature/throw-view [termine]
+- [x] (D) Projectile quasi instantane, sans blocage de l'input (reactivite avant tout)
+- [x] HatchetThrown (Thrower, Target) publie par ThrowAction avant les degats
+- [x] ThrowDisplay (abonne a HatchetThrown) instancie un Projectile : positions copiees a la reception,
+      oriente vers la cible, detruit a l'arrivee
+- [x] GameGuard (Game) : garde null qui utilise le == de Unity pour les UnityEngine.Object, ?? sinon
+- [x] (T) HatchetThrown publie une fois, avant HealthChanged / EnemyDied, jamais sur un refus
 
-### 4.7 Validation
-- [ ] (V) Combat jouable a l'ecran, famine fonctionnelle, un monstre peut etre seme
+### 4.7 Validation [termine]
+- [x] (V) Combat jouable a l'ecran, famine fonctionnelle, un monstre peut etre seme
 
 ---
 
@@ -274,6 +281,7 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
    - Choix et integration du pack d'assets : tuiles, joueur, monstres, boss, sortie, loot, icones HUD
    - Taille de tuile et Pixels Per Unit selon le pack ; Pixel Perfect Camera (ratio de la Game view)
    - Animations de deplacement / attaque ; ennemis animes ensemble apres resolution du tour
+   - Projectile synchronise avec la mise en scene : aujourd'hui l'ennemi bouge (ou meurt) avant l'arrivee de la hachette
    - Blocage de l'input pendant les animations
    - Verifier le HUD avec les animations : il lit les valeurs actuelles de la Creature, pas celles du moment de l'evenement
    - Sons minimum : pas, coup porte, coup recu, ramassage, mort, musique ; (+) ambiances

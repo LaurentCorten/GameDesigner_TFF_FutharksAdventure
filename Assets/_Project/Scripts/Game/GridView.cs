@@ -12,8 +12,7 @@ namespace FutharksAdventure.Game
 
         public void Render(FloorGrid grid)
         {
-            if (grid is null)
-                throw new ArgumentNullException(nameof(grid));
+            GameGuard.NotNull(grid, nameof(grid));
 
             // Clear the tilemap
             _tilemap.ClearAllTiles();

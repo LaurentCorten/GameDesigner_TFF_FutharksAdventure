@@ -14,16 +14,13 @@ namespace FutharksAdventure.Core
 
         public TargetSelector(FloorGrid floorGrid, OccupancyMap occupancyMap)
         {
-            if (floorGrid is null) throw new ArgumentNullException(nameof(floorGrid));
-            if (occupancyMap is null) throw new ArgumentNullException(nameof(occupancyMap));
-
-            _floorGrid = floorGrid;
-            _occupancyMap = occupancyMap;
+            _floorGrid = Guard.NotNull(floorGrid, nameof(floorGrid));
+            _occupancyMap = Guard.NotNull(occupancyMap, nameof(occupancyMap));
         }
 
         public Creature FindTarget(Creature thrower)
         {
-            if (thrower is null) throw new ArgumentNullException(nameof(thrower));
+            Guard.NotNull(thrower, nameof(thrower));
 
             Creature target = null;
             _accessibleTargets.Clear();
@@ -86,7 +83,7 @@ namespace FutharksAdventure.Core
 
         public void RememberTarget(Creature target)
         {
-            if (target is null) throw new ArgumentNullException(nameof(target));
+            Guard.NotNull(target, nameof(target));
 
             _lastTarget = target;
         }

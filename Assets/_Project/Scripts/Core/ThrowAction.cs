@@ -14,15 +14,10 @@ namespace FutharksAdventure.Core
 
         public ThrowAction(EventBus eventBus, TargetSelector targetSelector, DamageHandler damageHandler, Player player)
         {
-            if (eventBus is null) throw new ArgumentNullException(nameof(eventBus));
-            if (targetSelector is null) throw new ArgumentNullException(nameof(targetSelector));
-            if (damageHandler is null) throw new ArgumentNullException(nameof(damageHandler));
-            if (player is null) throw new ArgumentNullException(nameof(player));
-
-            _eventBus = eventBus;
-            _targetSelector = targetSelector;
-            _damageHandler = damageHandler;
-            _player = player;
+            _eventBus = Guard.NotNull(eventBus, nameof(eventBus));
+            _targetSelector = Guard.NotNull(targetSelector, nameof(targetSelector));
+            _damageHandler = Guard.NotNull(damageHandler, nameof(damageHandler));
+            _player = Guard.NotNull(player, nameof(player));
         }
 
         public override bool CanExecute()
@@ -39,6 +34,7 @@ namespace FutharksAdventure.Core
         {
             if (_target is null) throw new InvalidOperationException("Target ne devrait pas pouvoir être null à cet endroit");
 
+            _eventBus.Publish(new HatchetThrown(_player, _target));
             _player.ConsumeHatchet();
             _damageHandler.ApplyDamage(_target, _player.AttackDamage);
             _targetSelector.RememberTarget(_target);

@@ -14,9 +14,9 @@ namespace FutharksAdventure.Game
         //--- Ctor -------------
         public void Init(Entity entity, EventBus eventBus, GridView gridView)
         {
-            _entity = entity;
-            _eventBus = eventBus;
-            _gridView = gridView;
+            _entity = GameGuard.NotNull(entity, nameof(entity));
+            _eventBus = GameGuard.NotNull(eventBus, nameof(eventBus));
+            _gridView = GameGuard.NotNull(gridView, nameof(gridView));
 
             _eventBus.Subscribe<EntityMoved>(OnEntityMoved);
             _eventBus.Subscribe<EnemyDied>(OnEnemyDied);

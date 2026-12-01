@@ -35,6 +35,19 @@ namespace FutharksAdventure.Core
         { Current = current; }
     }
 
+    public readonly struct HatchetThrown
+    {
+
+        public Creature Thrower { get; }
+        public Creature Target { get; }
+
+        public HatchetThrown(Creature thrower, Creature target)
+        {
+            Thrower = thrower;
+            Target = target;
+        }
+    }
+
     public readonly struct HealthChanged
     {
         public Creature Creature { get; }

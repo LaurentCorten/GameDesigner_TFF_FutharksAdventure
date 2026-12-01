@@ -1,6 +1,7 @@
 using FutharksAdventure.Core;
 using NUnit.Framework;
 using System;
+using System.Collections.Generic;
 
 namespace FutharksAdventure.Tests
 {
@@ -74,6 +75,18 @@ namespace FutharksAdventure.Tests
 
             Assert.That(_player.Hatchets, Is.EqualTo(3));
             Assert.That(enemy.CurrentHealth, Is.EqualTo(10));
+        }
+
+        [Test] // CanExecute seul ne publie rien, pas même le lancer
+        public void CanExecute_PublishesNothing()
+        {
+            _world.PlaceEnemy(TwoNorth);
+            bool published = false;
+            _bus.Subscribe<HatchetThrown>(_ => published = true);
+
+            CreateThrow(_player).CanExecute();
+
+            Assert.That(published, Is.False);
         }
 
         [Test] // CanExecute ne doit pas memoriser la cible
@@ -184,6 +197,71 @@ namespace FutharksAdventure.Tests
             Assert.That(world.Player.Hatchets, Is.EqualTo(0));
         }
 
+        // --- HatchetThrown (pour la vue du projectile) ---
+
+        [Test]
+        public void TryExecute_PublishesHatchetThrownOnce_FromPlayerToTarget()
+        {
+            var enemy = _world.PlaceEnemy(TwoNorth);
+            var received = new List<HatchetThrown>();
+            _bus.Subscribe<HatchetThrown>(e => received.Add(e));
+
+            CreateThrow(_player).TryExecute();
+
+            Assert.That(received.Count, Is.EqualTo(1));
+            Assert.That(received[0].Thrower, Is.SameAs(_player));
+            Assert.That(received[0].Target, Is.SameAs(enemy));
+        }
+
+        [Test] // le projectile part avant l'impact
+        public void TryExecute_HatchetThrownBeforeHealthChanged()
+        {
+            _world.PlaceEnemy(TwoNorth);
+            var log = new List<string>();
+            _bus.Subscribe<HatchetThrown>(_ => log.Add("thrown"));
+            _bus.Subscribe<HealthChanged>(_ => log.Add("health"));
+
+            CreateThrow(_player).TryExecute();
+
+            Assert.That(log, Is.EqualTo(new[] { "thrown", "health" }));
+        }
+
+        [Test] // coup mortel : le lancer, puis le coup, puis la mort
+        public void TryExecute_KillingThrow_ThrownThenHealthThenDied()
+        {
+            _world.PlaceEnemy(TwoNorth, maxHealth: 4);
+            var log = new List<string>();
+            _bus.Subscribe<HatchetThrown>(_ => log.Add("thrown"));
+            _bus.Subscribe<HealthChanged>(_ => log.Add("health"));
+            _bus.Subscribe<EnemyDied>(_ => log.Add("died"));
+
+            CreateThrow(_player).TryExecute();
+
+            Assert.That(log, Is.EqualTo(new[] { "thrown", "health", "died" }));
+        }
+
+        [Test] // a la reception, la cible est encore intacte, sur sa case : la vue peut lire sa position
+        public void TryExecute_AtHatchetThrown_TargetStillIntactOnItsTile()
+        {
+            var enemy = _world.PlaceEnemy(TwoNorth, maxHealth: 4); // le coup va la tuer
+            GridPosition? targetPosition = null;
+            int? targetHealth = null;
+            bool? stillOnMap = null;
+            _bus.Subscribe<HatchetThrown>(e =>
+            {
+                targetPosition = e.Target.Position;
+                targetHealth = e.Target.CurrentHealth;
+                stillOnMap = _occupancy.GetEntity(TwoNorth) == e.Target;
+            });
+
+            CreateThrow(_player).TryExecute();
+
+            Assert.That(targetPosition, Is.EqualTo(TwoNorth));
+            Assert.That(targetHealth, Is.EqualTo(4));
+            Assert.That(stillOnMap, Is.True);
+            Assert.That(enemy.IsDead, Is.True, "Le coup doit bien tuer la cible ensuite");
+        }
+
         // --- Refus ---
 
         [Test]
@@ -192,6 +270,7 @@ namespace FutharksAdventure.Tests
             bool published = false;
             _bus.Subscribe<HatchetsChanged>(_ => published = true);
             _bus.Subscribe<HealthChanged>(_ => published = true);
+            _bus.Subscribe<HatchetThrown>(_ => published = true);
 
             bool accepted = CreateThrow(_player).TryExecute();
 
@@ -208,6 +287,7 @@ namespace FutharksAdventure.Tests
             bool published = false;
             world.Bus.Subscribe<HatchetsChanged>(_ => published = true);
             world.Bus.Subscribe<HealthChanged>(_ => published = true);
+            world.Bus.Subscribe<HatchetThrown>(_ => published = true);
 
             bool accepted = CreateThrow(world).TryExecute();
 
