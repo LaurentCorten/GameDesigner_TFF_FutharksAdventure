@@ -4,6 +4,8 @@ using Unity.Cinemachine;
 using UnityEngine;
 using FutharksAdventure.Core;
 
+
+
 namespace FutharksAdventure.Game
 {
     /// <summary>
@@ -45,6 +47,8 @@ namespace FutharksAdventure.Game
 
         private void Awake()
         {
+            ValidateSerializedFields();
+
             _inputMap = new FutharksInputMap();
             _random = new System.Random(_seed);
 
@@ -74,11 +78,19 @@ namespace FutharksAdventure.Game
             _inputMap.Dispose();
         }
 
+        private void ValidateSerializedFields()
+        {
+            GameGuard.NotNull(_gridView, nameof(_gridView));
+            GameGuard.NotNull(_playerPrefab, nameof(_playerPrefab));
+            GameGuard.NotNull(_cinemachineCamera, nameof(_cinemachineCamera));
+            GameGuard.NotNull(_playerConfig, nameof(_playerConfig));
+            GameGuard.NotNull(_playerStatsDisplay, nameof(_playerStatsDisplay));
+            GameGuard.NotNull(_throwDisplay, nameof(_throwDisplay));
+            GameGuard.NotNull(_projectilePrefab, nameof(_projectilePrefab));
+        }
+
         private void InstantiatePlayer()
         {
-            if (_playerConfig == null)
-                throw new ArgumentNullException(nameof(_playerConfig));
-
             _player = new Player(_playerConfig.MaxHealth, _playerConfig.Food, _playerConfig.Hatchets, _playerConfig.VisionRange, _playerConfig.AttackDamage);
 
             #region TEMPORARY: Initialisation du player
@@ -131,9 +143,6 @@ namespace FutharksAdventure.Game
 
         private void GenerateMockEnemyList()
         {
-            if (_mockEnemyConfig == null)
-                throw new ArgumentNullException(nameof(_mockEnemyConfig));
-
             EnemyBrainSettings enemyBrainSettings;
             bool extractionSuccess = DataMappers.TryExtractDataFromEnemyConfig(_mockEnemyConfig, out _mockEnemy, out enemyBrainSettings, out _enemyPrefab);
             if (!extractionSuccess) throw new InvalidOperationException($"erreur silencieuse dans l'extraction du SO EnemyConfig de {_mockEnemyConfig.Name}");
