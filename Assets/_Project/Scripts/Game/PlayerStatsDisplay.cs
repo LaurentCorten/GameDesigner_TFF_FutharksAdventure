@@ -1,8 +1,8 @@
 using FutharksAdventure.Core;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using TMPro;
-using System;
+
 
 namespace FutharksAdventure.Game
 {
@@ -19,22 +19,14 @@ namespace FutharksAdventure.Game
 
         public void Init(EventBus eventBus, Player player)
         {
-            if (player is null)
-                throw new ArgumentNullException(nameof(player));
-            if (eventBus is null)
-                throw new ArgumentNullException(nameof(eventBus));
+            GameGuard.NotNull(_healthBar, nameof(_healthBar));
+            GameGuard.NotNull(_healthCounter, nameof(_healthCounter));
+            GameGuard.NotNull(_foodCounter, nameof(_foodCounter));
+            GameGuard.NotNull(_hatchetsCounter, nameof(_hatchetsCounter));
 
-            if (_healthBar == null)
-                throw new ArgumentNullException(nameof(_healthBar));
-            if (_healthCounter == null)
-                throw new ArgumentNullException(nameof(_healthCounter));
-            if (_foodCounter == null)
-                throw new ArgumentNullException(nameof(_foodCounter));
-            if (_hatchetsCounter == null)
-                throw new ArgumentNullException(nameof(_hatchetsCounter));
-
-            _player = player;
-            _eventBus = eventBus;
+            _player = GameGuard.NotNull(player, nameof(player));
+            _eventBus = GameGuard.NotNull(eventBus, nameof(eventBus));
+            
             _eventBus.Subscribe<TurnResolved>(OnTurnResolved);
 
             UpdatePlayerStatsDisplay();

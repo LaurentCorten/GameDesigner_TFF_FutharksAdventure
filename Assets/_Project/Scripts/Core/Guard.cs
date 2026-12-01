@@ -1,5 +1,7 @@
 ﻿using System;
 
+
+
 namespace FutharksAdventure.Core
 {
     internal static class Guard

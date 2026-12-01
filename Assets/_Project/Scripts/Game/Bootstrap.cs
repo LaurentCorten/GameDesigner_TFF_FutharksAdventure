@@ -17,20 +17,22 @@ namespace FutharksAdventure.Game
         [SerializeField] private CinemachineCamera _cinemachineCamera;
         [SerializeField] private PlayerConfig _playerConfig;
         [SerializeField] private PlayerStatsDisplay _playerStatsDisplay;
+        [SerializeField] private ThrowDisplay _throwDisplay;
+        [SerializeField] private Projectile _projectilePrefab;
+
 
 
         [Header("TEMPORARY DEBUG")]
-        [SerializeField] private GameCheck _gameCheck;
         [SerializeField] private EnemyConfig _mockEnemyConfig;
         [SerializeField] private int _seed;
         private Enemy _mockEnemy;
-        private EntityView _enemyPrefab;
 
 
         private EventBus _eventBus;
         private FutharksInputMap _inputMap;
         private FloorGrid _floorGrid;
         private Player _player;
+        private EntityView _enemyPrefab;
         private OccupancyMap _occupancyMap;
         private IntentResolver _intentResolver;
         private TurnManager _turnManager;
@@ -57,11 +59,7 @@ namespace FutharksAdventure.Game
             _turnManager = new TurnManager(_player, _intentResolver, _eventBus, _damageHandler, _enemyBrains);
             _inputController = new InputController(_inputMap, _turnManager);
             _playerStatsDisplay.Init(_eventBus, _player);
-
-            // TEMPORARY
-            //if(_gameCheck != null)
-            //    _gameCheck.Init(_eventBus, _player);
-            //Debug.Log($"Player has now {_player.CurrentHealth}/{_player.MaxHealth} PV, {_player.Food} pieces of food and {_player.Hatchets} hatchets.");
+            _throwDisplay.Init(_projectilePrefab, _eventBus, _gridView);
         }
 
         private void Start()

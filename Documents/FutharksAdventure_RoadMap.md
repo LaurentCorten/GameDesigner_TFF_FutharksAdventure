@@ -177,18 +177,18 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 - [x] (T) Ennemi mort en cours de tour : saute, puis purge de la liste
 - [x] (T) Conflit de case : le premier de la liste gagne
 
-### 4.4 Mort des ennemis - feature/enemy-views
+### 4.4 Mort des ennemis - feature/enemy-views [termine]
 - [x] CreatureDied publie par le DamageHandler pour les non-joueurs
       (ApplyDamage retire deja la creature de l'OccupancyMap) ; points de score en Phase 8
 - [x] EntityView reutilisee pour les ennemis : apparition, deplacement, disparition a la mort
 - [x] (T) CreatureDied publie une seule fois, jamais pour le joueur
 
-### 4.5 Donnees des ennemis - feature/enemy-data
-- [ ] EnemyConfig (SO, un asset par monstre) : nom, PV, degats, VisionRange, les 7 probabilites ([Range(0,100)]),
+### 4.5 Donnees des ennemis - feature/enemy-data [termine]
+- [x] EnemyConfig (SO, un asset par monstre) : nom, PV, degats, VisionRange, les 7 probabilites ([Range(0,100)]),
       score, drop ; traduit en Enemy + EnemyBrainSettings par le Bootstrap ; remplace MockEnemyConfig
-- [ ] 2 types de monstres garantis aux stats distinctes ; 3e type (+)
+- [x] 2 types de monstres garantis aux stats distinctes ; 3e type (+)
 
-### 4.6 Projectile - feature/throw-projectile
+### 4.6 Projectile - feature/throw-view
 - [ ] Projectile visuel du lancer de hachette ; (D) input bloque pendant l'animation, ou projectile instantane
 
 ### 4.7 Validation
