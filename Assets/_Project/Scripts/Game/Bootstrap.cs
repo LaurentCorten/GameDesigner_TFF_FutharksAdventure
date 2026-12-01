@@ -18,12 +18,13 @@ namespace FutharksAdventure.Game
         [SerializeField] private PlayerConfig _playerConfig;
         [SerializeField] private PlayerStatsDisplay _playerStatsDisplay;
 
+
         [Header("TEMPORARY DEBUG")]
         [SerializeField] private GameCheck _gameCheck;
-        [SerializeField] private EntityView _enemyPrefab;
-        [SerializeField] private MockEnemyConfig _mockEnemyConfig;
+        [SerializeField] private EnemyConfig _mockEnemyConfig;
         [SerializeField] private int _seed;
         private Enemy _mockEnemy;
+        private EntityView _enemyPrefab;
 
 
         private EventBus _eventBus;
@@ -134,16 +135,11 @@ namespace FutharksAdventure.Game
         {
             if (_mockEnemyConfig == null)
                 throw new ArgumentNullException(nameof(_mockEnemyConfig));
-            
-            EnemyBrainSettings enemyBrainSettings = new EnemyBrainSettings(_mockEnemyConfig.StrollForwardProbability,
-                _mockEnemyConfig.StrollEachSideProbability,
-                _mockEnemyConfig.StrollBackwardProbability,
-                _mockEnemyConfig.StrollStayProbability,
-                _mockEnemyConfig.ChaseCloserProbability,
-                _mockEnemyConfig.ChaseStayProbability,
-                _mockEnemyConfig.ChaseFurtherProbability);
 
-            _mockEnemy = new Enemy(_mockEnemyConfig.MaxHealth, _mockEnemyConfig.VisionRange, _mockEnemyConfig.AttackDamage);
+            EnemyBrainSettings enemyBrainSettings;
+            bool extractionSuccess = DataMappers.TryExtractDataFromEnemyConfig(_mockEnemyConfig, out _mockEnemy, out enemyBrainSettings, out _enemyPrefab);
+            if (!extractionSuccess) throw new InvalidOperationException($"erreur silencieuse dans l'extraction du SO EnemyConfig de {_mockEnemyConfig.Name}");
+
             _occupancyMap.Place(_mockEnemy, new GridPosition(_player.Position.X + 8, _player.Position.Y));
             EntityView mockEnemyEntityView = Instantiate(_enemyPrefab);
             mockEnemyEntityView.Init(_mockEnemy, _eventBus, _gridView);
