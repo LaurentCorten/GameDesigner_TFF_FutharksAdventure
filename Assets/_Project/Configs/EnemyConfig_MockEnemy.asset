@@ -10,15 +10,17 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e3c9fb991d9217b43840f6067b5dea0a, type: 3}
-  m_Name: MockEnemyConfig
+  m_Name: EnemyConfig_MockEnemy
   m_EditorClassIdentifier: FutharksAdventure.Game::FutharksAdventure.Game.MockEnemyConfig
-  _maxHealth: 5
-  _visionRange: 6
+  _name: Mock Enemy
+  _maxHealth: 6
+  _visionRange: 5
   _attackDamage: 4
   _strollForwardProbability: 80
   _strollEachSideProbability: 8
   _strollBackwardProbability: 2
   _strollStayProbability: 2
-  _chaseCloserProbability: 95
-  _chaseStayProbability: 4
-  _chaseFurtherProbability: 1
+  _chaseCloserProbability: 80
+  _chaseStayProbability: 15
+  _chaseFurtherProbability: 5
+  _prefab: {fileID: 1783457746584522247, guid: 9e981f16a4779644c9e8c3ef2247c705, type: 3}

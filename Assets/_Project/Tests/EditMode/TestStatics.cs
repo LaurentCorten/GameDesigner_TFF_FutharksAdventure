@@ -59,7 +59,7 @@ namespace FutharksAdventure.Tests
         }
 
         // Grille 6x6 en T : seules 5 cases sont praticables, tout le reste est Empty.
-        // La grille deborde d'une case autour du T pour que tous les voisins restent dans la grille.
+        // La grille déborde d'une case autour du T pour que tous les voisins restent dans la grille.
         // Deux ennemis en W et E n'ont qu'une seule case qui les rapproche : C.
         //
         //  y=5  . . . . . .
@@ -87,6 +87,8 @@ namespace FutharksAdventure.Tests
     /// </summary>
     internal static class TestFactory
     {
+        public const string DEFAULT_ENEMY_NAME = "TestEnemy";
+
         public static Player CreatePlayer(
             int maxHealth = 10,
             int food = 10,
@@ -100,13 +102,14 @@ namespace FutharksAdventure.Tests
         public static Enemy CreateEnemy(
             int maxHealth = 10,
             int visionRange = 6,
-            int atkDmg = 3)
+            int atkDmg = 3,
+            string name = DEFAULT_ENEMY_NAME)
         {
-            return new Enemy(maxHealth, visionRange, atkDmg);
+            return new Enemy(name, maxHealth, visionRange, atkDmg);
         }
 
         /// <summary>
-        /// Toutes les probabilites valent 0 par defaut :
+        /// Toutes les probabilités valent 0 par défaut :
         /// chaque test n'active que ce qu'il veut observer.
         /// </summary>
         public static EnemyBrainSettings CreateBrainSettings(
