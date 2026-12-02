@@ -69,6 +69,7 @@ The deliverable is twofold:
 | [Game Design Document *](Documents/FutharksAdventure_GDD.md) | Full game vision: universe, gameplay, items, enemies, generation, UI, art direction, vertical slice scope |
 | [Roadmap *](Documents/FutharksAdventure_RoadMap.md) | Development plan of the vertical slice, phase by phase |
 | [CV](Documents/CORTENLaurent-CV_GameDesigner_Developer_2026.en.pdf) | Author's resume |
+| [ScreenShots](Documents/ScreenShots/) | Some screenshots to illustrate the project's progress  |
 
 **The documentation is written in French.*
 
@@ -148,6 +149,7 @@ Le livrable est double :
 | [Game Design Document](Documents/FutharksAdventure_GDD.md) | Vision complète du jeu : univers, gameplay, items, ennemis, génération, interface, direction artistique, périmètre de la vertical slice |
 | [Roadmap](Documents/FutharksAdventure_RoadMap.md) | Plan de développement de la vertical slice, phase par phase |
 | [CV](Documents/CORTENLaurent-CV_GameDesigner_Developer_2026.fr.pdf) | CV de l'auteur |
+| [ScreenShots](Documents/ScreenShots/) | Quelques screenshots pour illustrer l'avancement du projet |
 
 ### Lancer le projet
 1. Cloner le dépôt.
