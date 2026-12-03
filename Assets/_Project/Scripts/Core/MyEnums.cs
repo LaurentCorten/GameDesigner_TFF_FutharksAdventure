@@ -27,19 +27,4 @@ namespace FutharksAdventure.Core
         /// <summary>Tile where the player arrives on the floor.</summary>
         Entry
     }
-
-
-    /// <summary>
-    /// Sides of a room, combinable as flags (e.g. Sides.North | Sides.West).
-    /// North is the max-Y side (up on screen).
-    /// </summary>
-    [Flags]
-    public enum Sides
-    {
-        None =0,
-        North = 1,
-        East = 2,
-        South =4,
-        West =8
-    }
 }
