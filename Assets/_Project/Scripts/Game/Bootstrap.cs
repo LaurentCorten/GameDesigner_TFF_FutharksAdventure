@@ -15,8 +15,8 @@ namespace FutharksAdventure.Game
     public class Bootstrap : MonoBehaviour
     {
         [SerializeField] private GridView _gridView;
-        [SerializeField] private EntityView _playerPrefab;
         [SerializeField] private CinemachineCamera _cinemachineCamera;
+        [SerializeField] private EntityView _playerPrefab;
         [SerializeField] private PlayerConfig _playerConfig;
         [SerializeField] private PlayerStatsDisplay _playerStatsDisplay;
         [SerializeField] private ThrowDisplay _throwDisplay;
