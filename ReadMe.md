@@ -42,17 +42,14 @@ The deliverable is twofold:
 | 2.2 | Grid view: test floor rendered in a Tilemap | ✅ Done |
 | 2.3 | Turn system (Core): directions, event bus, cell occupancy, actions, turn manager, all unit tested | ✅ Done |
 | 2.4 | Input (Input System), entity display, camera follow (Cinemachine), Bootstrap | ✅ Done |
-| 3 | Player: stats, food and starvation, combat, inventory | ⏳ Next |
-| 4 | Enemies | 🔜 |
-| 5 | Procedural generation and fog of war | 🔜 |
-| 6 | Items on the ground and pickup | 🔜 |
-| 7 | Floor progression and boss | 🔜 |
-| 8 | Score and leaderboard | 🔜 |
-| 9 | Menus, HUD and game flow | 🔜 |
-| 10 | Assets, animations, audio | 🔜 |
-| 11 | Playtests, balancing, PC build | 🔜 |
-
-> First playable version in the editor: a character moves tile by tile on a hard-coded test floor, blocked by walls, followed by the camera. No enemies or resources yet.
+| 3 | Player: stats, food and starvation, combat, inventory | ✅ Done |
+| 4 | Enemies | ✅ Done |
+| 5 | Procedural generation | ⏳ Next |
+| 6 | Floor progression and boss | 🔜 |
+| 7 | Items on the ground and pickup | 🔜 |
+| 8 | Menus, Score and StateMachine | 🔜 |
+| 9 | Playtests, balancing, PC build | 🔜 |
+| 10 | Palier 0.5 | 🤞 |
 
 ### Tech & architecture
 - **Unity 6.5**, **C#**
@@ -69,7 +66,7 @@ The deliverable is twofold:
 | [Game Design Document *](Documents/FutharksAdventure_GDD.md) | Full game vision: universe, gameplay, items, enemies, generation, UI, art direction, vertical slice scope |
 | [Roadmap *](Documents/FutharksAdventure_RoadMap.md) | Development plan of the vertical slice, phase by phase |
 | [CV](Documents/CORTENLaurent-CV_GameDesigner_Developer_2026.en.pdf) | Author's resume |
-| [ScreenShots](Documents/ScreenShots/) | Some screenshots to illustrate the project's progress  |
+| [Images](Documents/Images/) | Some pictures and screenshots to illustrate the project's progress  |
 
 **The documentation is written in French.*
 
@@ -122,17 +119,14 @@ Le livrable est double :
 | 2.2 | Vue de grille : étage de test affiché dans un Tilemap | ✅ Terminé |
 | 2.3 | Système de tours (Core) : directions, bus d'événements, occupation des cases, actions, gestionnaire de tours, le tout testé | ✅ Terminé |
 | 2.4 | Input (Input System), affichage des entités, caméra qui suit (Cinemachine), Bootstrap | ✅ Terminé |
-| 3 | Joueur : stats, nourriture et famine, combat, inventaire | ⏳ À suivre |
-| 4 | Ennemis | 🔜 |
-| 5 | Génération procédurale et brouillard | 🔜 |
-| 6 | Items au sol et ramassage | 🔜 |
-| 7 | Progression des étages et boss | 🔜 |
-| 8 | Score et leaderboard | 🔜 |
-| 9 | Menus, HUD et flux de jeu | 🔜 |
-| 10 | Assets, animations, audio | 🔜 |
-| 11 | Playtests, équilibrage, build PC | 🔜 |
-
-> Première version jouable dans l'éditeur : un personnage se déplace case par case sur un étage de test codé en dur, bloqué par les murs, suivi par la caméra. Pas encore d'ennemis ni de ressources.
+| 3 | Joueur : stats, nourriture et famine, combat, inventaire | ✅ Terminé |
+| 4 | Ennemis | ✅ Terminé |
+| 5 | Génération procédurale | ⏳ À suivre |
+| 6 | Progression des étages et boss | 🔜 |
+| 7 | Items au sol et ramassage | 🔜 |
+| 8 | Menus, Score et StateMachine | 🔜 |
+| 9 | Playtests, équilibrage, build PC | 🔜 |
+| 10 | Palier 0.5 | 🤞 |
 
 ### Technique et architecture
 - **Unity 6.5**, **C#**
@@ -149,7 +143,7 @@ Le livrable est double :
 | [Game Design Document](Documents/FutharksAdventure_GDD.md) | Vision complète du jeu : univers, gameplay, items, ennemis, génération, interface, direction artistique, périmètre de la vertical slice |
 | [Roadmap](Documents/FutharksAdventure_RoadMap.md) | Plan de développement de la vertical slice, phase par phase |
 | [CV](Documents/CORTENLaurent-CV_GameDesigner_Developer_2026.fr.pdf) | CV de l'auteur |
-| [ScreenShots](Documents/ScreenShots/) | Quelques screenshots pour illustrer l'avancement du projet |
+| [Images](Documents/Images/) | Quelques photos et screenshots pour illustrer l'avancement du projet |
 
 ### Lancer le projet
 1. Cloner le dépôt.

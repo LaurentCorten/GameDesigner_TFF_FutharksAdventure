@@ -205,8 +205,6 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 
 ## Phase 5 - Generation procedurale
 
-## Phase 5 - Generation procedurale
-
 ### 5.1 Decisions
 - [x] (D) Etage de taille fixe 23x23 = 3 x taille max de piece (7) + 2 murs de bordure ; centres fixes (4, 11, 18), taille calculee depuis la config
 - [x] (D) Pieces : largeur et hauteur impaires tirees separement et uniformement dans {3, 5, 7}, ou piece 1x1 avec une probabilite parametrable
