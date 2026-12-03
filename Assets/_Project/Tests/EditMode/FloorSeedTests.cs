@@ -63,6 +63,19 @@ namespace FutharksAdventure.Tests
         }
 
         [Test]
+        public void Derive_NoFloorIsSharedBetweenTwoRuns()
+        {
+            // Deux runs voisines ne doivent pas partager d'etage, meme decale
+            // (ex. etage 2 de la run 42 == etage 1 de la run 43)
+            var seen = new HashSet<int>();
+
+            for (int runSeed = 0; runSeed < 20; runSeed++)
+                for (int floor = 1; floor <= 20; floor++)
+                    Assert.That(seen.Add(FloorSeed.Derive(runSeed, floor)), Is.True,
+                        $"Run {runSeed}, etage {floor} : seed deja produite par une autre combinaison");
+        }
+
+        [Test]
         public void Derive_FloorSeedIsNotTheRunSeed()
         {
             foreach (int runSeed in RunSeeds)
