@@ -30,7 +30,7 @@ namespace FutharksAdventure.Core
             return floorData;
         }
 
-        private static GridGeneratorData ComputeData(BaseLayerDto baseLayerDto)
+        internal static GridGeneratorData ComputeData(BaseLayerDto baseLayerDto)
         {
             int gridLength = baseLayerDto.MaxRoomSize * baseLayerDto.NbRoomsInLength + 2;
             List<GridPosition> roomCentres = new(baseLayerDto.NbRoomsInLength^2);
@@ -51,7 +51,7 @@ namespace FutharksAdventure.Core
             return new GridGeneratorData(gridLength, roomCentresMinMax, baseLayerDto.MaxRoomSize, roomCentres);
         }
 
-        private static void SetBaseLayer(FloorGrid floorGrid, GridGeneratorData gridGeneratorData)
+        internal static void SetBaseLayer(FloorGrid floorGrid, GridGeneratorData gridGeneratorData)
         {
             Guard.NotNull(floorGrid, nameof(floorGrid));
 
@@ -64,7 +64,7 @@ namespace FutharksAdventure.Core
                     floorGrid.SetTileType(new GridPosition(x, y), TileType.Floor);
         }
 
-        private static List<RoomData> PickRoomSizes(BaseLayerDto baseLayerDto, Random random, IReadOnlyList<GridPosition> roomCentres)
+        internal static List<RoomData> PickRoomSizes(BaseLayerDto baseLayerDto, Random random, IReadOnlyList<GridPosition> roomCentres)
         {
             Guard.NotNull(random, nameof(random));
             Guard.NotNull(roomCentres, nameof(roomCentres));
@@ -84,8 +84,8 @@ namespace FutharksAdventure.Core
                 
                 if (!is1x1)
                 {
-                    int width = possibleValues[random.Next(0, possibleValues.Count - 1)];
-                    int height = possibleValues[random.Next(0, possibleValues.Count - 1)];
+                    int width = possibleValues[random.Next(0, possibleValues.Count)];
+                    int height = possibleValues[random.Next(0, possibleValues.Count)];
 
                     roomsData.Add(new(centre, width, height));
                 }
@@ -94,7 +94,7 @@ namespace FutharksAdventure.Core
             return roomsData;
         }
 
-        private static void CarveRooms(FloorData floorData)
+        internal static void CarveRooms(FloorData floorData)
         {
             foreach (RoomData roomData in floorData.RoomsData)
             {
@@ -102,7 +102,7 @@ namespace FutharksAdventure.Core
             }
         }
 
-        private static void SetWalls(FloorGrid floorGrid)
+        internal static void SetWalls(FloorGrid floorGrid)
         {
             Guard.NotNull(floorGrid, nameof(floorGrid));
 
@@ -122,7 +122,7 @@ namespace FutharksAdventure.Core
                 }
         }
 
-        private static void PickEntryAndExitTiles(FloorGrid floorGrid, List<RoomData> roomsData, int distanceMinEntryExit, Random random)
+        internal static void PickEntryAndExitTiles(FloorGrid floorGrid, List<RoomData> roomsData, int distanceMinEntryExit, Random random)
         {
             Guard.NotNull(floorGrid, nameof(floorGrid));
             Guard.NotNull(roomsData, nameof(roomsData));
