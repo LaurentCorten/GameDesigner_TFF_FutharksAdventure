@@ -14,35 +14,40 @@ namespace FutharksAdventure.Game
     /// </summary>
     public class Bootstrap : MonoBehaviour
     {
-        [SerializeField] private GridView _gridView;
+        [Header("Display")]
         [SerializeField] private CinemachineCamera _cinemachineCamera;
-        [SerializeField] private EntityView _playerPrefab;
-        [SerializeField] private PlayerConfig _playerConfig;
+        [SerializeField] private GridView _gridView;
         [SerializeField] private PlayerStatsDisplay _playerStatsDisplay;
         [SerializeField] private ThrowDisplay _throwDisplay;
+
+        [Header("Prefabs")]
+        [SerializeField] private EntityView _playerPrefab;
         [SerializeField] private Projectile _projectilePrefab;
 
-
+        [Header("Fichiers Config")]
+        [SerializeField] private PlayerConfig _playerConfig;
+        [SerializeField] private BaseLayerConfig _baseLayerConfig;
 
         [Header("TEMPORARY DEBUG")]
         [SerializeField] private EnemyConfig _mockEnemyConfig;
         [SerializeField] private int _seed;
         private Enemy _mockEnemy;
+        private EntityView _enemyPrefab;
 
 
-        private EventBus _eventBus;
         private FutharksInputMap _inputMap;
+        private System.Random _random;
+        private EventBus _eventBus;
+        private OccupancyMap _occupancyMap;
+        private DamageHandler _damageHandler;
+        private FloorData _floorData;
         private FloorGrid _floorGrid;
         private Player _player;
-        private EntityView _enemyPrefab;
-        private OccupancyMap _occupancyMap;
+        private TargetSelector _targetSelector;
         private IntentResolver _intentResolver;
+        private List<EnemyBrain> _enemyBrains = new();
         private TurnManager _turnManager;
         private InputController _inputController;
-        private DamageHandler _damageHandler;
-        private TargetSelector _targetSelector;
-        private List<EnemyBrain> _enemyBrains = new();
-        private System.Random _random;
 
 
         private void Awake()
@@ -55,7 +60,8 @@ namespace FutharksAdventure.Game
             _eventBus = new EventBus();
             _occupancyMap = new OccupancyMap();
             _damageHandler = new DamageHandler(_eventBus, _occupancyMap);
-            _floorGrid = BuildTestFloor();
+            _floorData = GridGenerator.GenerateFloor(_baseLayerConfig.ToBaseLayerDto(), _random);
+            _floorGrid = _floorData.FloorGrid;
             InstantiatePlayer(); //TEMPORARY
             _targetSelector = new TargetSelector(_floorGrid, _occupancyMap);
             _intentResolver = new IntentResolver(_floorGrid, _occupancyMap, _eventBus, _damageHandler, _targetSelector);
@@ -80,13 +86,16 @@ namespace FutharksAdventure.Game
 
         private void ValidateSerializedFields()
         {
-            GameGuard.NotNull(_gridView, nameof(_gridView));
-            GameGuard.NotNull(_playerPrefab, nameof(_playerPrefab));
             GameGuard.NotNull(_cinemachineCamera, nameof(_cinemachineCamera));
-            GameGuard.NotNull(_playerConfig, nameof(_playerConfig));
+            GameGuard.NotNull(_gridView, nameof(_gridView));
             GameGuard.NotNull(_playerStatsDisplay, nameof(_playerStatsDisplay));
             GameGuard.NotNull(_throwDisplay, nameof(_throwDisplay));
+
+            GameGuard.NotNull(_playerPrefab, nameof(_playerPrefab));
             GameGuard.NotNull(_projectilePrefab, nameof(_projectilePrefab));
+            
+            GameGuard.NotNull(_playerConfig, nameof(_playerConfig));
+            GameGuard.NotNull(_baseLayerConfig, nameof(_baseLayerConfig));
         }
 
         private void InstantiatePlayer()
@@ -94,8 +103,7 @@ namespace FutharksAdventure.Game
             _player = new Player(_playerConfig.MaxHealth, _playerConfig.Food, _playerConfig.Hatchets, _playerConfig.VisionRange, _playerConfig.AttackDamage);
 
             #region TEMPORARY: Initialisation du player
-            GridPosition entryGridPosition = new GridPosition(3, 5);
-            _occupancyMap.Place(_player, entryGridPosition);
+            _occupancyMap.Place(_player, _floorGrid.GetEntryPosition());
             EntityView playerEntityView = Instantiate(_playerPrefab);
             playerEntityView.Init(_player, _eventBus, _gridView);
             _cinemachineCamera.Target.TrackingTarget = playerEntityView.transform;

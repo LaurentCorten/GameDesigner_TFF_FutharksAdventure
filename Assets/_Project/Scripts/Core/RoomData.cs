@@ -9,8 +9,8 @@ namespace FutharksAdventure.Core
         public int Height { get; }
 
         public int MinX => Centre.X - Width/2 ;
-        public int MinY => Centre.Y - Height/2 ;
         public int MaxX => Centre.X + Width/2 ;
+        public int MinY => Centre.Y - Height/2 ;
         public int MaxY => Centre.Y + Height / 2;
 
         public RoomData(GridPosition centre, int width, int height)

@@ -33,5 +33,16 @@ namespace FutharksAdventure.Game
 
             return true;
         }
+
+        public static BaseLayerDto ToBaseLayerDto(this BaseLayerConfig baseLayerConfig)
+        {
+            return new BaseLayerDto(
+                baseLayerConfig.MinRoomSize,
+                baseLayerConfig.MaxRoomSize,
+                baseLayerConfig.NbRoomsInLength,
+                baseLayerConfig.DistanceMinEntryExit,
+                baseLayerConfig.ChancesOf1x1
+                );
+        }
     }
 }

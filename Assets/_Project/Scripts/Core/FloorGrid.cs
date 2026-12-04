@@ -92,7 +92,10 @@ namespace FutharksAdventure.Core
             if (GetTileType(exitPosition) != TileType.Floor)
                 throw new ArgumentException("L'entrée et la sortie doivent être placées sur des cases de type Floor !", nameof(exitPosition));
 
+            _tiles[entryPosition.X, entryPosition.Y] = TileType.Entry;
             _entryPosition = entryPosition;
+
+            _tiles[exitPosition.X, exitPosition.Y] = TileType.Exit;
             _exitPosition = exitPosition;
         }
 
