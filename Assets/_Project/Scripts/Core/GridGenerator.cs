@@ -9,6 +9,7 @@ namespace FutharksAdventure.Core
     {
         public static FloorData GenerateFloor(BaseLayerDto baseLayerDto, Random random)
         {
+            Guard.NotNull(random, nameof(random));
 
             GridGeneratorData gridGeneratorData = ComputeData(baseLayerDto);
 
@@ -52,6 +53,8 @@ namespace FutharksAdventure.Core
 
         private static void SetBaseLayer(FloorGrid floorGrid, GridGeneratorData gridGeneratorData)
         {
+            Guard.NotNull(floorGrid, nameof(floorGrid));
+
             for (int x = gridGeneratorData.RoomCentresMinMax.X; x <= gridGeneratorData.RoomCentresMinMax.Y; x += gridGeneratorData.MaxRoomSize)
                 for (int y = gridGeneratorData.RoomCentresMinMax.X; y <= gridGeneratorData.RoomCentresMinMax.Y; y++)
                     floorGrid.SetTileType(new GridPosition(x, y), TileType.Floor);
@@ -63,6 +66,9 @@ namespace FutharksAdventure.Core
 
         private static List<RoomData> PickRoomSizes(BaseLayerDto baseLayerDto, Random random, IReadOnlyList<GridPosition> roomCentres)
         {
+            Guard.NotNull(random, nameof(random));
+            Guard.NotNull(roomCentres, nameof(roomCentres));
+
             List<RoomData> roomsData = new();
             List<int> possibleValues = new();
             
