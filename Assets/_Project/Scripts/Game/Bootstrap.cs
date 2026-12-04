@@ -94,7 +94,7 @@ namespace FutharksAdventure.Game
             _player = new Player(_playerConfig.MaxHealth, _playerConfig.Food, _playerConfig.Hatchets, _playerConfig.VisionRange, _playerConfig.AttackDamage);
 
             #region TEMPORARY: Initialisation du player
-            GridPosition entryGridPosition = GetEntryPosition();
+            GridPosition entryGridPosition = new GridPosition(3, 5);
             _occupancyMap.Place(_player, entryGridPosition);
             EntityView playerEntityView = Instantiate(_playerPrefab);
             playerEntityView.Init(_player, _eventBus, _gridView);
@@ -118,25 +118,7 @@ namespace FutharksAdventure.Game
                 floor.SetTileType(new GridPosition(x, 5), TileType.Floor);
             }
 
-            // Carve Entry and Exit
-            floor.SetTileType(new GridPosition(3, 5), TileType.Entry);
-            floor.SetTileType(new GridPosition(18, 5), TileType.Exit);
-
             return floor;
-        }
-
-        private GridPosition GetEntryPosition()
-        {
-            for (int x = 0; x < _floorGrid.Width; x++)
-                for (int y = 0; y < _floorGrid.Height; y++)
-                {
-                    TileType tileType = _floorGrid.GetTileType(new GridPosition(x, y));
-                    if(tileType == TileType.Entry)
-                    {
-                        return new GridPosition(x, y);
-                    }
-                }
-            throw new InvalidOperationException("Pas de TileType.Entry dans le grid !");
         }
 
         private void GenerateMockEnemyList()
