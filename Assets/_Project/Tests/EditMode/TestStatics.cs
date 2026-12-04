@@ -10,7 +10,7 @@ namespace FutharksAdventure.Tests
         public static FloorGrid CreateRoom3x3()
         {
             var grid = new FloorGrid(5, 5);
-            RoomCarver.CarveRoom(grid, new GridPosition(2, 2), 3, 3);
+            RoomCarver.CarveRoom(grid, new RoomData( new GridPosition(2, 2), 3, 3));
             return grid;
         }
 
@@ -18,7 +18,7 @@ namespace FutharksAdventure.Tests
         public static FloorGrid CreateRoom7x7()
         {
             var grid = new FloorGrid(9, 9);
-            RoomCarver.CarveRoom(grid, new GridPosition(4, 4), 7, 7);
+            RoomCarver.CarveRoom(grid, new RoomData( new GridPosition(4, 4), 7, 7));
             return grid;
         }
 
@@ -48,13 +48,13 @@ namespace FutharksAdventure.Tests
             return grid;
         }
 
-        // Grille 9x5 : deux pieces 3x3 sans passage, separees par une colonne vide (Empty) en x = 4.
+        // Grille 9x5 : deux pieces 3x3 sans passage, separées par une colonne vide (Empty) en x = 4.
         // Piece A : sol de (1,1) a (3,3). Piece B : sol de (5,1) a (7,3).
         public static FloorGrid CreateTwoUnconnectedRooms()
         {
             var grid = new FloorGrid(9, 5);
-            RoomCarver.CarveRoom(grid, new GridPosition(2, 2), 3, 3);
-            RoomCarver.CarveRoom(grid, new GridPosition(6, 2), 3, 3);
+            RoomCarver.CarveRoom(grid, new RoomData( new GridPosition(2, 2), 3, 3));
+            RoomCarver.CarveRoom(grid, new RoomData( new GridPosition(6, 2), 3, 3));
             return grid;
         }
 

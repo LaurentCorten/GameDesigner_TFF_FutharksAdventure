@@ -109,8 +109,8 @@ namespace FutharksAdventure.Game
             var floor = new FloorGrid(21, 11);
 
             // Carve the 2 rooms in it
-            RoomCarver.CarveRoom(floor, new GridPosition(4, 5), 7, 7);
-            RoomCarver.CarveRoom(floor, new GridPosition(16, 5), 7, 5);
+            RoomCarver.CarveRoom(floor, new RoomData(new GridPosition(4, 5), 7, 7));
+            RoomCarver.CarveRoom(floor, new RoomData(new GridPosition(16, 5), 7, 5));
 
             // Carve the link between them
             for (int x = 8; x < 13; x++)

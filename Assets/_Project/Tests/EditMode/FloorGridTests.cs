@@ -129,5 +129,39 @@ namespace FutharksAdventure.Tests
         {
             Assert.Throws<ArgumentOutOfRangeException>(() => new FloorGrid(width, height));
         }
+
+        // --- GetEntryPosition (Phase 5.2) ---
+
+        //[TestCase(0, 0)]
+        //[TestCase(5, 3)]
+        //[TestCase(2, 1)]
+        //public void GetEntryPosition_ReturnsTheEntryTile(int x, int y)
+        //{
+        //    var grid = CreateGrid();
+        //    grid.SetTileType(new GridPosition(1, 1), TileType.Floor);
+        //    grid.SetTileType(new GridPosition(4, 2), TileType.Exit);
+        //    grid.SetTileType(new GridPosition(x, y), TileType.Entry);
+
+        //    Assert.That(grid.GetEntryPosition(), Is.EqualTo(new GridPosition(x, y)));
+        //}
+
+        //[Test]
+        //public void GetEntryPosition_NoEntry_Throws()
+        //{
+        //    var grid = CreateGrid();
+        //    grid.SetTileType(new GridPosition(4, 2), TileType.Exit);
+
+        //    Assert.Throws<InvalidOperationException>(() => grid.GetEntryPosition());
+        //}
+
+        //[Test]
+        //public void GetEntryPosition_SeveralEntries_Throws()
+        //{
+        //    var grid = CreateGrid();
+        //    grid.SetTileType(new GridPosition(0, 0), TileType.Entry);
+        //    grid.SetTileType(new GridPosition(5, 3), TileType.Entry);
+
+        //    Assert.Throws<InvalidOperationException>(() => grid.GetEntryPosition());
+        //}
     }
 }

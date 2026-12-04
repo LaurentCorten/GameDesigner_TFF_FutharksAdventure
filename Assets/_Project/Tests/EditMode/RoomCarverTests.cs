@@ -28,7 +28,7 @@ namespace FutharksAdventure.Tests
         [Test]
         public void CarveRoom_FillsInteriorWithFloor()
         {
-            RoomCarver.CarveRoom(_grid, new GridPosition(3, 3), 3, 3);
+            RoomCarver.CarveRoom(_grid, new RoomData(new GridPosition(3, 3), 3, 3));
 
             for (int x = 2; x <= 4; x++)
                 for (int y = 2; y <= 4; y++)
@@ -38,7 +38,7 @@ namespace FutharksAdventure.Tests
         [Test]
         public void CarveRoom_WritesOnlyFloor_NoWallAnywhere()
         {
-            RoomCarver.CarveRoom(_grid, new GridPosition(3, 3), 3, 3);
+            RoomCarver.CarveRoom(_grid, new RoomData(new GridPosition(3, 3), 3, 3));
 
             for (int x = 0; x < 9; x++)
                 for (int y = 0; y < 9; y++)
@@ -48,7 +48,7 @@ namespace FutharksAdventure.Tests
         [Test]
         public void CarveRoom_DoesNotTouchTilesOutsideTheInterior()
         {
-            RoomCarver.CarveRoom(_grid, new GridPosition(3, 3), 3, 3);
+            RoomCarver.CarveRoom(_grid, new RoomData(new GridPosition(3, 3), 3, 3));
 
             // Anneau juste autour de l'interieur : de (1,1) a (5,5)
             for (int x = 1; x <= 5; x++)
@@ -63,7 +63,7 @@ namespace FutharksAdventure.Tests
         [Test]
         public void CarveRoom_OneTileRoom_CarvesOnlyTheCentre()
         {
-            RoomCarver.CarveRoom(_grid, new GridPosition(3, 3), 1, 1);
+            RoomCarver.CarveRoom(_grid, new RoomData(new GridPosition(3, 3), 1, 1));
 
             int floorCount = 0;
             for (int x = 0; x < 9; x++)
@@ -81,7 +81,7 @@ namespace FutharksAdventure.Tests
             // Interieur 7x3 centre en (5,3) : x de 2 a 8, y de 2 a 4
             var grid = new FloorGrid(11, 7);
 
-            RoomCarver.CarveRoom(grid, new GridPosition(5, 3), 7, 3);
+            RoomCarver.CarveRoom(grid, new RoomData(new GridPosition(5, 3), 7, 3));
 
             Assert.That(grid.GetTileType(new GridPosition(2, 2)), Is.EqualTo(TileType.Floor), "Coin bas-gauche");
             Assert.That(grid.GetTileType(new GridPosition(8, 4)), Is.EqualTo(TileType.Floor), "Coin haut-droit");
@@ -95,7 +95,7 @@ namespace FutharksAdventure.Tests
         public void CarveRoom_InteriorTouchingTheGridBorder_IsValid()
         {
             // Plus de mur a faire tenir : l'interieur peut aller jusqu'au bord
-            RoomCarver.CarveRoom(_grid, new GridPosition(1, 1), 3, 3);
+            RoomCarver.CarveRoom(_grid, new RoomData(new GridPosition(1, 1), 3, 3));
 
             Assert.That(TileAt(0, 0), Is.EqualTo(TileType.Floor));
             Assert.That(TileAt(2, 2), Is.EqualTo(TileType.Floor));
@@ -108,7 +108,7 @@ namespace FutharksAdventure.Tests
         public void CarveRoom_WithEvenOrNonPositiveSize_ThrowsAndChangesNothing(int width, int height)
         {
             Assert.Throws<ArgumentOutOfRangeException>(
-                () => RoomCarver.CarveRoom(_grid, new GridPosition(3, 3), width, height));
+                () => RoomCarver.CarveRoom(_grid, new RoomData(new GridPosition(3, 3), width, height)));
 
             AssertGridUnchanged();
         }
@@ -120,7 +120,7 @@ namespace FutharksAdventure.Tests
         public void CarveRoom_WhenInteriorWouldLeaveTheGrid_ThrowsAndChangesNothing(int centreX, int centreY)
         {
             Assert.Throws<ArgumentOutOfRangeException>(
-                () => RoomCarver.CarveRoom(_grid, new GridPosition(centreX, centreY), 3, 3));
+                () => RoomCarver.CarveRoom(_grid, new RoomData(new GridPosition(centreX, centreY), 3, 3)));
 
             AssertGridUnchanged();
         }
@@ -129,7 +129,7 @@ namespace FutharksAdventure.Tests
         public void CarveRoom_NullGrid_Throws()
         {
             Assert.Throws<ArgumentNullException>(
-                () => RoomCarver.CarveRoom(null, new GridPosition(3, 3), 3, 3));
+                () => RoomCarver.CarveRoom(null, new RoomData(new GridPosition(3, 3), 3, 3)));
         }
     }
 }
