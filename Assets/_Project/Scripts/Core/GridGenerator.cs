@@ -151,7 +151,7 @@ namespace FutharksAdventure.Core
             do
             {
                 testPosition = new GridPosition(random.Next(exitRoom.MinX, exitRoom.MaxX), random.Next(exitRoom.MinY, exitRoom.MaxY));
-                int distanceWithEntry = Math.Abs(testPosition.X - testPosition.X) + Math.Abs(entryPosition.Y - entryPosition.Y);
+                int distanceWithEntry = Math.Abs(testPosition.X - entryPosition.X) + Math.Abs(testPosition.Y - entryPosition.Y);
                 if (!exitRoom.IsDoor(testPosition) && distanceMinEntryExit < distanceWithEntry)
                     isExitPositionValid = true;
 

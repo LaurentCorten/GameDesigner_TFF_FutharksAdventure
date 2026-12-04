@@ -1,5 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.ExceptionServices;
+using System.Threading.Tasks;
+using NUnit.Framework;
 using FutharksAdventure.Core;
 
 namespace FutharksAdventure.Tests
@@ -10,7 +13,7 @@ namespace FutharksAdventure.Tests
         public static FloorGrid CreateRoom3x3()
         {
             var grid = new FloorGrid(5, 5);
-            RoomCarver.CarveRoom(grid, new RoomData( new GridPosition(2, 2), 3, 3));
+            RoomCarver.CarveRoom(grid, new RoomData(new GridPosition(2, 2), 3, 3));
             return grid;
         }
 
@@ -18,7 +21,7 @@ namespace FutharksAdventure.Tests
         public static FloorGrid CreateRoom7x7()
         {
             var grid = new FloorGrid(9, 9);
-            RoomCarver.CarveRoom(grid, new RoomData( new GridPosition(4, 4), 7, 7));
+            RoomCarver.CarveRoom(grid, new RoomData(new GridPosition(4, 4), 7, 7));
             return grid;
         }
 
@@ -53,8 +56,45 @@ namespace FutharksAdventure.Tests
         public static FloorGrid CreateTwoUnconnectedRooms()
         {
             var grid = new FloorGrid(9, 5);
-            RoomCarver.CarveRoom(grid, new RoomData( new GridPosition(2, 2), 3, 3));
-            RoomCarver.CarveRoom(grid, new RoomData( new GridPosition(6, 2), 3, 3));
+            RoomCarver.CarveRoom(grid, new RoomData(new GridPosition(2, 2), 3, 3));
+            RoomCarver.CarveRoom(grid, new RoomData(new GridPosition(6, 2), 3, 3));
+            return grid;
+        }
+
+        // Grille 16x9 : deux pieces 3x3 reliees par un couloir en y = 4.
+        // Piece A centree en (4,4) : x de 3 a 5. Piece B centree en (11,4) : x de 10 a 12.
+        // Portes : milieux des cotes. Cases eligibles (hors portes) : centre + 4 coins de chaque piece.
+        // Distance BFS entre une case eligible de A et une de B : de 7 a 11.
+        public static FloorGrid CreateTwoRoomsWithCorridor(out List<RoomData> rooms)
+        {
+            var grid = new FloorGrid(16, 9);
+            rooms = new List<RoomData>
+            {
+                new RoomData(new GridPosition(4, 4), 3, 3),
+                new RoomData(new GridPosition(11, 4), 3, 3)
+            };
+            foreach (RoomData room in rooms)
+                RoomCarver.CarveRoom(grid, room);
+            for (int x = 4; x <= 11; x++)
+                grid.SetTileType(new GridPosition(x, 4), TileType.Floor);
+            return grid;
+        }
+
+        // Grille 23x9 : trois pieces sur une ligne, reliees par un couloir en y = 4.
+        // A : 3x3 en (4,4). B : 1x1 en (11,4) (que des portes). C : 3x3 en (18,4).
+        public static FloorGrid CreateThreeRoomsWithMiddle1x1(out List<RoomData> rooms)
+        {
+            var grid = new FloorGrid(23, 9);
+            rooms = new List<RoomData>
+            {
+                new RoomData(new GridPosition(4, 4), 3, 3),
+                new RoomData(new GridPosition(11, 4), 1, 1),
+                new RoomData(new GridPosition(18, 4), 3, 3)
+            };
+            foreach (RoomData room in rooms)
+                RoomCarver.CarveRoom(grid, room);
+            for (int x = 4; x <= 18; x++)
+                grid.SetTileType(new GridPosition(x, 4), TileType.Floor);
             return grid;
         }
 
@@ -106,6 +146,20 @@ namespace FutharksAdventure.Tests
             string name = DEFAULT_ENEMY_NAME)
         {
             return new Enemy(name, maxHealth, visionRange, atkDmg);
+        }
+
+        /// <summary>
+        /// Réglages de génération du proto par défaut : pièces de 3 à 7, 3x3 pièces,
+        /// distance entrée-sortie > 5, aucune pièce 1x1.
+        /// </summary>
+        public static BaseLayerDto CreateBaseLayerDto(
+            int minRoomSize = 3,
+            int maxRoomSize = 7,
+            int nbRoomsInLength = 3,
+            int distanceMinEntryExit = 5,
+            int chancesOf1x1 = 0)
+        {
+            return new BaseLayerDto(minRoomSize, maxRoomSize, nbRoomsInLength, distanceMinEntryExit, chancesOf1x1);
         }
 
         /// <summary>
@@ -222,6 +276,38 @@ namespace FutharksAdventure.Tests
         public EnemyBrain CreateBrain(Enemy enemy, EnemyBrainSettings settings, Random random)
         {
             return new EnemyBrain(enemy, Player, Grid, Occupancy, Resolver, random, settings);
+        }
+    }
+
+    /// <summary>
+    /// Exécute du code avec une limite de temps, sur un autre thread :
+    /// si le code ne rend pas la main, le test échoue au lieu de bloquer Unity.
+    /// Les exceptions levées par le code sont relancées telles quelles (Assert.Throws fonctionne).
+    /// Si un test échoue par dépassement de temps, le thread continue de tourner :
+    /// redémarrer Unity (ou recompiler) pour l'arrêter.
+    /// </summary>
+    internal static class TestTimeout
+    {
+        public const int DEFAULT_MILLISECONDS = 2000;
+
+        public static T Run<T>(Func<T> func, int milliseconds = DEFAULT_MILLISECONDS)
+        {
+            Task<T> task = Task.Run(func);
+            try
+            {
+                if (!task.Wait(milliseconds))
+                    Assert.Fail($"Le code n'a pas rendu la main apres {milliseconds} ms");
+            }
+            catch (AggregateException e)
+            {
+                ExceptionDispatchInfo.Capture(e.InnerException).Throw();
+            }
+            return task.Result;
+        }
+
+        public static void Run(Action action, int milliseconds = DEFAULT_MILLISECONDS)
+        {
+            Run(() => { action(); return true; }, milliseconds);
         }
     }
 
