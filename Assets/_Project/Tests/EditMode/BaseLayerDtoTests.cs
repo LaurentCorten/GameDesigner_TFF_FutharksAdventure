@@ -9,13 +9,15 @@ namespace FutharksAdventure.Tests
         [Test]
         public void Constructor_StoresValues()
         {
-            var dto = new BaseLayerDto(3, 7, 3, 5, 10);
+            var dto = new BaseLayerDto(3, 7, 3, 5, 10, 2, 10);
 
             Assert.That(dto.MinRoomSize, Is.EqualTo(3));
             Assert.That(dto.MaxRoomSize, Is.EqualTo(7));
             Assert.That(dto.NbRoomsInLength, Is.EqualTo(3));
             Assert.That(dto.DistanceMinEntryExit, Is.EqualTo(5));
             Assert.That(dto.ChancesOf1x1, Is.EqualTo(10));
+            Assert.That(dto.MaxNb1x1, Is.EqualTo(2));
+            Assert.That(dto.MaxGenerationAttempts, Is.EqualTo(10));
         }
 
         [TestCase(1, 1)]
@@ -87,6 +89,39 @@ namespace FutharksAdventure.Tests
         public void Constructor_ChancesOf1x1OutOfRange_Throws(int chances)
         {
             Assert.That(() => TestFactory.CreateBaseLayerDto(chancesOf1x1: chances),
+                Throws.InstanceOf<ArgumentException>());
+        }
+
+        [Test]
+        public void Constructor_MaxNb1x1Negative_Throws()
+        {
+            Assert.That(() => TestFactory.CreateBaseLayerDto(maxNb1x1: -1),
+                Throws.InstanceOf<ArgumentException>());
+        }
+
+        // Il doit toujours rester au moins 2 pieces (une pour l'entree, une pour la sortie)
+        [TestCase(2, 2)]  // 4 centres - 2 = 2 pieces : OK
+        [TestCase(3, 7)]  // 9 centres - 7 = 2 pieces : OK
+        [TestCase(3, 0)]
+        public void Constructor_MaxNb1x1LeavingAtLeastTwoRooms_DoesNotThrow(int nbRooms, int maxNb1x1)
+        {
+            Assert.DoesNotThrow(() => TestFactory.CreateBaseLayerDto(nbRoomsInLength: nbRooms, maxNb1x1: maxNb1x1));
+        }
+
+        [TestCase(2, 3)]  // 4 centres - 3 = 1 piece
+        [TestCase(3, 8)]  // 9 centres - 8 = 1 piece
+        [TestCase(3, 9)]  // 0 piece
+        public void Constructor_MaxNb1x1LeavingLessThanTwoRooms_Throws(int nbRooms, int maxNb1x1)
+        {
+            Assert.That(() => TestFactory.CreateBaseLayerDto(nbRoomsInLength: nbRooms, maxNb1x1: maxNb1x1),
+                Throws.InstanceOf<ArgumentException>());
+        }
+
+        [TestCase(0)]
+        [TestCase(-1)]
+        public void Constructor_MaxGenerationAttemptsNotPositive_Throws(int attempts)
+        {
+            Assert.That(() => TestFactory.CreateBaseLayerDto(maxGenerationAttempts: attempts),
                 Throws.InstanceOf<ArgumentException>());
         }
     }

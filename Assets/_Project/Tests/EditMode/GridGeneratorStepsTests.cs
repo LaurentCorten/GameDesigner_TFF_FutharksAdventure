@@ -11,6 +11,7 @@ namespace FutharksAdventure.Tests
     /// Les methodes d'etape doivent etre internal (et non private) pour etre visibles ici
     /// (InternalsVisibleTo du Core).
     /// Reglages par defaut : pieces de 3 a 7, 3x3 pieces, grille 23x23, centres en 4, 11 et 18.
+    /// Un croisement 1x1 n'est pas une piece : il n'apparait pas dans la liste des pieces.
     /// </summary>
     public class GridGeneratorStepsTests
     {
@@ -115,27 +116,84 @@ namespace FutharksAdventure.Tests
 
         // ===================== PickRoomSizes =====================
 
+        private static List<RoomData> PickRoomSizes(BaseLayerDto dto, int seed)
+            => GridGenerator.PickRoomSizes(dto, new Random(seed), DefaultCentres());
+
         [Test]
-        public void PickRoomSizes_OneRoomPerCentre_InCentreOrder()
+        public void PickRoomSizes_EachRoom_IsOnADistinctCentre()
         {
+            var dto = TestFactory.CreateBaseLayerDto(chancesOf1x1: 30, maxNb1x1: 7);
             List<GridPosition> centres = DefaultCentres();
-            var dto = TestFactory.CreateBaseLayerDto(chancesOf1x1: 30);
+
+            for (int seed = 0; seed < 200; seed++)
+            {
+                List<RoomData> rooms = TestTimeout.Run(() => PickRoomSizes(dto, seed));
+
+                Assert.That(rooms.Select(r => r.Centre), Is.Unique, $"Seed {seed} : centre utilise deux fois");
+                Assert.That(rooms.Select(r => r.Centre), Is.SubsetOf(centres), $"Seed {seed} : centre inconnu");
+            }
+        }
+
+        [Test]
+        public void PickRoomSizes_ChancesOf1x1Zero_OneRoomPerCentre()
+        {
+            var dto = TestFactory.CreateBaseLayerDto(chancesOf1x1: 0);
+
+            for (int seed = 0; seed < 200; seed++)
+                Assert.That(PickRoomSizes(dto, seed).Count, Is.EqualTo(9), $"Seed {seed}");
+        }
+
+        [Test]
+        public void PickRoomSizes_NeverMakesA1x1Room()
+        {
+            // Un croisement n'est pas une piece : aucune piece de la liste ne fait moins de MinRoomSize
+            var dto = TestFactory.CreateBaseLayerDto(chancesOf1x1: 30, maxNb1x1: 7);
+
+            for (int seed = 0; seed < 200; seed++)
+                foreach (RoomData room in PickRoomSizes(dto, seed))
+                {
+                    Assert.That(room.Width, Is.GreaterThanOrEqualTo(3), $"Seed {seed}");
+                    Assert.That(room.Height, Is.GreaterThanOrEqualTo(3), $"Seed {seed}");
+                }
+        }
+
+        [TestCase(0)]
+        [TestCase(2)]
+        [TestCase(5)]
+        public void PickRoomSizes_ChancesOf1x1Hundred_StopsAtMaxNb1x1(int maxNb1x1)
+        {
+            var dto = TestFactory.CreateBaseLayerDto(chancesOf1x1: 100, maxNb1x1: maxNb1x1);
 
             for (int seed = 0; seed < 50; seed++)
-            {
-                List<RoomData> rooms = TestTimeout.Run(
-                    () => GridGenerator.PickRoomSizes(dto, new Random(seed), centres));
+                Assert.That(PickRoomSizes(dto, seed).Count, Is.EqualTo(9 - maxNb1x1), $"Seed {seed}");
+        }
 
-                Assert.That(rooms.Count, Is.EqualTo(centres.Count), $"Seed {seed}");
-                for (int i = 0; i < centres.Count; i++)
-                    Assert.That(rooms[i].Centre, Is.EqualTo(centres[i]), $"Seed {seed}, piece {i}");
-            }
+        [Test]
+        public void PickRoomSizes_NeverMoreCrossingsThanMaxNb1x1()
+        {
+            var dto = TestFactory.CreateBaseLayerDto(chancesOf1x1: 50, maxNb1x1: 2);
+
+            for (int seed = 0; seed < SEED_COUNT; seed++)
+                Assert.That(PickRoomSizes(dto, seed).Count, Is.GreaterThanOrEqualTo(7), $"Seed {seed}");
+        }
+
+        [Test]
+        public void PickRoomSizes_ChancesOf1x1Partial_RoughlyMatchesTheChance()
+        {
+            // 10 % sur 9 centres x 1000 seeds = ~900 croisements attendus.
+            // Avec un max de 7 croisements par etage, la limite n'est quasiment jamais atteinte.
+            var dto = TestFactory.CreateBaseLayerDto(chancesOf1x1: 10, maxNb1x1: 7);
+            int crossings = 0;
+
+            for (int seed = 0; seed < SEED_COUNT; seed++)
+                crossings += 9 - PickRoomSizes(dto, seed).Count;
+
+            Assert.That(crossings, Is.InRange(750, 1050));
         }
 
         [Test]
         public void PickRoomSizes_EveryAllowedSizeAppears_ForWidthAndHeight()
         {
-            List<GridPosition> centres = DefaultCentres();
             var dto = TestFactory.CreateBaseLayerDto();
             var widths = new HashSet<int>();
             var heights = new HashSet<int>();
@@ -143,7 +201,7 @@ namespace FutharksAdventure.Tests
             TestTimeout.Run(() =>
             {
                 for (int seed = 0; seed < SEED_COUNT; seed++)
-                    foreach (RoomData room in GridGenerator.PickRoomSizes(dto, new Random(seed), centres))
+                    foreach (RoomData room in PickRoomSizes(dto, seed))
                     {
                         widths.Add(room.Width);
                         heights.Add(room.Height);
@@ -155,65 +213,11 @@ namespace FutharksAdventure.Tests
         }
 
         [Test]
-        public void PickRoomSizes_ChancesOf1x1Zero_No1x1Room()
-        {
-            List<GridPosition> centres = DefaultCentres();
-            var dto = TestFactory.CreateBaseLayerDto(chancesOf1x1: 0);
-
-            for (int seed = 0; seed < 200; seed++)
-            {
-                List<RoomData> rooms = GridGenerator.PickRoomSizes(dto, new Random(seed), centres);
-                Assert.That(rooms.Any(r => r.Width == 1 || r.Height == 1), Is.False, $"Seed {seed}");
-            }
-        }
-
-        [Test]
-        public void PickRoomSizes_ChancesOf1x1Hundred_AllRoomsAre1x1()
-        {
-            List<GridPosition> centres = DefaultCentres();
-            var dto = TestFactory.CreateBaseLayerDto(chancesOf1x1: 100);
-
-            for (int seed = 0; seed < 200; seed++)
-            {
-                List<RoomData> rooms = GridGenerator.PickRoomSizes(dto, new Random(seed), centres);
-
-                Assert.That(rooms.Count, Is.EqualTo(centres.Count), $"Seed {seed} : nombre de pieces");
-                Assert.That(rooms.All(r => r.Width == 1 && r.Height == 1), Is.True, $"Seed {seed}");
-            }
-        }
-
-        [Test]
-        public void PickRoomSizes_ChancesOf1x1Partial_RoughlyMatchesTheChance()
-        {
-            // 30 % sur 9 pieces x 1000 seeds = ~2700 pieces 1x1 attendues : tolerance large
-            List<GridPosition> centres = DefaultCentres();
-            var dto = TestFactory.CreateBaseLayerDto(chancesOf1x1: 30);
-            int count1x1 = 0;
-
-            for (int seed = 0; seed < SEED_COUNT; seed++)
-                count1x1 += GridGenerator.PickRoomSizes(dto, new Random(seed), centres).Count(r => r.Width == 1);
-
-            Assert.That(count1x1, Is.InRange(2400, 3000));
-        }
-
-        [Test]
-        public void PickRoomSizes_1x1Rooms_AreAlways1By1()
-        {
-            List<GridPosition> centres = DefaultCentres();
-            var dto = TestFactory.CreateBaseLayerDto(chancesOf1x1: 30);
-
-            for (int seed = 0; seed < 200; seed++)
-                foreach (RoomData room in GridGenerator.PickRoomSizes(dto, new Random(seed), centres))
-                    Assert.That(room.Width == 1, Is.EqualTo(room.Height == 1), $"Seed {seed} : {room.Width}x{room.Height}");
-        }
-
-        [Test]
         public void PickRoomSizes_MinEqualsMax_AllRoomsHaveThatSize()
         {
-            List<GridPosition> centres = DefaultCentres();
             var dto = TestFactory.CreateBaseLayerDto(minRoomSize: 5, maxRoomSize: 5);
 
-            foreach (RoomData room in TestTimeout.Run(() => GridGenerator.PickRoomSizes(dto, new Random(1), centres)))
+            foreach (RoomData room in TestTimeout.Run(() => PickRoomSizes(dto, 1)))
             {
                 Assert.That(room.Width, Is.EqualTo(5));
                 Assert.That(room.Height, Is.EqualTo(5));
@@ -229,7 +233,7 @@ namespace FutharksAdventure.Tests
             var rooms = new List<RoomData>
             {
                 new RoomData(new GridPosition(4, 4), 7, 3),
-                new RoomData(new GridPosition(11, 11), 1, 1),
+                new RoomData(new GridPosition(11, 11), 3, 3),
                 new RoomData(new GridPosition(18, 18), 5, 7)
             };
 
@@ -243,65 +247,80 @@ namespace FutharksAdventure.Tests
         }
 
         // ===================== SetWalls =====================
+        // Grilles qui respectent l'invariant du generateur : pieces d'au moins 3 de cote,
+        // couloirs de 1 case reliant toujours deux pieces (ou croisements).
+        // Attendu : une case Empty devient Wall si et seulement si une de ses 8 voisines est praticable.
 
-        [Test]
-        public void SetWalls_SingleFloor_IsSurroundedByEightWalls()
+        private static IEnumerable<GridPosition> Neighbours8(GridPosition pos)
         {
-            var grid = new FloorGrid(5, 5);
-            grid.SetTileType(new GridPosition(2, 2), TileType.Floor);
-
-            GridGenerator.SetWalls(grid);
-
-            for (int x = 1; x <= 3; x++)
-                for (int y = 1; y <= 3; y++)
-                {
-                    TileType expected = (x == 2 && y == 2) ? TileType.Floor : TileType.Wall;
-                    Assert.That(grid.GetTileType(new GridPosition(x, y)), Is.EqualTo(expected), $"Case {x},{y}");
-                }
+            for (int dx = -1; dx <= 1; dx++)
+                for (int dy = -1; dy <= 1; dy++)
+                    if (dx != 0 || dy != 0)
+                        yield return new GridPosition(pos.X + dx, pos.Y + dy);
         }
 
-        [Test]
-        public void SetWalls_TilesFarFromFloor_StayEmpty()
+        private static void AssertWallsExactlyAroundWalkableTiles(FloorGrid before, FloorGrid after)
         {
-            var grid = new FloorGrid(5, 5);
-            grid.SetTileType(new GridPosition(2, 2), TileType.Floor);
-
-            GridGenerator.SetWalls(grid);
-
-            Assert.That(CountTiles(grid, TileType.Empty), Is.EqualTo(25 - 9));
-        }
-
-        [Test]
-        public void SetWalls_StraightCorridor_GetsWallsOnBothSidesAndAtBothEnds()
-        {
-            // Couloir horizontal de (1,2) a (5,2) dans une grille 7x5
-            var grid = new FloorGrid(7, 5);
-            for (int x = 1; x <= 5; x++)
-                grid.SetTileType(new GridPosition(x, 2), TileType.Floor);
-
-            GridGenerator.SetWalls(grid);
-
-            for (int x = 0; x <= 6; x++)
+            foreach (GridPosition pos in AllPositions(after))
             {
-                Assert.That(grid.GetTileType(new GridPosition(x, 1)), Is.EqualTo(TileType.Wall), $"Sud {x}");
-                Assert.That(grid.GetTileType(new GridPosition(x, 3)), Is.EqualTo(TileType.Wall), $"Nord {x}");
+                if (before.GetTileType(pos) != TileType.Empty)
+                {
+                    Assert.That(after.GetTileType(pos), Is.EqualTo(before.GetTileType(pos)), $"Case {pos.X},{pos.Y} modifiee");
+                    continue;
+                }
+
+                bool touchesWalkable = Neighbours8(pos).Any(before.IsWalkable);
+                TileType expected = touchesWalkable ? TileType.Wall : TileType.Empty;
+                Assert.That(after.GetTileType(pos), Is.EqualTo(expected), $"Case {pos.X},{pos.Y}");
             }
-            Assert.That(grid.GetTileType(new GridPosition(0, 2)), Is.EqualTo(TileType.Wall), "Bout ouest");
-            Assert.That(grid.GetTileType(new GridPosition(6, 2)), Is.EqualTo(TileType.Wall), "Bout est");
         }
 
         [Test]
-        public void SetWalls_FloorOnTheGridEdge_DoesNotThrow_AndWallsWhatFits()
+        public void SetWalls_SingleRoom_IsSurroundedByAFullRingOfWalls()
         {
-            var grid = new FloorGrid(3, 3);
-            grid.SetTileType(new GridPosition(0, 0), TileType.Floor);
+            // Grille 5x5, piece 3x3 de (1,1) a (3,3) : les 16 cases du bord deviennent des murs
+            FloorGrid grid = TestFloors.CreateRoom3x3();
 
-            Assert.DoesNotThrow(() => GridGenerator.SetWalls(grid));
+            GridGenerator.SetWalls(grid);
 
-            Assert.That(grid.GetTileType(new GridPosition(1, 0)), Is.EqualTo(TileType.Wall));
-            Assert.That(grid.GetTileType(new GridPosition(0, 1)), Is.EqualTo(TileType.Wall));
-            Assert.That(grid.GetTileType(new GridPosition(1, 1)), Is.EqualTo(TileType.Wall));
-            Assert.That(grid.GetTileType(new GridPosition(2, 2)), Is.EqualTo(TileType.Empty));
+            Assert.That(CountTiles(grid, TileType.Wall), Is.EqualTo(16));
+            Assert.That(CountTiles(grid, TileType.Floor), Is.EqualTo(9));
+        }
+
+        [Test]
+        public void SetWalls_TwoRoomsWithCorridor_WallsExactlyAroundWalkableTiles()
+        {
+            FloorGrid before = TestFloors.CreateTwoRoomsWithCorridor(out _);
+            FloorGrid after = TestFloors.CreateTwoRoomsWithCorridor(out _);
+
+            GridGenerator.SetWalls(after);
+
+            AssertWallsExactlyAroundWalkableTiles(before, after);
+        }
+
+        [Test]
+        public void SetWalls_LayoutWithCrossing_WallsExactlyAroundWalkableTiles()
+        {
+            // Piece 3x3 en (4,4), croisement 1x1 en (11,4) qui part aussi vers le nord, piece 3x3 en (18,4)
+            FloorGrid Build()
+            {
+                var grid = new FloorGrid(23, 16);
+                RoomCarver.CarveRoom(grid, new RoomData(new GridPosition(4, 4), 3, 3));
+                RoomCarver.CarveRoom(grid, new RoomData(new GridPosition(18, 4), 3, 3));
+                RoomCarver.CarveRoom(grid, new RoomData(new GridPosition(11, 11), 3, 3));
+                for (int x = 4; x <= 18; x++)
+                    grid.SetTileType(new GridPosition(x, 4), TileType.Floor);
+                for (int y = 4; y <= 11; y++)
+                    grid.SetTileType(new GridPosition(11, y), TileType.Floor);
+                return grid;
+            }
+
+            FloorGrid before = Build();
+            FloorGrid after = Build();
+
+            GridGenerator.SetWalls(after);
+
+            AssertWallsExactlyAroundWalkableTiles(before, after);
         }
 
         [Test]
@@ -315,30 +334,30 @@ namespace FutharksAdventure.Tests
             Assert.That(CountTiles(grid, TileType.Floor), Is.EqualTo(floorBefore));
         }
 
-        // ===================== PickEntryAndExitTiles =====================
+        // ===================== TryPickEntryAndExitTiles =====================
 
-        private static void PickEntryAndExit(FloorGrid grid, List<RoomData> rooms, int distanceMin, int seed)
-            => TestTimeout.Run(() => GridGenerator.PickEntryAndExitTiles(grid, rooms, distanceMin, new Random(seed)));
+        private static bool TryPick(FloorGrid grid, List<RoomData> rooms, int distanceMin, int seed)
+            => TestTimeout.Run(() => GridGenerator.TryPickEntryAndExitTiles(grid, rooms, distanceMin, new Random(seed)));
 
         [Test]
-        public void PickEntryAndExitTiles_PlacesExactlyOneEntryAndOneExit()
+        public void TryPickEntryAndExitTiles_WhenPossible_ReturnsTrue_AndPlacesOneEntryAndOneExit()
         {
             FloorGrid grid = TestFloors.CreateTwoRoomsWithCorridor(out List<RoomData> rooms);
 
-            PickEntryAndExit(grid, rooms, 5, 1);
+            Assert.That(TryPick(grid, rooms, 5, 1), Is.True);
 
             Assert.That(CountTiles(grid, TileType.Entry), Is.EqualTo(1));
             Assert.That(CountTiles(grid, TileType.Exit), Is.EqualTo(1));
         }
 
         [Test]
-        public void PickEntryAndExitTiles_EntryAndExit_InDifferentRooms_NeverOnADoor()
+        public void TryPickEntryAndExitTiles_EntryAndExit_InDifferentRooms_NeverOnADoor()
         {
             for (int seed = 0; seed < 200; seed++)
             {
                 FloorGrid grid = TestFloors.CreateTwoRoomsWithCorridor(out List<RoomData> rooms);
 
-                PickEntryAndExit(grid, rooms, 5, seed);
+                Assert.That(TryPick(grid, rooms, 5, seed), Is.True, $"Seed {seed}");
 
                 GridPosition entry = grid.GetEntryPosition();
                 GridPosition exit = grid.GetExitPosition();
@@ -355,13 +374,13 @@ namespace FutharksAdventure.Tests
 
         [TestCase(5)]
         [TestCase(8)]
-        public void PickEntryAndExitTiles_BfsDistance_IsGreaterThanTheMinimum(int distanceMin)
+        public void TryPickEntryAndExitTiles_BfsDistance_IsGreaterThanTheMinimum(int distanceMin)
         {
             for (int seed = 0; seed < 200; seed++)
             {
                 FloorGrid grid = TestFloors.CreateTwoRoomsWithCorridor(out List<RoomData> rooms);
 
-                PickEntryAndExit(grid, rooms, distanceMin, seed);
+                Assert.That(TryPick(grid, rooms, distanceMin, seed), Is.True, $"Seed {seed}");
 
                 int distance = DistanceMap.Bake(grid, grid.GetEntryPosition()).GetTileValue(grid.GetExitPosition());
                 Assert.That(distance, Is.GreaterThan(distanceMin), $"Seed {seed}");
@@ -369,7 +388,7 @@ namespace FutharksAdventure.Tests
         }
 
         [Test]
-        public void PickEntryAndExitTiles_EveryEligibleTileCanBePicked()
+        public void TryPickEntryAndExitTiles_EveryEligibleTileCanBePicked()
         {
             // Distance min 5 : toutes les paires de cases eligibles A-B conviennent (7 a 11).
             // 2 pieces x 5 cases eligibles (centre + 4 coins) : toutes doivent sortir un jour,
@@ -380,7 +399,7 @@ namespace FutharksAdventure.Tests
             for (int seed = 0; seed < SEED_COUNT; seed++)
             {
                 FloorGrid grid = TestFloors.CreateTwoRoomsWithCorridor(out List<RoomData> rooms);
-                PickEntryAndExit(grid, rooms, 5, seed);
+                TryPick(grid, rooms, 5, seed);
                 entries.Add(grid.GetEntryPosition());
                 exits.Add(grid.GetExitPosition());
             }
@@ -395,57 +414,57 @@ namespace FutharksAdventure.Tests
         }
 
         [Test]
-        public void PickEntryAndExitTiles_Never1x1Room()
+        public void TryPickEntryAndExitTiles_OnlySomeEntriesHaveAValidExit_PicksOneOfThem()
         {
+            // Distance min 9 : seule une case eligible du cote "loin" de chaque piece a une sortie valide.
+            // Piece A : (3,3) et (3,5). Piece B : (12,3) et (12,5).
+            // Les autres (centres, coins cote couloir) n'ont aucune sortie a plus de 9 cases :
+            // le tirage ne doit jamais les retenir comme entree, et ne doit jamais echouer.
+            var validEntries = new[]
+            {
+                new GridPosition(3, 3), new GridPosition(3, 5), new GridPosition(12, 3), new GridPosition(12, 5)
+            };
+
             for (int seed = 0; seed < 200; seed++)
             {
-                FloorGrid grid = TestFloors.CreateThreeRoomsWithMiddle1x1(out List<RoomData> rooms);
+                FloorGrid grid = TestFloors.CreateTwoRoomsWithCorridor(out List<RoomData> rooms);
 
-                PickEntryAndExit(grid, rooms, 5, seed);
-
-                Assert.That(IndexOfRoomContaining(rooms, grid.GetEntryPosition()), Is.Not.EqualTo(1), $"Seed {seed} : entree");
-                Assert.That(IndexOfRoomContaining(rooms, grid.GetExitPosition()), Is.Not.EqualTo(1), $"Seed {seed} : sortie");
+                Assert.That(TryPick(grid, rooms, 9, seed), Is.True, $"Seed {seed}");
+                Assert.That(validEntries.Contains(grid.GetEntryPosition()), Is.True, $"Seed {seed} : entree sans sortie valide");
             }
         }
 
         [Test]
-        public void PickEntryAndExitTiles_SingleRoom_Throws()
+        public void TryPickEntryAndExitTiles_SingleRoom_ReturnsFalse()
         {
             FloorGrid grid = TestFloors.CreateTwoRoomsWithCorridor(out List<RoomData> rooms);
             var oneRoom = new List<RoomData> { rooms[0] };
 
-            Assert.Throws<InvalidOperationException>(() => PickEntryAndExit(grid, oneRoom, 5, 1));
+            Assert.That(TryPick(grid, oneRoom, 5, 1), Is.False);
         }
 
         [Test]
-        public void PickEntryAndExitTiles_Only1x1Rooms_Throws()
+        public void TryPickEntryAndExitTiles_NoRoom_ReturnsFalse()
         {
-            var grid = new FloorGrid(16, 9);
-            var rooms = new List<RoomData>
-            {
-                new RoomData(new GridPosition(4, 4), 1, 1),
-                new RoomData(new GridPosition(11, 4), 1, 1)
-            };
-            for (int x = 4; x <= 11; x++)
-                grid.SetTileType(new GridPosition(x, 4), TileType.Floor);
+            FloorGrid grid = TestFloors.CreateTwoRoomsWithCorridor(out _);
 
-            Assert.Throws<InvalidOperationException>(() => PickEntryAndExit(grid, rooms, 5, 1));
+            Assert.That(TryPick(grid, new List<RoomData>(), 5, 1), Is.False);
         }
 
         [Test]
-        public void PickEntryAndExitTiles_MinDistanceImpossible_Throws()
+        public void TryPickEntryAndExitTiles_MinDistanceImpossible_ReturnsFalse()
         {
             FloorGrid grid = TestFloors.CreateTwoRoomsWithCorridor(out List<RoomData> rooms);
 
-            Assert.Throws<InvalidOperationException>(() => PickEntryAndExit(grid, rooms, 1000, 1));
+            Assert.That(TryPick(grid, rooms, 1000, 1), Is.False);
         }
 
         [Test]
-        public void PickEntryAndExitTiles_WhenItThrows_GridHasNoEntryNorExit()
+        public void TryPickEntryAndExitTiles_WhenItFails_GridHasNoEntryNorExit()
         {
             FloorGrid grid = TestFloors.CreateTwoRoomsWithCorridor(out List<RoomData> rooms);
 
-            Assert.Throws<InvalidOperationException>(() => PickEntryAndExit(grid, rooms, 1000, 1));
+            TryPick(grid, rooms, 1000, 1);
 
             Assert.That(CountTiles(grid, TileType.Entry), Is.EqualTo(0));
             Assert.That(CountTiles(grid, TileType.Exit), Is.EqualTo(0));

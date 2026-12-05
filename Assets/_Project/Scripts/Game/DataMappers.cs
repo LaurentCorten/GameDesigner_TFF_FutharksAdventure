@@ -41,7 +41,9 @@ namespace FutharksAdventure.Game
                 baseLayerConfig.MaxRoomSize,
                 baseLayerConfig.NbRoomsInLength,
                 baseLayerConfig.DistanceMinEntryExit,
-                baseLayerConfig.ChancesOf1x1
+                baseLayerConfig.ChancesOf1x1,
+                baseLayerConfig.MaxNb1x1,
+                baseLayerConfig.MaxGenerationAttempts
                 );
         }
     }

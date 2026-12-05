@@ -25,7 +25,7 @@ namespace FutharksAdventure.Core
 
             SetWalls(floorGrid);
 
-            PickEntryAndExitTiles(floorGrid, roomsData, baseLayerDto.DistanceMinEntryExit, random);
+            TryPickEntryAndExitTiles(floorGrid, roomsData, baseLayerDto.DistanceMinEntryExit, random);
 
             return floorData;
         }
@@ -33,7 +33,7 @@ namespace FutharksAdventure.Core
         internal static GridGeneratorData ComputeData(BaseLayerDto baseLayerDto)
         {
             int gridLength = baseLayerDto.MaxRoomSize * baseLayerDto.NbRoomsInLength + 2;
-            List<GridPosition> roomCentres = new(baseLayerDto.NbRoomsInLength^2);
+            List<GridPosition> roomCentres = new(baseLayerDto.NbRoomsInLength*baseLayerDto.NbRoomsInLength);
             GridPosition roomCentresMinMax = new GridPosition(
                 1 + baseLayerDto.MaxRoomSize / 2,
                 1 + baseLayerDto.MaxRoomSize / 2 + (baseLayerDto.NbRoomsInLength - 1) * baseLayerDto.MaxRoomSize
@@ -71,7 +71,8 @@ namespace FutharksAdventure.Core
 
             List<RoomData> roomsData = new();
             List<int> possibleValues = new();
-            
+            int nb1x1 = 0;
+
             for (int i = baseLayerDto.MinRoomSize; i <= baseLayerDto.MaxRoomSize; i += 2)
             {
                 possibleValues.Add(i);
@@ -80,7 +81,11 @@ namespace FutharksAdventure.Core
             foreach (GridPosition centre in roomCentres)
             {
                 bool is1x1 = false;
-                WeightedRandom.TryPick(new List<(bool, int)>{(true, baseLayerDto.ChancesOf1x1), (false, 100 - baseLayerDto.ChancesOf1x1)}, random, out is1x1);
+
+                if (baseLayerDto.MaxNb1x1 > nb1x1)
+                {
+                    WeightedRandom.TryPick(new List<(bool, int)> { (true, baseLayerDto.ChancesOf1x1), (false, 100 - baseLayerDto.ChancesOf1x1) }, random, out is1x1); 
+                }
                 
                 if (!is1x1)
                 {
@@ -88,6 +93,10 @@ namespace FutharksAdventure.Core
                     int height = possibleValues[random.Next(0, possibleValues.Count)];
 
                     roomsData.Add(new(centre, width, height));
+                }
+                else
+                {
+                    nb1x1++;
                 }
             }
 
@@ -122,43 +131,15 @@ namespace FutharksAdventure.Core
                 }
         }
 
-        internal static void PickEntryAndExitTiles(FloorGrid floorGrid, List<RoomData> roomsData, int distanceMinEntryExit, Random random)
+        // TODO !
+        internal static bool TryPickEntryAndExitTiles(FloorGrid floorGrid, List<RoomData> roomsData, int distanceMinEntryExit, Random random)
         {
             Guard.NotNull(floorGrid, nameof(floorGrid));
             Guard.NotNull(roomsData, nameof(roomsData));
             if (1 > distanceMinEntryExit) throw new ArgumentOutOfRangeException(nameof(distanceMinEntryExit));
             Guard.NotNull(random, nameof(random));
 
-            bool isExitAndEntryDifferent = false;
-            bool isExitPositionValid = false;
-            GridPosition testPosition;
-            RoomData exitRoom;
-            
-            RoomData entryRoom = roomsData[random.Next(0, roomsData.Count - 1)];
-            do
-            {
-                testPosition = new GridPosition(random.Next(entryRoom.MinX, entryRoom.MaxX), random.Next(entryRoom.MinY, entryRoom.MaxY));
-            
-            } while (entryRoom.IsDoor(testPosition));
-            GridPosition entryPosition = testPosition;
-
-            do
-            {
-                exitRoom = roomsData[random.Next(0, roomsData.Count - 1)];
-                if (exitRoom.Centre != entryRoom.Centre) isExitAndEntryDifferent = true;
-            
-            } while (!isExitAndEntryDifferent);
-            do
-            {
-                testPosition = new GridPosition(random.Next(exitRoom.MinX, exitRoom.MaxX), random.Next(exitRoom.MinY, exitRoom.MaxY));
-                int distanceWithEntry = Math.Abs(testPosition.X - entryPosition.X) + Math.Abs(testPosition.Y - entryPosition.Y);
-                if (!exitRoom.IsDoor(testPosition) && distanceMinEntryExit < distanceWithEntry)
-                    isExitPositionValid = true;
-
-            } while (!isExitPositionValid);
-            GridPosition exitPosition = testPosition;
-
-            floorGrid.SetEntryAndExit(entryPosition, exitPosition);
+            throw new NotImplementedException();
         }
     }
 }

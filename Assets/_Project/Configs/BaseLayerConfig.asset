@@ -17,3 +17,5 @@ MonoBehaviour:
   _nbRoomsInLength: 3
   _distanceMinEntryExit: 5
   _chancesOf1x1: 10
+  _maxNb1x1: 2
+  _maxGenerationAttempts: 10

@@ -10,7 +10,8 @@ namespace FutharksAdventure.Tests
     /// Tests de GridGenerator.GenerateFloor, uniquement par sa sortie publique (FloorData).
     /// Reglages par defaut (TestFactory.CreateBaseLayerDto) : pieces de 3 a 7, 3x3 pieces,
     /// grille 23x23, centres en 4, 11 et 18 sur chaque axe, distance entree-sortie > 5.
-    /// Les tests avec pieces 1x1 utilisent 10 % de chances.
+    /// Un croisement 1x1 n'est pas une piece : il n'apparait pas dans RoomsData.
+    /// Les tests avec croisements utilisent 10 % de chances (max 2 par etage).
     /// Chaque generation passe par TestTimeout : si elle ne rend pas la main, le test echoue
     /// au lieu de bloquer Unity.
     /// </summary>
@@ -133,19 +134,19 @@ namespace FutharksAdventure.Tests
             Assert.That(centres, Is.EquivalentTo(expected));
         }
 
-        // --- Tailles des pieces ---
+        // --- Pieces et croisements ---
 
         [Test]
-        public void GenerateFloor_With1x1Rooms_StillAlwaysHasAllRooms()
+        public void GenerateFloor_WithCrossings_RoomCountStaysBetweenNineMinusMaxAndNine()
         {
             var dto = TestFactory.CreateBaseLayerDto(chancesOf1x1: 10);
 
             ForManySeeds(dto, (seed, floor) =>
-                Assert.That(floor.RoomsData.Count, Is.EqualTo(9), $"Seed {seed}"));
+                Assert.That(floor.RoomsData.Count, Is.InRange(9 - dto.MaxNb1x1, 9), $"Seed {seed}"));
         }
 
         [Test]
-        public void GenerateFloor_RoomSizes_AreOddAndWithinBounds_Or1x1()
+        public void GenerateFloor_RoomSizes_AreOddAndWithinBounds()
         {
             var dto = TestFactory.CreateBaseLayerDto(chancesOf1x1: 10);
 
@@ -153,13 +154,27 @@ namespace FutharksAdventure.Tests
             {
                 foreach (RoomData room in floor.RoomsData)
                 {
-                    bool is1x1 = room.Width == 1 && room.Height == 1;
-                    bool isNormal = room.Width >= 3 && room.Width <= 7 && room.Height >= 3 && room.Height <= 7;
-
-                    Assert.That(is1x1 || isNormal, Is.True, $"Seed {seed} : piece {room.Width}x{room.Height}");
+                    Assert.That(room.Width, Is.InRange(3, 7), $"Seed {seed} : largeur");
+                    Assert.That(room.Height, Is.InRange(3, 7), $"Seed {seed} : hauteur");
                     Assert.That(room.Width % 2, Is.EqualTo(1), $"Seed {seed} : largeur paire");
                     Assert.That(room.Height % 2, Is.EqualTo(1), $"Seed {seed} : hauteur paire");
                 }
+            });
+        }
+
+        [Test]
+        public void GenerateFloor_RoomCentres_AreDistinctCentresOfTheGrid()
+        {
+            var dto = TestFactory.CreateBaseLayerDto(chancesOf1x1: 10);
+            var centres = new List<GridPosition>();
+            foreach (int x in CentreCoords)
+                foreach (int y in CentreCoords)
+                    centres.Add(new GridPosition(x, y));
+
+            ForManySeeds(dto, (seed, floor) =>
+            {
+                Assert.That(floor.RoomsData.Select(r => r.Centre), Is.Unique, $"Seed {seed}");
+                Assert.That(floor.RoomsData.Select(r => r.Centre), Is.SubsetOf(centres), $"Seed {seed}");
             });
         }
 
@@ -183,21 +198,52 @@ namespace FutharksAdventure.Tests
         }
 
         [Test]
-        public void GenerateFloor_ChancesOf1x1Zero_NeverMakesA1x1Room()
+        public void GenerateFloor_ChancesOf1x1Zero_EveryCentreIsARoom()
         {
             ForManySeeds((seed, floor) =>
-                Assert.That(floor.RoomsData.Any(r => r.Width == 1), Is.False, $"Seed {seed}"));
+                Assert.That(floor.RoomsData.Count, Is.EqualTo(9), $"Seed {seed}"));
         }
 
         [Test]
-        public void GenerateFloor_ChancesOf1x1Positive_Makes1x1RoomsSometimes()
+        public void GenerateFloor_ChancesOf1x1Positive_MakesCrossingsSometimes()
         {
             var dto = TestFactory.CreateBaseLayerDto(chancesOf1x1: 10);
-            int count1x1 = 0;
+            int crossings = 0;
 
-            ForManySeeds(dto, (seed, floor) => count1x1 += floor.RoomsData.Count(r => r.Width == 1));
+            ForManySeeds(dto, (seed, floor) => crossings += 9 - floor.RoomsData.Count);
 
-            Assert.That(count1x1, Is.GreaterThan(0));
+            Assert.That(crossings, Is.GreaterThan(0));
+        }
+
+        [Test]
+        public void GenerateFloor_ChancesOf1x1Hundred_KeepsExactlyNineMinusMaxRooms()
+        {
+            var dto = TestFactory.CreateBaseLayerDto(chancesOf1x1: 100, maxNb1x1: 2);
+
+            ForManySeeds(dto, (seed, floor) =>
+                Assert.That(floor.RoomsData.Count, Is.EqualTo(7), $"Seed {seed}"));
+        }
+
+        [Test]
+        public void GenerateFloor_OnlyTwoRoomsLeft_StillGeneratesAValidFloor()
+        {
+            // Limite extreme (tests/debug) : 4 centres, 2 croisements => 2 pieces seulement
+            var dto = TestFactory.CreateBaseLayerDto(nbRoomsInLength: 2, chancesOf1x1: 100, maxNb1x1: 2);
+
+            ForManySeeds(dto, (seed, floor) =>
+            {
+                Assert.That(floor.RoomsData.Count, Is.EqualTo(2), $"Seed {seed}");
+                Assert.DoesNotThrow(() => floor.FloorGrid.GetEntryPosition(), $"Seed {seed}");
+            });
+        }
+
+        [Test]
+        public void GenerateFloor_ManyCrossings_NeverThrows()
+        {
+            // Bien au-dela des reglages du SO (30 %, jusqu'a 7 croisements) : la generation doit toujours aboutir
+            var dto = TestFactory.CreateBaseLayerDto(chancesOf1x1: 30, maxNb1x1: 7);
+
+            Assert.DoesNotThrow(() => ForManySeeds(dto, (seed, floor) => { }));
         }
 
         [Test]
@@ -375,17 +421,9 @@ namespace FutharksAdventure.Tests
         }
 
         [Test]
-        public void GenerateFloor_AllRooms1x1_ThrowsInsteadOfLooping()
+        public void GenerateFloor_MinDistanceImpossible_ThrowsAfterMaxAttempts()
         {
-            // Une piece 1x1 n'a que des portes : aucune case ne peut accueillir l'entree
-            var dto = TestFactory.CreateBaseLayerDto(chancesOf1x1: 100);
-
-            Assert.Throws<InvalidOperationException>(() => Generate(1, dto));
-        }
-
-        [Test]
-        public void GenerateFloor_MinDistanceImpossible_ThrowsInsteadOfLooping()
-        {
+            // Aucune paire possible : chaque essai echoue, puis exception une fois MaxGenerationAttempts epuise
             var dto = TestFactory.CreateBaseLayerDto(distanceMinEntryExit: 1000);
 
             Assert.Throws<InvalidOperationException>(() => Generate(1, dto));

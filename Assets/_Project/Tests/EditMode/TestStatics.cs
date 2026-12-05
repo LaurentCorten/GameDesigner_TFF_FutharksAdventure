@@ -80,24 +80,6 @@ namespace FutharksAdventure.Tests
             return grid;
         }
 
-        // Grille 23x9 : trois pieces sur une ligne, reliees par un couloir en y = 4.
-        // A : 3x3 en (4,4). B : 1x1 en (11,4) (que des portes). C : 3x3 en (18,4).
-        public static FloorGrid CreateThreeRoomsWithMiddle1x1(out List<RoomData> rooms)
-        {
-            var grid = new FloorGrid(23, 9);
-            rooms = new List<RoomData>
-            {
-                new RoomData(new GridPosition(4, 4), 3, 3),
-                new RoomData(new GridPosition(11, 4), 1, 1),
-                new RoomData(new GridPosition(18, 4), 3, 3)
-            };
-            foreach (RoomData room in rooms)
-                RoomCarver.CarveRoom(grid, room);
-            for (int x = 4; x <= 18; x++)
-                grid.SetTileType(new GridPosition(x, 4), TileType.Floor);
-            return grid;
-        }
-
         // Grille 6x6 en T : seules 5 cases sont praticables, tout le reste est Empty.
         // La grille déborde d'une case autour du T pour que tous les voisins restent dans la grille.
         // Deux ennemis en W et E n'ont qu'une seule case qui les rapproche : C.
@@ -150,16 +132,20 @@ namespace FutharksAdventure.Tests
 
         /// <summary>
         /// Réglages de génération du proto par défaut : pièces de 3 à 7, 3x3 pièces,
-        /// distance entrée-sortie > 5, aucune pièce 1x1.
+        /// distance entrée-sortie > 5, aucun croisement 1x1 (chances 0, max 2),
+        /// 10 essais de génération.
         /// </summary>
         public static BaseLayerDto CreateBaseLayerDto(
             int minRoomSize = 3,
             int maxRoomSize = 7,
             int nbRoomsInLength = 3,
             int distanceMinEntryExit = 5,
-            int chancesOf1x1 = 0)
+            int chancesOf1x1 = 0,
+            int maxNb1x1 = 2,
+            int maxGenerationAttempts = 10)
         {
-            return new BaseLayerDto(minRoomSize, maxRoomSize, nbRoomsInLength, distanceMinEntryExit, chancesOf1x1);
+            return new BaseLayerDto(minRoomSize, maxRoomSize, nbRoomsInLength, distanceMinEntryExit,
+                chancesOf1x1, maxNb1x1, maxGenerationAttempts);
         }
 
         /// <summary>
