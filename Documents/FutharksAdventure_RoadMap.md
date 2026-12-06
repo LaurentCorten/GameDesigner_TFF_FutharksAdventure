@@ -254,7 +254,7 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 - [x] Bootstrap : GridGenerator remplace BuildTestFloor, seed de run tiree au lancement
 - [x] (V) Un etage genere s'affiche, different a chaque seed, identique a seed egale
 
-### 5.4 Generation des entites (Core) - feature/entity-generation
+### 5.4 Generation des entites (Core) - feature/entity-generator
 - [ ] Enemy.DifficultyTier ; EnemyDto ; PlayerDto ; BiomeLayersDto
 - [ ] Evenement EntityCreated(Entity)
 - [ ] EntityGenerator : CreatePlayer, PlacePlayer, CreateEnemies (SortEnemiesData, PickEnemyPosition, CreateEnemy)
