@@ -14,35 +14,42 @@ namespace FutharksAdventure.Game
     /// </summary>
     public class Bootstrap : MonoBehaviour
     {
-        [SerializeField] private GridView _gridView;
+        [Header("Display")]
         [SerializeField] private CinemachineCamera _cinemachineCamera;
-        [SerializeField] private EntityView _playerPrefab;
-        [SerializeField] private PlayerConfig _playerConfig;
+        [SerializeField] private GridView _gridView;
         [SerializeField] private PlayerStatsDisplay _playerStatsDisplay;
         [SerializeField] private ThrowDisplay _throwDisplay;
+
+        [Header("Prefabs")]
+        [SerializeField] private EntityView _playerPrefab;
         [SerializeField] private Projectile _projectilePrefab;
 
-
+        [Header("Fichiers Config")]
+        [SerializeField] private PlayerConfig _playerConfig;
+        [SerializeField] private BaseLayerConfig _baseLayerConfig;
 
         [Header("TEMPORARY DEBUG")]
         [SerializeField] private EnemyConfig _mockEnemyConfig;
-        [SerializeField] private int _seed;
+        [SerializeField] private int _runSeed;
+        [SerializeField, Min(1)] private int _floorNumber = 1;
+        [SerializeField] private int _floorSeed;
         private Enemy _mockEnemy;
+        private EntityView _enemyPrefab;
 
 
-        private EventBus _eventBus;
         private FutharksInputMap _inputMap;
+        private System.Random _random;
+        private EventBus _eventBus;
+        private OccupancyMap _occupancyMap;
+        private DamageHandler _damageHandler;
+        private FloorData _floorData;
         private FloorGrid _floorGrid;
         private Player _player;
-        private EntityView _enemyPrefab;
-        private OccupancyMap _occupancyMap;
+        private TargetSelector _targetSelector;
         private IntentResolver _intentResolver;
+        private List<EnemyBrain> _enemyBrains = new();
         private TurnManager _turnManager;
         private InputController _inputController;
-        private DamageHandler _damageHandler;
-        private TargetSelector _targetSelector;
-        private List<EnemyBrain> _enemyBrains = new();
-        private System.Random _random;
 
 
         private void Awake()
@@ -50,12 +57,17 @@ namespace FutharksAdventure.Game
             ValidateSerializedFields();
 
             _inputMap = new FutharksInputMap();
-            _random = new System.Random(_seed);
+            
+            PickRunSeedIfNeeded(); // TEMPORARY
+
+            _floorSeed = FloorSeed.Derive(_runSeed, _floorNumber);
+            _random = new System.Random(_floorSeed);
 
             _eventBus = new EventBus();
             _occupancyMap = new OccupancyMap();
             _damageHandler = new DamageHandler(_eventBus, _occupancyMap);
-            _floorGrid = BuildTestFloor();
+            _floorData = GridGenerator.GenerateFloor(_baseLayerConfig.ToBaseLayerDto(), _random);
+            _floorGrid = _floorData.FloorGrid;
             InstantiatePlayer(); //TEMPORARY
             _targetSelector = new TargetSelector(_floorGrid, _occupancyMap);
             _intentResolver = new IntentResolver(_floorGrid, _occupancyMap, _eventBus, _damageHandler, _targetSelector);
@@ -70,6 +82,7 @@ namespace FutharksAdventure.Game
         {
             _gridView.Render(_floorGrid);
             _inputController.Enable();
+            Debug.Log($"Run Seed = {_runSeed} - FloorSeed Seed = {_floorSeed}");
         }
 
         private void OnDestroy()
@@ -80,13 +93,16 @@ namespace FutharksAdventure.Game
 
         private void ValidateSerializedFields()
         {
-            GameGuard.NotNull(_gridView, nameof(_gridView));
-            GameGuard.NotNull(_playerPrefab, nameof(_playerPrefab));
             GameGuard.NotNull(_cinemachineCamera, nameof(_cinemachineCamera));
-            GameGuard.NotNull(_playerConfig, nameof(_playerConfig));
+            GameGuard.NotNull(_gridView, nameof(_gridView));
             GameGuard.NotNull(_playerStatsDisplay, nameof(_playerStatsDisplay));
             GameGuard.NotNull(_throwDisplay, nameof(_throwDisplay));
+
+            GameGuard.NotNull(_playerPrefab, nameof(_playerPrefab));
             GameGuard.NotNull(_projectilePrefab, nameof(_projectilePrefab));
+            
+            GameGuard.NotNull(_playerConfig, nameof(_playerConfig));
+            GameGuard.NotNull(_baseLayerConfig, nameof(_baseLayerConfig));
         }
 
         private void InstantiatePlayer()
@@ -94,8 +110,7 @@ namespace FutharksAdventure.Game
             _player = new Player(_playerConfig.MaxHealth, _playerConfig.Food, _playerConfig.Hatchets, _playerConfig.VisionRange, _playerConfig.AttackDamage);
 
             #region TEMPORARY: Initialisation du player
-            GridPosition entryGridPosition = GetEntryPosition();
-            _occupancyMap.Place(_player, entryGridPosition);
+            _occupancyMap.Place(_player, _floorGrid.GetEntryPosition());
             EntityView playerEntityView = Instantiate(_playerPrefab);
             playerEntityView.Init(_player, _eventBus, _gridView);
             _cinemachineCamera.Target.TrackingTarget = playerEntityView.transform;
@@ -109,36 +124,16 @@ namespace FutharksAdventure.Game
             var floor = new FloorGrid(21, 11);
 
             // Carve the 2 rooms in it
-            RoomCarver.CarveRoom(floor, new GridPosition(4, 5), 5, 5, Sides.East);
-            RoomCarver.CarveRoom(floor, new GridPosition(16, 5), 7, 3, Sides.West);
+            RoomCarver.CarveRoom(floor, new RoomData(new GridPosition(4, 5), 7, 7));
+            RoomCarver.CarveRoom(floor, new RoomData(new GridPosition(16, 5), 7, 5));
 
             // Carve the link between them
-            for (int x = 8; x < 12; x++)
+            for (int x = 8; x < 13; x++)
             { 
-                floor.SetTileType(new GridPosition(x, 4), TileType.Wall);
                 floor.SetTileType(new GridPosition(x, 5), TileType.Floor);
-                floor.SetTileType(new GridPosition(x, 6), TileType.Wall);
             }
 
-            // Carve Entry and Exit
-            floor.SetTileType(new GridPosition(3, 5), TileType.Entry);
-            floor.SetTileType(new GridPosition(18, 5), TileType.Exit);
-
             return floor;
-        }
-
-        private GridPosition GetEntryPosition()
-        {
-            for (int x = 0; x < _floorGrid.Width; x++)
-                for (int y = 0; y < _floorGrid.Height; y++)
-                {
-                    TileType tileType = _floorGrid.GetTileType(new GridPosition(x, y));
-                    if(tileType == TileType.Entry)
-                    {
-                        return new GridPosition(x, y);
-                    }
-                }
-            throw new InvalidOperationException("Pas de TileType.Entry dans le grid !");
         }
 
         private void GenerateMockEnemyList()
@@ -154,6 +149,15 @@ namespace FutharksAdventure.Game
             EnemyBrain mockEnemyBrain = new EnemyBrain(_mockEnemy, _player, _floorGrid, _occupancyMap, _intentResolver, _random, enemyBrainSettings);
 
             _enemyBrains.Add(mockEnemyBrain);
+        }
+
+        private void PickRunSeedIfNeeded()
+        {
+            if (_runSeed == 0)
+            {
+                System.Random random = new System.Random();
+                _runSeed = random.Next(1, int.MaxValue); 
+            }
         }
     }
 }

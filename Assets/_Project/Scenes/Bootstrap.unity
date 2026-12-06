@@ -929,15 +929,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 30298044cfc92da46953fdd6fac323b7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: FutharksAdventure.Game::FutharksAdventure.Game.Bootstrap
-  _gridView: {fileID: 1413802357}
-  _playerPrefab: {fileID: 5597077182683669757, guid: 9379071930c675940889273eabdc4ada, type: 3}
   _cinemachineCamera: {fileID: 725857695}
-  _playerConfig: {fileID: 11400000, guid: 871bff2addb61b54eb0f6668663e3930, type: 2}
+  _gridView: {fileID: 1413802357}
   _playerStatsDisplay: {fileID: 2045187338}
   _throwDisplay: {fileID: 857119415}
+  _playerPrefab: {fileID: 5597077182683669757, guid: 9379071930c675940889273eabdc4ada, type: 3}
   _projectilePrefab: {fileID: 2476535271954818805, guid: 56f8ae1e8c3c6b54fb267d645d48dc43, type: 3}
+  _playerConfig: {fileID: 11400000, guid: 871bff2addb61b54eb0f6668663e3930, type: 2}
+  _baseLayerConfig: {fileID: 11400000, guid: d884d9d9d95727447bc5286bc096022c, type: 2}
   _mockEnemyConfig: {fileID: 11400000, guid: 266e4b253063e0741b6082085fc0fec0, type: 2}
-  _seed: 1742
+  _runSeed: 0
+  _floorNumber: 1
+  _floorSeed: 0
 --- !u!4 &431645110
 Transform:
   m_ObjectHideFlags: 0

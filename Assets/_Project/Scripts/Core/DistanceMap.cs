@@ -23,7 +23,6 @@ namespace FutharksAdventure.Core
 
         /// <summary>
         /// Calcule la distance (en pas) de chaque case praticable jusqu'à la cible.
-        /// Complexité : chaque case est visitée une seule fois (O(largeur x hauteur)).
         /// </summary>
         /// <exception cref="ArgumentNullException"></exception>
         /// <exception cref="ArgumentException">Si la cible n'est pas praticable.</exception>

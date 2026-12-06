@@ -205,7 +205,7 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 
 ## Phase 5 - Generation procedurale
 
-### 5.1 Decisions
+### 5.1 Decisions [termine]
 - [x] (D) Etage de taille fixe 23x23 = 3 x taille max de piece (7) + 2 murs de bordure ; centres fixes (4, 11, 18), taille calculee depuis la config
 - [x] (D) Pieces : largeur et hauteur impaires tirees separement et uniformement dans {3, 5, 7}, ou piece 1x1 avec une probabilite parametrable
 - [x] (D) Gabarit : 9 centres + 12 couloirs droits en Floor, puis pieces creusees autour des centres (Floor uniquement),
@@ -228,22 +228,31 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 - [x] (D) OccupancyView : instancie la vue de toute entite sur EntityCreated, prefab retrouve par nom (Dictionary nom -> prefab) ;
       detruira les vues restantes, sauf le joueur, au changement d'etage (Phase 6)
 - [x] (D) Joueur cree une seule fois par run, place sur l'entree a chaque etage
-- [ ] (D) Destruction de la vue d'un ennemi mort : EntityView (actuel, TEMPORARY) ou OccupancyView
+- [x] (D) Destruction de la vue d'un ennemi mort : ~~EntityView (actuel, TEMPORARY) ou~~ OccupancyView
 
-### 5.2 Generation de la grille (Core) - feature/floor-generation
-- [ ] RoomCarver.CarveRoom refactore : Floor uniquement, deterministe (murs et Sides retires)
-- [ ] BaseLayerDto ; GridGenerator.GenerateFloor : ComputeData, SetBaseLayer, PickRoomSizes, CarveRooms, SetWalls, SetEntryExit
-- [ ] FloorGrid.GetEntryPosition
-- [ ] Derivation de la seed d'etage
-- [ ] (T) RoomCarver ; taille, gabarit, tailles de pieces, murs (aucun Wall isole, aucun Empty contre une case praticable),
-      une seule entree et une seule sortie, regles de placement, meme seed = meme etage
-- [ ] (T) 1000 seeds : 100 % des etages completables (sortie atteignable depuis l'entree), sortie != entree
-- [ ] (T) Seeds d'etage deterministes, differentes et non consecutives
+### 5.2 Generation de la grille (Core) - feature/floor-generation [termine]
+- [x] RoomCarver.CarveRoom(grid, RoomData) : Floor uniquement, deterministe (murs et Sides retires), primitive generique
+- [x] RoomData (centre + taille, Contains, IsDoor) ; FloorData (grille + pieces)
+- [x] FloorGrid : entree/sortie stockees (SetEntryAndExit internal, GetEntryPosition / GetExitPosition),
+      SetTileType refuse Entry/Exit et l'ecriture sur ces cases
+- [x] BaseLayerDto (gardes : tailles impaires, min <= max, au moins 2 pieces restantes, essais >= 1)
+- [x] GridGenerator.GenerateFloor : ComputeData, SetBaseLayer, PickRoomSizes, CarveRooms, SetWalls, TryPickEntryAndExitTiles
+      - croisement 1x1 = pas une piece (chances + max par etage)
+      - entree/sortie : parcours melange (Fisher-Yates, SystemTypeExtensions.Shuffle), sans boucle de reessai,
+        distance BFS >= minimum
+      - aucune paire possible => l'etage complet est regenere, jusqu'a MaxGenerationAttempts, puis exception
+- [x] FloorSeed.Derive(runSeed, floorNumber)
+- [x] (T) RoomCarver, RoomData, FloorGrid, BaseLayerDto, FloorData
+- [x] (T) Etapes du generateur une par une (GridGeneratorStepsTests)
+- [x] (T) 1000 seeds (GridGeneratorTests) : taille, gabarit, tailles de pieces, croisements, murs (aucun Wall isole,
+      aucun Empty contre une case praticable), une seule entree et une seule sortie dans deux pieces differentes,
+      hors portes, sortie atteignable a distance >= minimum, meme seed = meme etage
+- [x] (T) Seeds d'etage deterministes, differentes et non consecutives
 
-### 5.3 Config de la grille (Game) - feature/floor-config
-- [ ] BaseLayerConfig (SO) + mapper -> BaseLayerDto
-- [ ] Bootstrap : GridGenerator remplace BuildTestFloor, seed de run tiree au lancement
-- [ ] (V) Un etage genere s'affiche, different a chaque seed, identique a seed egale
+### 5.3 Config de la grille (Game) [termine]
+- [x] BaseLayerConfig (SO) + mapper -> BaseLayerDto
+- [x] Bootstrap : GridGenerator remplace BuildTestFloor, seed de run tiree au lancement
+- [x] (V) Un etage genere s'affiche, different a chaque seed, identique a seed egale
 
 ### 5.4 Generation des entites (Core) - feature/entity-generation
 - [ ] Enemy.DifficultyTier ; EnemyDto ; PlayerDto ; BiomeLayersDto
