@@ -9,7 +9,7 @@ namespace FutharksAdventure.Tests
     /// <summary>
     /// Tests de GridGenerator.GenerateFloor, uniquement par sa sortie publique (FloorData).
     /// Reglages par defaut (TestFactory.CreateBaseLayerDto) : pieces de 3 a 7, 3x3 pieces,
-    /// grille 23x23, centres en 4, 11 et 18 sur chaque axe, distance entree-sortie > 5.
+    /// grille 23x23, centres en 4, 11 et 18 sur chaque axe, distance entree-sortie >= 5.
     /// Un croisement 1x1 n'est pas une piece : il n'apparait pas dans RoomsData.
     /// Les tests avec croisements utilisent 10 % de chances (max 2 par etage).
     /// Chaque generation passe par TestTimeout : si elle ne rend pas la main, le test echoue
@@ -405,7 +405,7 @@ namespace FutharksAdventure.Tests
         }
 
         [Test]
-        public void GenerateFloor_Exit_IsReachable_AndFartherThanMinDistance()
+        public void GenerateFloor_Exit_IsReachable_AndAtLeastMinDistanceAway()
         {
             var dto = TestFactory.CreateBaseLayerDto(chancesOf1x1: 10);
 
@@ -416,7 +416,7 @@ namespace FutharksAdventure.Tests
                 int distance = distances.GetTileValue(grid.GetExitPosition());
 
                 Assert.That(distance, Is.Not.EqualTo(DistanceMap.UNREACHABLE), $"Seed {seed} : sortie inatteignable");
-                Assert.That(distance, Is.GreaterThan(dto.DistanceMinEntryExit), $"Seed {seed} : sortie trop proche");
+                Assert.That(distance, Is.GreaterThanOrEqualTo(dto.DistanceMinEntryExit), $"Seed {seed} : sortie trop proche");
             });
         }
 

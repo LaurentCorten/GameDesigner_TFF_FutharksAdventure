@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 
 
@@ -11,23 +12,36 @@ namespace FutharksAdventure.Core
         {
             Guard.NotNull(random, nameof(random));
 
+            bool hasEntryExitBeenFound = false;
+            int generationAttempt = 0;
+            FloorData floorData;
+            FloorGrid floorGrid;
+            List<RoomData> roomsData;
+
             GridGeneratorData gridGeneratorData = ComputeData(baseLayerDto);
 
-            FloorGrid floorGrid = new FloorGrid(gridGeneratorData.FloorGridLength, gridGeneratorData.FloorGridLength);
+            do
+            {
+            floorGrid = new FloorGrid(gridGeneratorData.FloorGridLength, gridGeneratorData.FloorGridLength);
 
             SetBaseLayer(floorGrid, gridGeneratorData);
 
-            List<RoomData> roomsData = PickRoomSizes(baseLayerDto, random, gridGeneratorData.RoomCentres);
+            roomsData = PickRoomSizes(baseLayerDto, random, gridGeneratorData.RoomCentres);
 
-            FloorData floorData = new FloorData(floorGrid, roomsData);
+            floorData = new FloorData(floorGrid, roomsData);
 
             CarveRooms(floorData);
 
             SetWalls(floorGrid);
+                hasEntryExitBeenFound = TryPickEntryAndExitTiles(floorGrid, roomsData, baseLayerDto.DistanceMinEntryExit, random);
+                generationAttempt++;
 
-            TryPickEntryAndExitTiles(floorGrid, roomsData, baseLayerDto.DistanceMinEntryExit, random);
+            } while (!hasEntryExitBeenFound && baseLayerDto.MaxGenerationAttempts > generationAttempt);
 
-            return floorData;
+            if (hasEntryExitBeenFound)
+                return floorData;
+            else
+                throw new InvalidOperationException("Aucune combinaison entrée-sortie trouvée !");
         }
 
         internal static GridGeneratorData ComputeData(BaseLayerDto baseLayerDto)
@@ -131,15 +145,65 @@ namespace FutharksAdventure.Core
                 }
         }
 
-        // TODO !
         internal static bool TryPickEntryAndExitTiles(FloorGrid floorGrid, List<RoomData> roomsData, int distanceMinEntryExit, Random random)
         {
             Guard.NotNull(floorGrid, nameof(floorGrid));
             Guard.NotNull(roomsData, nameof(roomsData));
+            if (2 > roomsData.Count) throw new ArgumentOutOfRangeException(nameof(roomsData), "Il faut au moins 2 pièces distinctes pour pouvoir tirer une entrée et une sortie");
             if (1 > distanceMinEntryExit) throw new ArgumentOutOfRangeException(nameof(distanceMinEntryExit));
             Guard.NotNull(random, nameof(random));
 
-            throw new NotImplementedException();
+            List<RoomData> shuffledRooms = roomsData.ToList();
+            
+            // 1 - Mélanger les pièces
+            shuffledRooms.Shuffle(random);
+
+            // 2 - Pour chaque pièce, prendre les cases éligibles et les mélanger
+            for(int i = 0; i < shuffledRooms.Count - 1; i++)
+            {
+                RoomData entryRoom = shuffledRooms[i];
+                List<GridPosition> possibleEntries = new();
+                for (int x = entryRoom.MinX; x <= entryRoom.MaxX; x++)
+                    for (int y = entryRoom.MinY; y <= entryRoom.MaxY; y++)
+                    {
+                        if (!entryRoom.IsDoor(new GridPosition(x, y)))
+                            possibleEntries.Add(new GridPosition(x, y));
+                    }
+                possibleEntries.Shuffle(random);
+
+                // 3 - Pour chaque potentielle entrée, faire une distanceMap et parcourir les pièces suivante une à une
+                foreach (GridPosition testedEntry in possibleEntries)
+                {
+                    DistanceMap distanceMap = DistanceMap.Bake(floorGrid, testedEntry);
+
+                    for (int j = i + 1; j < shuffledRooms.Count; j++)
+                    {
+                        // 4 - Pour chacune, prendre les cases éligibles et les mélanger
+                        RoomData exitRoom = shuffledRooms[j];
+                        List<GridPosition> possibleExits = new();
+                        for (int x = exitRoom.MinX; x <= exitRoom.MaxX; x++)
+                            for (int y = exitRoom.MinY; y <= exitRoom.MaxY; y++)
+                            {
+                                if (!exitRoom.IsDoor(new GridPosition(x, y)))
+                                    possibleExits.Add(new GridPosition(x, y));
+                            }
+                        possibleExits.Shuffle(random);
+
+                        // 5 - Pour chaque potentielle sortie, vérifier si d >= MinDistance et en fonction selectionner ou passer à l'option suivante
+                        foreach (GridPosition testedExit in possibleExits)
+                        {
+                            if (distanceMinEntryExit <= distanceMap.GetTileValue(testedExit))
+                            {
+                                floorGrid.SetEntryAndExit(testedEntry, testedExit);
+                                return true;
+                            }
+                        }
+                    } 
+                }
+            }
+
+            // 6 - return false si tout est parcouru sans trouver de match
+            return false;
         }
     }
 }

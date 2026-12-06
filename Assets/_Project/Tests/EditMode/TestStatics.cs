@@ -132,7 +132,7 @@ namespace FutharksAdventure.Tests
 
         /// <summary>
         /// Réglages de génération du proto par défaut : pièces de 3 à 7, 3x3 pièces,
-        /// distance entrée-sortie > 5, aucun croisement 1x1 (chances 0, max 2),
+        /// distance entrée-sortie >= 5, aucun croisement 1x1 (chances 0, max 2),
         /// 10 essais de génération.
         /// </summary>
         public static BaseLayerDto CreateBaseLayerDto(

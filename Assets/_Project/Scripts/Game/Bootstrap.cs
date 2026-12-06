@@ -30,7 +30,9 @@ namespace FutharksAdventure.Game
 
         [Header("TEMPORARY DEBUG")]
         [SerializeField] private EnemyConfig _mockEnemyConfig;
-        [SerializeField] private int _seed;
+        [SerializeField] private int _runSeed;
+        [SerializeField, Min(1)] private int _floorNumber = 1;
+        [SerializeField] private int _floorSeed;
         private Enemy _mockEnemy;
         private EntityView _enemyPrefab;
 
@@ -55,7 +57,11 @@ namespace FutharksAdventure.Game
             ValidateSerializedFields();
 
             _inputMap = new FutharksInputMap();
-            _random = new System.Random(_seed);
+            
+            PickRunSeedIfNeeded(); // TEMPORARY
+
+            _floorSeed = FloorSeed.Derive(_runSeed, _floorNumber);
+            _random = new System.Random(_floorSeed);
 
             _eventBus = new EventBus();
             _occupancyMap = new OccupancyMap();
@@ -76,6 +82,7 @@ namespace FutharksAdventure.Game
         {
             _gridView.Render(_floorGrid);
             _inputController.Enable();
+            Debug.Log($"Run Seed = {_runSeed} - FloorSeed Seed = {_floorSeed}");
         }
 
         private void OnDestroy()
@@ -142,6 +149,15 @@ namespace FutharksAdventure.Game
             EnemyBrain mockEnemyBrain = new EnemyBrain(_mockEnemy, _player, _floorGrid, _occupancyMap, _intentResolver, _random, enemyBrainSettings);
 
             _enemyBrains.Add(mockEnemyBrain);
+        }
+
+        private void PickRunSeedIfNeeded()
+        {
+            if (_runSeed == 0)
+            {
+                System.Random random = new System.Random();
+                _runSeed = random.Next(1, int.MaxValue); 
+            }
         }
     }
 }

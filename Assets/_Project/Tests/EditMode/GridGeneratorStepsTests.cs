@@ -12,6 +12,7 @@ namespace FutharksAdventure.Tests
     /// (InternalsVisibleTo du Core).
     /// Reglages par defaut : pieces de 3 a 7, 3x3 pieces, grille 23x23, centres en 4, 11 et 18.
     /// Un croisement 1x1 n'est pas une piece : il n'apparait pas dans la liste des pieces.
+    /// Distance entree-sortie : AU MOINS la distance minimale (>=).
     /// </summary>
     public class GridGeneratorStepsTests
     {
@@ -374,7 +375,7 @@ namespace FutharksAdventure.Tests
 
         [TestCase(5)]
         [TestCase(8)]
-        public void TryPickEntryAndExitTiles_BfsDistance_IsGreaterThanTheMinimum(int distanceMin)
+        public void TryPickEntryAndExitTiles_BfsDistance_IsAtLeastTheMinimum(int distanceMin)
         {
             for (int seed = 0; seed < 200; seed++)
             {
@@ -383,7 +384,7 @@ namespace FutharksAdventure.Tests
                 Assert.That(TryPick(grid, rooms, distanceMin, seed), Is.True, $"Seed {seed}");
 
                 int distance = DistanceMap.Bake(grid, grid.GetEntryPosition()).GetTileValue(grid.GetExitPosition());
-                Assert.That(distance, Is.GreaterThan(distanceMin), $"Seed {seed}");
+                Assert.That(distance, Is.GreaterThanOrEqualTo(distanceMin), $"Seed {seed}");
             }
         }
 
@@ -416,9 +417,9 @@ namespace FutharksAdventure.Tests
         [Test]
         public void TryPickEntryAndExitTiles_OnlySomeEntriesHaveAValidExit_PicksOneOfThem()
         {
-            // Distance min 9 : seule une case eligible du cote "loin" de chaque piece a une sortie valide.
+            // Distance min 10 : seules les cases eligibles du cote "loin" de chaque piece ont une sortie valide.
             // Piece A : (3,3) et (3,5). Piece B : (12,3) et (12,5).
-            // Les autres (centres, coins cote couloir) n'ont aucune sortie a plus de 9 cases :
+            // Les autres (centres, coins cote couloir) n'ont aucune sortie a 10 cases ou plus (max 9) :
             // le tirage ne doit jamais les retenir comme entree, et ne doit jamais echouer.
             var validEntries = new[]
             {
@@ -429,26 +430,40 @@ namespace FutharksAdventure.Tests
             {
                 FloorGrid grid = TestFloors.CreateTwoRoomsWithCorridor(out List<RoomData> rooms);
 
-                Assert.That(TryPick(grid, rooms, 9, seed), Is.True, $"Seed {seed}");
+                Assert.That(TryPick(grid, rooms, 10, seed), Is.True, $"Seed {seed}");
                 Assert.That(validEntries.Contains(grid.GetEntryPosition()), Is.True, $"Seed {seed} : entree sans sortie valide");
             }
         }
 
         [Test]
-        public void TryPickEntryAndExitTiles_SingleRoom_ReturnsFalse()
+        public void TryPickEntryAndExitTiles_DistanceExactlyEqualToMinimum_IsAccepted()
         {
+            // Distance max entre deux cases eligibles de A et B : 11, atteinte seulement par
+            // (3,3)/(3,5) <-> (12,3)/(12,5). Avec un minimum de 11, ces paires doivent etre acceptees.
             FloorGrid grid = TestFloors.CreateTwoRoomsWithCorridor(out List<RoomData> rooms);
-            var oneRoom = new List<RoomData> { rooms[0] };
 
-            Assert.That(TryPick(grid, oneRoom, 5, 1), Is.False);
+            Assert.That(TryPick(grid, rooms, 11, 1), Is.True);
+
+            int distance = DistanceMap.Bake(grid, grid.GetEntryPosition()).GetTileValue(grid.GetExitPosition());
+            Assert.That(distance, Is.EqualTo(11));
         }
 
         [Test]
-        public void TryPickEntryAndExitTiles_NoRoom_ReturnsFalse()
+        public void TryPickEntryAndExitTiles_SingleRoom_Throws()
+        {
+            // Moins de 2 pieces = bug en amont (la garde de BaseLayerDto l'empeche), pas une situation de jeu
+            FloorGrid grid = TestFloors.CreateTwoRoomsWithCorridor(out List<RoomData> rooms);
+            var oneRoom = new List<RoomData> { rooms[0] };
+
+            Assert.Throws<ArgumentOutOfRangeException>(() => TryPick(grid, oneRoom, 5, 1));
+        }
+
+        [Test]
+        public void TryPickEntryAndExitTiles_NoRoom_Throws()
         {
             FloorGrid grid = TestFloors.CreateTwoRoomsWithCorridor(out _);
 
-            Assert.That(TryPick(grid, new List<RoomData>(), 5, 1), Is.False);
+            Assert.Throws<ArgumentOutOfRangeException>(() => TryPick(grid, new List<RoomData>(), 5, 1));
         }
 
         [Test]
