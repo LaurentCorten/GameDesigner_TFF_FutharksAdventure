@@ -117,34 +117,15 @@ namespace FutharksAdventure.Game
             #endregion
         }
 
-        // TEMPORARY: hard-coded test floor, replaced by the procedural generator in Phase 5
-        private static FloorGrid BuildTestFloor()
-        {
-            // Instantiate a grid big enough
-            var floor = new FloorGrid(21, 11);
-
-            // Carve the 2 rooms in it
-            RoomCarver.CarveRoom(floor, new RoomData(new GridPosition(4, 5), 7, 7));
-            RoomCarver.CarveRoom(floor, new RoomData(new GridPosition(16, 5), 7, 5));
-
-            // Carve the link between them
-            for (int x = 8; x < 13; x++)
-            { 
-                floor.SetTileType(new GridPosition(x, 5), TileType.Floor);
-            }
-
-            return floor;
-        }
-
         private void GenerateMockEnemyList()
         {
-            EnemyBrainSettings enemyBrainSettings;
-            bool extractionSuccess = DataMappers.TryExtractDataFromEnemyConfig(_mockEnemyConfig, out _mockEnemy, out enemyBrainSettings, out _enemyPrefab);
-            if (!extractionSuccess) throw new InvalidOperationException($"erreur silencieuse dans l'extraction du SO EnemyConfig de {_mockEnemyConfig.Name}");
 
+            EnemyDto enemyDto = _mockEnemyConfig.ToEnemyDto(out _enemyPrefab);
             _occupancyMap.Place(_mockEnemy, new GridPosition(_player.Position.X + 8, _player.Position.Y));
             EntityView mockEnemyEntityView = Instantiate(_enemyPrefab);
             mockEnemyEntityView.Init(_mockEnemy, _eventBus, _gridView);
+
+            EnemyBrainSettings enemyBrainSettings = enemyDto.EnemyBrainSettings;
 
             EnemyBrain mockEnemyBrain = new EnemyBrain(_mockEnemy, _player, _floorGrid, _occupancyMap, _intentResolver, _random, enemyBrainSettings);
 

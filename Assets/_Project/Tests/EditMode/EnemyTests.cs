@@ -28,6 +28,22 @@ namespace FutharksAdventure.Tests
             Assert.That(enemy.IsDead, Is.False);
         }
 
+        [Test]
+        public void Constructor_StoresDifficultyTier()
+        {
+            var enemy = TestFactory.CreateEnemy(difficultyTier: 3);
+
+            Assert.That(enemy.DifficultyTier, Is.EqualTo(3));
+        }
+
+        [TestCase(0)]
+        [TestCase(-1)]
+        public void Constructor_TierBelowOne_Throws(int tier)
+        {
+            Assert.That(() => TestFactory.CreateEnemy(difficultyTier: tier),
+                Throws.TypeOf<ArgumentOutOfRangeException>());
+        }
+
         // --- Gardes : un nom absent est une erreur de configuration ---
 
         [TestCase(null)]
