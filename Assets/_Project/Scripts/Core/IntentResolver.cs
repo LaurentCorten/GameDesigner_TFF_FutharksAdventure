@@ -34,7 +34,7 @@ namespace FutharksAdventure.Core
             Entity occupant = _occupancyMap.GetEntity(targetPosition);
 
             if(occupant is null)
-                return new MoveAction(creature, creature.Position, targetPosition, _grid, _occupancyMap, _eventBus);
+                return new MoveAction(creature, creature.Position, targetPosition, _grid, _occupancyMap);
 
             if (occupant is Creature target)
                 return new AttackAction(_damageHandler, creature, target, creature.Position, targetPosition);

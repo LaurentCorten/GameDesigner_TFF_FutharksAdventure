@@ -5,6 +5,7 @@ namespace FutharksAdventure.Core
 {
     public static class SystemTypeExtensions
     {
+        // Fisher-Yates algo
         internal static void Shuffle<T>(this IList<T> list, Random random)
         {
             for (int i = list.Count - 1; i > 0; i--)

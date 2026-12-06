@@ -25,7 +25,7 @@ namespace FutharksAdventure.Tests
         }
 
         private MoveAction CreateMove(Direction direction) =>
-            new MoveAction(_player, _player.Position, _player.Position + direction.ToGridOffset(), _grid, _occupancy, _bus);
+            new MoveAction(_player, _player.Position, _player.Position + direction.ToGridOffset(), _grid, _occupancy);
 
         [Test]
         public void CanExecute_TowardFloor_ReturnsTrue()
@@ -77,30 +77,31 @@ namespace FutharksAdventure.Tests
             Assert.That(_player.Position, Is.EqualTo(NorthOfCenter));
         }
 
+        // L'evenement est publie par l'OccupancyMap : l'action n'a plus a le faire.
+        // Ce test verifie qu'un deplacement accepte produit bien UN SEUL EntityMoved
+        // (un deuxieme signalerait un Publish oublie dans l'action).
         [Test]
-        public void TryExecute_Success_PublishesEntityMoved()
+        public void TryExecute_Success_PublishesEntityMovedExactlyOnce()
         {
-            EntityMoved? received = null;
-            _bus.Subscribe<EntityMoved>(e => received = e);
+            var moved = new EventRecorder<EntityMoved>(_bus);
 
             CreateMove(Direction.North).TryExecute();
 
-            Assert.That(received.HasValue, Is.True);
-            Assert.That(received.Value.Entity, Is.SameAs(_player));
-            Assert.That(received.Value.From, Is.EqualTo(Center));
-            Assert.That(received.Value.To, Is.EqualTo(NorthOfCenter));
+            Assert.That(moved.Count, Is.EqualTo(1));
+            Assert.That(moved.Received[0].Entity, Is.SameAs(_player));
+            Assert.That(moved.Received[0].From, Is.EqualTo(Center));
+            Assert.That(moved.Received[0].To, Is.EqualTo(NorthOfCenter));
         }
 
         [Test]
         public void TryExecute_Refused_PublishesNothing()
         {
             _occupancy.Move(_player, NorthOfCenter);
-            bool published = false;
-            _bus.Subscribe<EntityMoved>(_ => published = true);
+            var moved = new EventRecorder<EntityMoved>(_bus);
 
             CreateMove(Direction.North).TryExecute();
 
-            Assert.That(published, Is.False);
+            Assert.That(moved.Count, Is.EqualTo(0));
         }
 
         [Test]
@@ -112,7 +113,7 @@ namespace FutharksAdventure.Tests
             Assert.Throws<InvalidOperationException>(() => move.TryExecute());
         }
 
-        [Test] // le trou decrit plus haut
+        [Test] // position perimee, meme si la cible est devenue occupee entre-temps
         public void TryExecute_AfterEntityMovedElsewhere_EvenIfTargetOccupied_Throws()
         {
             var move = CreateMove(Direction.North);             // cible (2,3)
@@ -129,7 +130,7 @@ namespace FutharksAdventure.Tests
             grid.SetTileType(new GridPosition(0, 1), TileType.Floor);
             var unplaced = TestFactory.CreatePlayer(10, 10); // Position par defaut (0,0), absente de la carte
 
-            var move = new MoveAction(unplaced, unplaced.Position, unplaced.Position + Direction.North.ToGridOffset(), grid, new OccupancyMap(), _bus);
+            var move = new MoveAction(unplaced, unplaced.Position, unplaced.Position + Direction.North.ToGridOffset(), grid, new OccupancyMap(_bus));
 
             Assert.Throws<InvalidOperationException>(() => move.TryExecute());
         }
@@ -142,7 +143,7 @@ namespace FutharksAdventure.Tests
             var world = TestWorld.Create(grid, new GridPosition(0, 0));
             var player = world.Player;
 
-            var move = new MoveAction(player, player.Position, player.Position + Direction.West.ToGridOffset(), world.Grid, world.Occupancy, world.Bus);
+            var move = new MoveAction(player, player.Position, player.Position + Direction.West.ToGridOffset(), world.Grid, world.Occupancy);
 
             Assert.That(move.CanExecute(), Is.False);
         }
@@ -150,25 +151,19 @@ namespace FutharksAdventure.Tests
         [Test]
         public void Constructor_NullEntity_Throws()
         {
-            Assert.Throws<ArgumentNullException>(() => new MoveAction(null, new GridPosition(0, 0), new GridPosition(0, 1), _grid, _occupancy, _bus));
+            Assert.Throws<ArgumentNullException>(() => new MoveAction(null, new GridPosition(0, 0), new GridPosition(0, 1), _grid, _occupancy));
         }
 
         [Test]
         public void Constructor_NullGrid_Throws()
         {
-            Assert.Throws<ArgumentNullException>(() => new MoveAction(_player, _player.Position, _player.Position + Direction.North.ToGridOffset(), null, _occupancy, _bus));
+            Assert.Throws<ArgumentNullException>(() => new MoveAction(_player, _player.Position, _player.Position + Direction.North.ToGridOffset(), null, _occupancy));
         }
 
         [Test]
         public void Constructor_NullOccupancyMap_Throws()
         {
-            Assert.Throws<ArgumentNullException>(() => new MoveAction(_player, _player.Position, _player.Position + Direction.North.ToGridOffset(), _grid, null, _bus));
-        }
-
-        [Test]
-        public void Constructor_NullEventBus_Throws()
-        {
-            Assert.Throws<ArgumentNullException>(() => new MoveAction(_player, _player.Position, _player.Position + Direction.North.ToGridOffset(), _grid, _occupancy, null));
+            Assert.Throws<ArgumentNullException>(() => new MoveAction(_player, _player.Position, _player.Position + Direction.North.ToGridOffset(), _grid, null));
         }
     }
 }

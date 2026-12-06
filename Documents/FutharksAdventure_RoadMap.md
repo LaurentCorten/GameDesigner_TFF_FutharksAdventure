@@ -291,7 +291,19 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 
 ---
 
-## Phase 7 - Items (fusion de l'ancienne 3.3 et de l'ancienne Phase 6)
+## Phase 7 - Score et State Machine
+
+- [ ] Score : etage atteint + monstres tues ; ponderation dans une config (SO)
+- [ ] HUD : completer le squelette (score, zone reservee monnaie)
+- [ ] State Machine : Bootstrap -> Menu -> Run -> FinDeRun -> Menu (pas d'etat Pause dans le proto)
+- [ ] Menu principal : Nouvelle run, Quitter
+- [ ] Ecran de fin : resultat, cause, score, rejouer / menu
+- [ ] Mort du joueur : sortie de l'etat Run, desactivation de la map Gameplay
+- [ ] (V) Plusieurs runs enchainees sans relancer le jeu, tout est remis a zero
+
+---
+
+## Phase 8 - Items (fusion de l'ancienne 3.3 et de l'ancienne Phase 6)
 
 - [ ] (D) Inventaire en file (3 emplacements) ou usage direct du consommable au ramassage
 - [ ] (D) Un item au sol occupe-t-il une case dans l'OccupancyMap ? (impact sur MoveAction et le ramassage)
@@ -308,18 +320,6 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 - [ ] (T) Ramassage, ressources mises a jour, potion plafonnee ; ResolveMove vers une entite non-creature
 - [ ] (T) Si inventaire : ajout, ejection quand plein (l'item ejecte est renvoye), decalage apres utilisation
 - [ ] (V) Loot visible, ramassage et utilisation visibles a l'ecran
-
----
-
-## Phase 8 - Score et State Machine
-
-- [ ] Score : etage atteint + monstres tues ; ponderation dans une config (SO)
-- [ ] HUD : completer le squelette (score, zone reservee monnaie)
-- [ ] State Machine : Bootstrap -> Menu -> Run -> FinDeRun -> Menu (pas d'etat Pause dans le proto)
-- [ ] Menu principal : Nouvelle run, Quitter
-- [ ] Ecran de fin : resultat, cause, score, rejouer / menu
-- [ ] Mort du joueur : sortie de l'etat Run, desactivation de la map Gameplay
-- [ ] (V) Plusieurs runs enchainees sans relancer le jeu, tout est remis a zero
 
 ---
 

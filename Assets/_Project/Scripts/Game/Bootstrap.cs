@@ -64,7 +64,7 @@ namespace FutharksAdventure.Game
             _random = new System.Random(_floorSeed);
 
             _eventBus = new EventBus();
-            _occupancyMap = new OccupancyMap();
+            _occupancyMap = new OccupancyMap(_eventBus);
             _damageHandler = new DamageHandler(_eventBus, _occupancyMap);
             _floorData = GridGenerator.GenerateFloor(_baseLayerConfig.ToBaseLayerDto(), _random);
             _floorGrid = _floorData.FloorGrid;

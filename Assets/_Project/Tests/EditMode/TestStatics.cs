@@ -201,8 +201,8 @@ namespace FutharksAdventure.Tests
             Grid = grid;
             Player = player;
             Random = random;
-            Occupancy = new OccupancyMap();
             Bus = new EventBus();
+            Occupancy = new OccupancyMap(Bus);
             DamageHandler = new DamageHandler(Bus, Occupancy);
             TargetSelector = new TargetSelector(Grid, Occupancy);
             Resolver = new IntentResolver(Grid, Occupancy, Bus, DamageHandler, TargetSelector);
@@ -263,6 +263,25 @@ namespace FutharksAdventure.Tests
         {
             return new EnemyBrain(enemy, Player, Grid, Occupancy, Resolver, random, settings);
         }
+    }
+
+    /// <summary>
+    /// Enregistre tous les événements de type T publiés sur un bus, dans l'ordre de réception.
+    /// À créer APRÈS la mise en place du test pour ne garder que les événements de l'action testée.
+    /// </summary>
+    internal class EventRecorder<T> where T : struct
+    {
+        private readonly List<T> _received = new List<T>();
+
+        public IReadOnlyList<T> Received => _received;
+        public int Count => _received.Count;
+
+        public EventRecorder(EventBus bus)
+        {
+            bus.Subscribe<T>(Record);
+        }
+
+        private void Record(T evt) => _received.Add(evt);
     }
 
     /// <summary>
