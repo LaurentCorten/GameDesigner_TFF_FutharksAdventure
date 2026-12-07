@@ -23,15 +23,17 @@ namespace FutharksAdventure.Game
         public static EnemyDto ToEnemyDto (this EnemyConfig enemyConfig, out EntityView enemyPrefab)
         {
             GameGuard.NotNull(enemyConfig,nameof(enemyConfig));
+            GameGuard.NotNull(enemyConfig.Prefab, nameof(enemyConfig.Prefab));
 
             enemyPrefab = enemyConfig.Prefab;
 
-            string separator = "_";
-            int separatorIndex = enemyConfig.name.LastIndexOf("_");
+            const string NAME_SEPARATOR = "_";
+            string fileName = enemyConfig.name;
+            int separatorIndex = fileName.LastIndexOf(NAME_SEPARATOR);
             if (separatorIndex == -1)
-                throw new ArgumentOutOfRangeException(nameof(separatorIndex), $"Il semble que le nom du monstre ne contienne pas le marqueur de split \"{separator}\"");
+                throw new ArgumentOutOfRangeException(nameof(separatorIndex), $"Il semble que le nom du monstre ne contienne pas le marqueur de split \"{NAME_SEPARATOR}\"");
 
-            string enemyName = enemyConfig.name.Substring(separatorIndex + separator.Length);
+            string enemyName = fileName.Substring(separatorIndex + NAME_SEPARATOR.Length);
 
             return new EnemyDto
                 (
@@ -68,11 +70,12 @@ namespace FutharksAdventure.Game
                 );
         }
 
-        // TEMPORARY! : TiersWeights non protégé et valide uniquement pour le config hardcodée du proto !
         public static BiomeLayersDto ToBiomeLayersDto(this BiomeLayersConfig biomeLayersConfig, int floorNumber, out IReadOnlyDictionary<string, EntityView> enemyPrefabs)
         {
             GameGuard.NotNull(biomeLayersConfig, nameof(biomeLayersConfig));
             if (1 > floorNumber) throw new ArgumentOutOfRangeException(nameof(floorNumber));
+            if (0 == biomeLayersConfig.AllFloorsTiersWeightsLists.Count)
+                throw new ArgumentException("Il faut au moins une liste de poids d'étage", nameof(biomeLayersConfig));
 
             List<EnemyDto> enemyPool = new();
             Dictionary<string, EntityView> enemyPrefabsByName = new();
@@ -90,8 +93,9 @@ namespace FutharksAdventure.Game
                 enemyPool.Add(enemyDto);
             }
 
-            //! Attention ! Peut planter si floorNumber dépasse le nombre prévu d'étages !
-            FloorTiersWeight tiersWeights = biomeLayersConfig.AllFloorsTiersWeightsLists[floorNumber-1];
+            // TEMPORARY! : TiersWeights valide uniquement pour le config hardcodée du proto !
+            int floorIndex = Math.Min(floorNumber, biomeLayersConfig.AllFloorsTiersWeightsLists.Count) - 1;
+            FloorTiersWeight tiersWeights = biomeLayersConfig.AllFloorsTiersWeightsLists[floorIndex];
             foreach (TierWeightCouple item in tiersWeights.OneFloorTiersWeightCouples)
             {
                 tiersWeight.Add((item.DifficultyTier, item.Weight));

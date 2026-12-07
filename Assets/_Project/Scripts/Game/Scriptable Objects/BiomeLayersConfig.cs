@@ -18,6 +18,15 @@ namespace FutharksAdventure.Game
         public int EntryMinSpawnDistance =>  _entryMinSpawnDistance;
         public IReadOnlyList<EnemyConfig> EnemyPool =>  _enemyPool;
         public IReadOnlyList<FloorTiersWeight> AllFloorsTiersWeightsLists => _allFloorsTiersWeightsLists;
+
+        private void OnValidate()
+        {
+            // Au moins l'étage 1 est validé : une liste d'étages vide fait échouer le mapper.
+            int floorCount = Math.Max(1, _allFloorsTiersWeightsLists.Count);
+
+            for (int floor = 1; floor <= floorCount; floor++)
+                ConfigValidator.TryMap(this, () => this.ToBiomeLayersDto(floor, out _), $"étage {floor}");
+        }
     }
 
     [Serializable]

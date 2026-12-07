@@ -22,16 +22,6 @@ namespace FutharksAdventure.Game
         public int MaxNb1x1 => _maxNb1x1;
         public int MaxGenerationAttempts => _maxGenerationAttempts;
 
-        private void OnValidate()
-        {
-            if (_minRoomSize % 2 == 0)
-                throw new ArgumentException("Nombre impair attendu", nameof(_minRoomSize));
-            if (_maxRoomSize % 2 == 0)
-                throw new ArgumentException("Nombre impair attendu", nameof(_maxRoomSize));
-            if (_minRoomSize > _maxRoomSize)
-                throw new ArgumentException("minRoomSize doit être plus petit ou égal à maxRoomSize");
-            if (2 > (_nbRoomsInLength * _nbRoomsInLength) - _maxNb1x1)
-                throw new ArgumentException($"Il doit toujours rester min 2 pièces si on retire {nameof(_maxNb1x1)} au nombre max de pièces !");
-        }
+        private void OnValidate() => ConfigValidator.TryMap(this, () => this.ToBaseLayerDto());
     }
 }

@@ -16,5 +16,7 @@ namespace FutharksAdventure.Game
         public int Hatchets => _hatchets;
         public int VisionRange => _visionRange;
         public int AttackDamage => _attackDamage;
+
+        private void OnValidate() => ConfigValidator.TryMap(this, () => this.ToPlayerDto());
     }
 }

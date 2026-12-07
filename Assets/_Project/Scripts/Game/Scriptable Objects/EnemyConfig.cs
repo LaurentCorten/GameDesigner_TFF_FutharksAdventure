@@ -42,9 +42,7 @@ namespace FutharksAdventure.Game
         // --- EnemyPrefab ---
         public EntityView Prefab => _prefab;
 
-        private void OnValidate()
-        {
-            GameGuard.NotNull(_prefab, nameof(_prefab));
-        }
+        // --- Gardes ---
+        private void OnValidate() => ConfigValidator.TryMap(this, () => this.ToEnemyDto(out _));
     }
 }
