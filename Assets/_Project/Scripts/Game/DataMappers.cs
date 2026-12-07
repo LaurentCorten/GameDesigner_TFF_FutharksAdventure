@@ -74,7 +74,7 @@ namespace FutharksAdventure.Game
         {
             GameGuard.NotNull(biomeLayersConfig, nameof(biomeLayersConfig));
             if (1 > floorNumber) throw new ArgumentOutOfRangeException(nameof(floorNumber));
-            if (0 == biomeLayersConfig.AllFloorsTiersWeightsLists.Count)
+            if (0 == biomeLayersConfig.WeightsByTierLists.Count)
                 throw new ArgumentException("Il faut au moins une liste de poids d'étage", nameof(biomeLayersConfig));
 
             List<EnemyDto> enemyPool = new();
@@ -93,12 +93,11 @@ namespace FutharksAdventure.Game
                 enemyPool.Add(enemyDto);
             }
 
-            // TEMPORARY! : TiersWeights valide uniquement pour le config hardcodée du proto !
-            int floorIndex = Math.Min(floorNumber, biomeLayersConfig.AllFloorsTiersWeightsLists.Count) - 1;
-            FloorTiersWeight tiersWeights = biomeLayersConfig.AllFloorsTiersWeightsLists[floorIndex];
-            foreach (TierWeightCouple item in tiersWeights.OneFloorTiersWeightCouples)
+            int floorIndex = Math.Min(floorNumber, biomeLayersConfig.WeightsByTierLists.Count) - 1;
+            WeightsByTier weightsByTier = biomeLayersConfig.WeightsByTierLists[floorIndex];
+            for (int i = 0; i < weightsByTier.WeightsByTierList.Count; i++)
             {
-                tiersWeight.Add((item.DifficultyTier, item.Weight));
+                tiersWeight.Add((i+1, weightsByTier.WeightsByTierList[i]));
             }
 
             enemyPrefabs = enemyPrefabsByName;

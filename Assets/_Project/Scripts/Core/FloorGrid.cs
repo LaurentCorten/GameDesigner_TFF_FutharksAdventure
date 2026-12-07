@@ -25,19 +25,6 @@ namespace FutharksAdventure.Core
             _tiles = new TileType[Width, Height];
         }
 
-        public bool IsInGrid(GridPosition pos)
-        {
-            return pos.X >= 0 && pos.X < Width && pos.Y >= 0 && pos.Y < Height; 
-        }
-
-        public TileType GetTileType(GridPosition pos)
-        {
-            if (!IsInGrid(pos))
-                return TileType.Empty;
-
-            return _tiles[pos.X, pos.Y];
-        }
-
         /// <summary>
         /// Attribue le type <see cref="TileType.Empty"/>, <see cref="TileType.Floor"/>
         /// ou <see cref="TileType.Wall"/> à une case de la grille.
@@ -62,18 +49,15 @@ namespace FutharksAdventure.Core
 
             _tiles[pos.X, pos.Y] = type;
         }
-
-        public bool IsWalkable(GridPosition pos)
+        
+        public TileType GetTileType(GridPosition pos)
         {
-            return GetTileType(pos) switch
-            {
-                TileType.Floor => true,
-                TileType.Exit => true,
-                TileType.Entry => true,
-                _ => false
-            };
-        }
+            if (!IsInGrid(pos))
+                return TileType.Empty;
 
+            return _tiles[pos.X, pos.Y];
+        }
+        
         internal void SetEntryAndExit(GridPosition entryPosition, GridPosition exitPosition)
         {
             if (_entryPosition is not null && _exitPosition is not null)
@@ -98,7 +82,7 @@ namespace FutharksAdventure.Core
             _tiles[exitPosition.X, exitPosition.Y] = TileType.Exit;
             _exitPosition = exitPosition;
         }
-
+        
         public GridPosition GetEntryPosition()
         {
             if (_entryPosition is null)
@@ -106,12 +90,29 @@ namespace FutharksAdventure.Core
 
             return (GridPosition)_entryPosition;
         }
+        
         public GridPosition GetExitPosition()
         {
             if (_exitPosition is null)
                 throw new InvalidOperationException("Les entrée et sortie n'ont pas encore été placées");
 
             return (GridPosition)_exitPosition;
+        }
+        
+        public bool IsInGrid(GridPosition pos)
+        {
+            return pos.X >= 0 && pos.X < Width && pos.Y >= 0 && pos.Y < Height; 
+        }
+
+        public bool IsWalkable(GridPosition pos)
+        {
+            return GetTileType(pos) switch
+            {
+                TileType.Floor => true,
+                TileType.Exit => true,
+                TileType.Entry => true,
+                _ => false
+            };
         }
     }
 }

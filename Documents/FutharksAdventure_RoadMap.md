@@ -257,17 +257,17 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 ### 5.4 Generation des entites (Core) - feature/entity-generator
 - [x] Enemy.DifficultyTier ; EnemyDto ; PlayerDto ; BiomeLayersDto
 - [x] Refacto: EntityMoved(Entity, GridPosition, GridPosition) géré par OccupancyMap + nouveaux events EntityPlaced(Entity, GridPosition) et EntityRemoved(Entity)
-- [ ] EntityGenerator : CreatePlayer, PlacePlayer, CreateEnemies (SortEnemiesData, PickEnemyPosition, CreateEnemy)
+- [x] EntityGenerator : CreatePlayer, PlacePlayer, CreateEnemies (SortEnemiesData, PickEnemyPosition, CreateEnemy)
 - [x] (D au codage) Information "couloir" transmise par le GridGenerator ; tirage des positions sans boucle de reessai
-- [ ] (T) Joueur place sur l'entree, EntityCreated publie
-- [ ] (T) Nombre d'ennemis = densite x cases eligibles ; positions eligibles, libres et distinctes ;
-      paliers tires selon les poids (poids 0 jamais tire) ; un cerveau et un EntityCreated par ennemi
-- [ ] (T) Toutes les entites placees par le generateur sont sur une case praticable (1000 seeds)
+- [x] (T) Joueur place sur l'entree, EntityPlaced publie
+- [x] (T) Nombre d'ennemis = densite x cases eligibles ; positions eligibles, libres et distinctes ;
+      paliers tires selon les poids (poids 0 jamais tire) ; un cerveau et un EntityPlaced par ennemi
+- [x] (T) Toutes les entites placees par le generateur sont sur une case praticable (1000 seeds)
 
 ### 5.5 Donnees de biome (Game) - feature/biome-config
-- [ ] EnemyConfig : DifficultyTier ; nom extrait du nom de l'asset
-- [ ] BiomeLayersConfig (SO) : EnemyPool (IReadOnlyList<EnemyConfig>), densite, distances, listes de poids (structs [Serializable])
-- [ ] Mappers : BiomeLayersConfig + numero d'etage -> BiomeLayersDto + Dictionary nom -> prefab ; PlayerConfig -> PlayerDto
+- [x] EnemyConfig : DifficultyTier ; nom extrait du nom de l'asset
+- [x] BiomeLayersConfig (SO) : EnemyPool (IReadOnlyList<EnemyConfig>), densite, distances, listes de poids (structs [Serializable])
+- [x] Mappers : BiomeLayersConfig + numero d'etage -> BiomeLayersDto + Dictionary nom -> prefab ; PlayerConfig -> PlayerDto
 
 ### 5.6 Vues des entites et Bootstrap (Game) - feature/occupancy-view
 - [ ] OccupancyView : abonnee a EntityCreated, instancie et initialise les EntityView (joueur compris)

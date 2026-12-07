@@ -121,6 +121,13 @@ namespace FutharksAdventure.Game
         {
 
             EnemyDto enemyDto = _mockEnemyConfig.ToEnemyDto(out _enemyPrefab);
+            _mockEnemy = new Enemy(
+                    enemyDto.Name,
+                    enemyDto.DifficultyTier,
+                    enemyDto.MaxHealth,
+                    enemyDto.VisionRange,
+                    enemyDto.AttackDamage
+                );
             _occupancyMap.Place(_mockEnemy, new GridPosition(_player.Position.X + 8, _player.Position.Y));
             EntityView mockEnemyEntityView = Instantiate(_enemyPrefab);
             mockEnemyEntityView.Init(_mockEnemy, _eventBus, _gridView);

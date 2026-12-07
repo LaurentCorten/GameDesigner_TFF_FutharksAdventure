@@ -15,8 +15,11 @@ MonoBehaviour:
   _enemyDensity: 1
   _entryMinSpawnDistance: 5
   _enemyPool:
-  - {fileID: 11400000, guid: 266e4b253063e0741b6082085fc0fec0, type: 2}
-  _floorTiersWeight:
-  - _tiersWeight:
-    - _difficultyTier: 1
-      _weight: 100
+  - {fileID: 11400000, guid: 4becd8118257e934b8314877e136624b, type: 2}
+  - {fileID: 11400000, guid: 6caefa3dd6126fe4faa96db0ea25b161, type: 2}
+  _weightsByTierLists:
+  - _weightsByTierList: 64000000
+  - _weightsByTierList: 4200000022000000
+  - _weightsByTierList: 4200000022000000
+  - _weightsByTierList: 2200000042000000
+  - _weightsByTierList: 2200000042000000
