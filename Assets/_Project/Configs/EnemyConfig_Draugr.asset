@@ -12,9 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e3c9fb991d9217b43840f6067b5dea0a, type: 3}
   m_Name: EnemyConfig_Draugr
   m_EditorClassIdentifier: FutharksAdventure.Game::FutharksAdventure.Game.EnemyConfig
-  _name: Draugr
   _difficultyTier: 1
-  _maxHealth: 12
+  _maxHealth: 8
   _visionRange: 4
   _attackDamage: 2
   _strollForwardProbability: 70

@@ -7,9 +7,12 @@ namespace FutharksAdventure.Game
 {
     internal static class DataMappers
     {
-        public static PlayerDto ToPlayerDto (this PlayerConfig playerConfig)
+        public static PlayerDto ToPlayerDto (this PlayerConfig playerConfig, out EntityView playerPrefab)
         {
             GameGuard.NotNull(playerConfig, nameof(playerConfig));
+            GameGuard.NotNull(playerConfig.PlayerPrefab, nameof(playerConfig.PlayerPrefab));
+            
+            playerPrefab = playerConfig.PlayerPrefab;
 
             return new PlayerDto(
                 playerConfig.MaxHealth,

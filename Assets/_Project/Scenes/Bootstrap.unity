@@ -931,15 +931,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: FutharksAdventure.Game::FutharksAdventure.Game.Bootstrap
   _cinemachineCamera: {fileID: 725857695}
   _gridView: {fileID: 1413802357}
+  _occupancyView: {fileID: 820800432}
   _playerStatsDisplay: {fileID: 2045187338}
   _throwDisplay: {fileID: 857119415}
-  _playerPrefab: {fileID: 5597077182683669757, guid: 9379071930c675940889273eabdc4ada, type: 3}
   _projectilePrefab: {fileID: 2476535271954818805, guid: 56f8ae1e8c3c6b54fb267d645d48dc43, type: 3}
   _playerConfig: {fileID: 11400000, guid: 871bff2addb61b54eb0f6668663e3930, type: 2}
   _baseLayerConfig: {fileID: 11400000, guid: d884d9d9d95727447bc5286bc096022c, type: 2}
-  _mockEnemyConfig: {fileID: 11400000, guid: 266e4b253063e0741b6082085fc0fec0, type: 2}
+  _biomeLayerConfig: {fileID: 11400000, guid: 70576ed9df40ecc4e9565849327b7339, type: 2}
   _runSeed: 0
-  _floorNumber: 1
+  _floorNumber: 2
   _floorSeed: 0
 --- !u!4 &431645110
 Transform:
@@ -1643,6 +1643,50 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 781137236}
   m_CullTransparentMesh: 1
+--- !u!1 &820800431
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 820800433}
+  - component: {fileID: 820800432}
+  m_Layer: 0
+  m_Name: OccupancyView
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &820800432
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 820800431}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17e01029cf27a5c46907228f08b0914a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FutharksAdventure.Game::FutharksAdventure.Game.OccupancyView
+--- !u!4 &820800433
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 820800431}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &843989342
 GameObject:
   m_ObjectHideFlags: 0
@@ -3479,8 +3523,9 @@ SceneRoots:
   - {fileID: 320668480}
   - {fileID: 245658192}
   - {fileID: 725857696}
-  - {fileID: 431645110}
+  - {fileID: 820800433}
+  - {fileID: 857119416}
   - {fileID: 843989343}
   - {fileID: 757530038}
-  - {fileID: 857119416}
+  - {fileID: 431645110}
   - {fileID: 2145011689}
