@@ -7,7 +7,6 @@ namespace FutharksAdventure.Game
     public class EnemyConfig : ScriptableObject
     {
         [Header("Enemy")]
-        [SerializeField]            private string _name;
         [SerializeField, Min(1)]    private int _difficultyTier = 1;
         [SerializeField, Min(1)]    private int _maxHealth = 5;
         [SerializeField, Min(1)]    private int _visionRange = 6;
@@ -26,7 +25,6 @@ namespace FutharksAdventure.Game
         [SerializeField] private EntityView _prefab;
 
         // --- Enemy ---
-        public string Name => _name;
         public int DifficultyTier => _difficultyTier;
         public int MaxHealth => _maxHealth;
         public int VisionRange => _visionRange;
@@ -46,7 +44,7 @@ namespace FutharksAdventure.Game
 
         private void OnValidate()
         {
-            if (string.IsNullOrWhiteSpace(name)) throw new ArgumentNullException(nameof(name));
+            GameGuard.NotNull(_prefab, nameof(_prefab));
         }
     }
 }

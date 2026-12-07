@@ -255,10 +255,10 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 - [x] (V) Un etage genere s'affiche, different a chaque seed, identique a seed egale
 
 ### 5.4 Generation des entites (Core) - feature/entity-generator
-- [ ] Enemy.DifficultyTier ; EnemyDto ; PlayerDto ; BiomeLayersDto
-- [ ] Evenement EntityCreated(Entity)
+- [x] Enemy.DifficultyTier ; EnemyDto ; PlayerDto ; BiomeLayersDto
+- [x] Refacto: EntityMoved(Entity, GridPosition, GridPosition) géré par OccupancyMap + nouveaux events EntityPlaced(Entity, GridPosition) et EntityRemoved(Entity)
 - [ ] EntityGenerator : CreatePlayer, PlacePlayer, CreateEnemies (SortEnemiesData, PickEnemyPosition, CreateEnemy)
-- [ ] (D au codage) Information "couloir" transmise par le GridGenerator ; tirage des positions sans boucle de reessai
+- [x] (D au codage) Information "couloir" transmise par le GridGenerator ; tirage des positions sans boucle de reessai
 - [ ] (T) Joueur place sur l'entree, EntityCreated publie
 - [ ] (T) Nombre d'ennemis = densite x cases eligibles ; positions eligibles, libres et distinctes ;
       paliers tires selon les poids (poids 0 jamais tire) ; un cerveau et un EntityCreated par ennemi

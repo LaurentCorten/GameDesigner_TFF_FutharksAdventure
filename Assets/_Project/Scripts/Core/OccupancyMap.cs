@@ -28,7 +28,7 @@ namespace FutharksAdventure.Core
         /// <exception cref="InvalidOperationException"></exception>
         public void Place(Entity entity, GridPosition position)
         {
-            if (entity is null) throw new ArgumentNullException(nameof(entity));
+            Guard.NotNull(entity, nameof(entity));
             if (IsOccupied(position))
                 throw new InvalidOperationException("La position visée est déjà occupée");
             if (IsPlaced(entity))
@@ -80,7 +80,7 @@ namespace FutharksAdventure.Core
 
         internal void Stay(Entity entity)
         {
-            if (entity is null) throw new ArgumentNullException(nameof(entity));
+            Guard.NotNull(entity, nameof(entity));
             if (GetEntity(entity.Position) != entity) throw new InvalidOperationException("l'entité fournie ne correspond pas à celle enregistrée sur cette position");
 
             entity.LastPosition = entity.Position;
@@ -104,6 +104,8 @@ namespace FutharksAdventure.Core
 
         private bool IsPlaced(Entity entity)
         {
+            Guard.NotNull(entity, nameof(entity));
+
             return _occupancyDico.TryGetValue(entity.Position, out var occupant)
                 && occupant == entity;
         }

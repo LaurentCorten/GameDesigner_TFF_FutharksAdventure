@@ -6,7 +6,9 @@ using NUnit.Framework;
 namespace FutharksAdventure.Tests
 {
     /// <summary>
-    /// Gardes du DTO de biome (les mêmes vérifications seront faites dans OnValidate du BiomeLayersConfig).
+    /// Gardes du DTO de biome (le OnValidate du BiomeLayersConfig passera par le mapper et ce DTO).
+    /// Règles des paliers listés : poids >= 0, palier unique dans la liste, au moins un ennemi du palier dans le pool,
+    /// total des poids > 0.
     /// Deux ennemis sur le même palier sont AUTORISÉS (prévu pour plus tard).
     /// </summary>
     public class BiomeLayersDtoTests
@@ -96,12 +98,21 @@ namespace FutharksAdventure.Tests
                 Throws.TypeOf<ArgumentException>());
         }
 
-        [Test] // aucune entrée = total 0
+        [Test]
         public void Constructor_EmptyTiersWeight_Throws()
         {
             Assert.That(() => new BiomeLayersDto(10, 3, Pool(1), Weights()),
                 Throws.TypeOf<ArgumentException>());
         }
+
+        [Test] // une seule entrée au poids 0 : rien ne peut être tiré
+        public void Constructor_SingleZeroWeight_Throws()
+        {
+            Assert.That(() => new BiomeLayersDto(10, 3, Pool(1), Weights((1, 0))),
+                Throws.TypeOf<ArgumentException>());
+        }
+
+        // --- Paliers listés ---
 
         [Test] // un palier qui peut être tiré doit avoir au moins un ennemi dans le pool
         public void Constructor_PositiveWeightOnTierWithoutEnemy_Throws()
@@ -110,14 +121,23 @@ namespace FutharksAdventure.Tests
                 Throws.TypeOf<ArgumentException>());
         }
 
-        [Test] // poids 0 = jamais tiré : un palier sans ennemi est toléré
-        public void Constructor_ZeroWeightOnTierWithoutEnemy_IsAccepted()
+        [Test] // même à poids 0, un palier listé sans ennemi est une erreur de config
+        public void Constructor_ZeroWeightOnTierWithoutEnemy_Throws()
         {
             Assert.That(() => new BiomeLayersDto(10, 3, Pool(1), Weights((1, 100), (3, 0))),
-                Throws.Nothing);
+                Throws.TypeOf<ArgumentException>());
         }
 
-        [Test]
+        [TestCase(50, 50)] // même poids
+        [TestCase(70, 30)] // poids différents
+        [TestCase(100, 0)] // doublon à poids 0
+        public void Constructor_DuplicateTier_Throws(int firstWeight, int secondWeight)
+        {
+            Assert.That(() => new BiomeLayersDto(10, 3, Pool(1, 2), Weights((1, firstWeight), (2, 50), (1, secondWeight))),
+                Throws.TypeOf<ArgumentException>());
+        }
+
+        [Test] // plusieurs ennemis sur un même palier : autorisé (le doublon est dans le pool, pas dans les poids)
         public void Constructor_SeveralEnemiesOnSameTier_IsAccepted()
         {
             Assert.That(() => new BiomeLayersDto(10, 3, Pool(1, 1, 2), Weights((1, 60), (2, 40))),
@@ -128,6 +148,13 @@ namespace FutharksAdventure.Tests
         public void Constructor_EnemyTierWithoutWeight_IsAccepted()
         {
             Assert.That(() => new BiomeLayersDto(10, 3, Pool(1, 2), Weights((1, 100))),
+                Throws.Nothing);
+        }
+
+        [Test] // l'ordre des paliers dans la liste n'a pas d'importance
+        public void Constructor_UnorderedTiers_IsAccepted()
+        {
+            Assert.That(() => new BiomeLayersDto(10, 3, Pool(1, 2, 3), Weights((3, 20), (1, 50), (2, 30))),
                 Throws.Nothing);
         }
     }

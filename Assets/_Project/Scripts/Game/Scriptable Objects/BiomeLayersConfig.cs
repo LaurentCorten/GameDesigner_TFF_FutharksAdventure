@@ -16,14 +16,8 @@ namespace FutharksAdventure.Game
 
         public int EnemyDensity => _enemyDensity;
         public int EntryMinSpawnDistance =>  _entryMinSpawnDistance;
-        public List<EnemyConfig> EnemyPool =>  _enemyPool;
-        public List<FloorTiersWeight> AllFloorsTiersWeightsLists => _allFloorsTiersWeightsLists;
-
-        private void OnValidate()
-        {
-            GameGuard.NotNull(_enemyPool, nameof(_enemyPool));
-            GameGuard.NotNull(_allFloorsTiersWeightsLists, nameof(_allFloorsTiersWeightsLists));
-        }
+        public IReadOnlyList<EnemyConfig> EnemyPool =>  _enemyPool;
+        public IReadOnlyList<FloorTiersWeight> AllFloorsTiersWeightsLists => _allFloorsTiersWeightsLists;
     }
 
     [Serializable]
@@ -42,10 +36,5 @@ namespace FutharksAdventure.Game
         [SerializeField] List<TierWeightCouple> _oneFloorTiersWeightCouples;
 
         public List<TierWeightCouple> OneFloorTiersWeightCouples => _oneFloorTiersWeightCouples;
-
-        private void OnValidate()
-        {
-            GameGuard.NotNull(_oneFloorTiersWeightCouples, nameof(_oneFloorTiersWeightCouples));
-        }
     }
 }

@@ -6,9 +6,6 @@ namespace FutharksAdventure.Core
 {
     public readonly struct EnemyDto
     {
-        private const int MIN_PROBABILITY = 0;
-        private const int MAX_PROBABILITY = 100;
-
         // --- Enemy ---
         public string Name {get;}
         public int DifficultyTier {get;}

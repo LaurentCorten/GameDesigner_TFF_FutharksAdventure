@@ -324,7 +324,7 @@ namespace FutharksAdventure.Tests
         }
 
         /// <summary>
-        /// Place un ennemi inerte sur "from" puis le deplace sur "to" :
+        /// Place un ennemi inerte sur "from" puis le déplace sur "to" :
         /// LastPosition = from, son cap est donc to - from.
         /// </summary>
         public Enemy PlaceEnemyWithHeading(GridPosition from, GridPosition to, int visionRange = 6)
