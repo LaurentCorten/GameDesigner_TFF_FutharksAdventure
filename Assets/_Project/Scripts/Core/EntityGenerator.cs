@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 
 
@@ -19,6 +20,21 @@ namespace FutharksAdventure.Core
             _resolver = resolver;
             _random = random;
             _biomeLayersDto = biomeLayersDto;
+        }
+
+        internal Player CreatePlayer(PlayerDto playerDto)
+        {
+            throw new NotImplementedException();
+        }
+
+        internal void PlacePlayer(Player player)
+        {
+            throw new NotImplementedException();
+        }
+
+        internal IReadOnlyList<EnemyBrain> CreateAndPlaceEnemies(Player player)
+        {
+            throw new NotImplementedException();
         }
     }
 }
