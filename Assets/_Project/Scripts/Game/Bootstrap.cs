@@ -1,9 +1,7 @@
-using System;
+using FutharksAdventure.Core;
 using System.Collections.Generic;
 using Unity.Cinemachine;
 using UnityEngine;
-using FutharksAdventure.Core;
-using System.Linq;
 
 
 
@@ -28,10 +26,9 @@ namespace FutharksAdventure.Game
         [Header("Fichiers Config")]
         [SerializeField] private PlayerConfig _playerConfig;
         [SerializeField] private BaseLayerConfig _baseLayerConfig;
-        [SerializeField] private BiomeLayersConfig _biomeLayerConfig;
+        [SerializeField] private BiomeLayersConfig _biomeLayersConfig;
 
         [Header("TEMPORARY DEBUG")]
-        //[SerializeField] private EnemyConfig _mockEnemyConfig;
         [SerializeField] private int _runSeed;
         [SerializeField, Min(1)] private int _floorNumber = 1;
         [SerializeField] private int _floorSeed;
@@ -48,7 +45,7 @@ namespace FutharksAdventure.Game
             
             GameGuard.NotNull(_playerConfig, nameof(_playerConfig));
             GameGuard.NotNull(_baseLayerConfig, nameof(_baseLayerConfig));
-            GameGuard.NotNull(_biomeLayerConfig, nameof(_biomeLayerConfig));
+            GameGuard.NotNull(_biomeLayersConfig, nameof(_biomeLayersConfig));
         }
 
         private FutharksInputMap _inputMap;
@@ -92,7 +89,7 @@ namespace FutharksAdventure.Game
             _targetSelector = new TargetSelector(_floorGrid, _occupancyMap);
             _intentResolver = new IntentResolver(_floorGrid, _occupancyMap, _eventBus, _damageHandler, _targetSelector);
             
-            _entityGenerator = new(_floorData, _occupancyMap, _intentResolver, _random, _biomeLayerConfig.ToBiomeLayersDto(_floorNumber, out _enemyPrefabs));
+            _entityGenerator = new(_floorData, _occupancyMap, _intentResolver, _random, _biomeLayersConfig.ToBiomeLayersDto(_floorNumber, out _enemyPrefabs));
             
             _player ??= _entityGenerator.CreatePlayer(_playerConfig.ToPlayerDto(out _playerPrefab));
 
@@ -117,45 +114,9 @@ namespace FutharksAdventure.Game
 
         private void OnDestroy()
         {
-            _inputController.Disable();
-            _inputMap.Dispose();
+            _inputController?.Disable();
+            _inputMap?.Dispose();
         }
-
-
-        //private void InstantiatePlayer()
-        //{
-        //    _player = new Player(_playerConfig.MaxHealth, _playerConfig.Food, _playerConfig.Hatchets, _playerConfig.VisionRange, _playerConfig.AttackDamage);
-
-        //    TEMPORARY: Initialisation du player
-        //    _occupancyMap.Place(_player, _floorGrid.GetEntryPosition());
-        //    EntityView playerEntityView = Instantiate(_playerPrefab);
-        //    playerEntityView.Init(_player, _eventBus, _gridView);
-
-        // TODO: à réimplanter !
-        //    
-        //}
-
-        //private void GenerateMockEnemyList()
-        //{
-
-        //    EnemyDto enemyDto = _mockEnemyConfig.ToEnemyDto(out _enemyPrefab);
-        //    _mockEnemy = new Enemy(
-        //            enemyDto.Name,
-        //            enemyDto.DifficultyTier,
-        //            enemyDto.MaxHealth,
-        //            enemyDto.VisionRange,
-        //            enemyDto.AttackDamage
-        //        );
-        //    _occupancyMap.Place(_mockEnemy, new GridPosition(_player.Position.X + 8, _player.Position.Y));
-        //    EntityView mockEnemyEntityView = Instantiate(_enemyPrefab);
-        //    mockEnemyEntityView.Init(_mockEnemy, _eventBus, _gridView);
-
-        //    EnemyBrainSettings enemyBrainSettings = enemyDto.EnemyBrainSettings;
-
-        //    EnemyBrain mockEnemyBrain = new EnemyBrain(_mockEnemy, _player, _floorGrid, _occupancyMap, _intentResolver, _random, enemyBrainSettings);
-
-        //    _enemyBrains.Add(mockEnemyBrain);
-        //}
 
         private void PickRunSeedIfNeeded()
         {

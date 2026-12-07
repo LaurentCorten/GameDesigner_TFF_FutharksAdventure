@@ -33,7 +33,7 @@ The deliverable is twofold:
 | Current stable (`main`) | None yet: the first stable release will be the vertical slice |
 | Next milestone | Vertical slice, Tier 0 (MVP), December 2026 (see [Roadmap](Documents/FutharksAdventure_RoadMap.md)) |
 
-**Progress on `dev`** *(last update: 2026-11-22)*
+**Progress on `dev`** *(last update: 2026-12-07)*
 
 | Phase | Content | Status |
 |---|---|---|
@@ -44,10 +44,10 @@ The deliverable is twofold:
 | 2.4 | Input (Input System), entity display, camera follow (Cinemachine), Bootstrap | ✅ Done |
 | 3 | Player: stats, food and starvation, combat, inventory | ✅ Done |
 | 4 | Enemies | ✅ Done |
-| 5 | Procedural generation | ⏳ Next |
-| 6 | Floor progression and boss | 🔜 |
-| 7 | Items on the ground and pickup | 🔜 |
-| 8 | Menus, Score and StateMachine | 🔜 |
+| 5 | Procedural generation | ✅ Done |
+| 6 | Floor progression and boss | ⏳ Next |
+| 7 | Menus, Score and StateMachine | 🔜 |
+| 8 | Items on the ground and pickup | 🔜 |
 | 9 | Playtests, balancing, PC build | 🔜 |
 | 10 | Palier 0.5 | 🤞 |
 
@@ -110,7 +110,7 @@ Le livrable est double :
 | Version stable actuelle (`main`) | Aucune pour l'instant : la première version stable sera la vertical slice |
 | Prochain jalon | Vertical slice, palier 0 (MVP), décembre 2026 (voir [Roadmap](Documents/FutharksAdventure_RoadMap.md)) |
 
-**Avancement sur `dev`** *(dernière mise à jour : 22/11/2026)*
+**Avancement sur `dev`** *(dernière mise à jour : 07/12/2026)*
 
 | Phase | Contenu | Statut |
 |---|---|---|
@@ -121,10 +121,10 @@ Le livrable est double :
 | 2.4 | Input (Input System), affichage des entités, caméra qui suit (Cinemachine), Bootstrap | ✅ Terminé |
 | 3 | Joueur : stats, nourriture et famine, combat, inventaire | ✅ Terminé |
 | 4 | Ennemis | ✅ Terminé |
-| 5 | Génération procédurale | ⏳ À suivre |
-| 6 | Progression des étages et boss | 🔜 |
-| 7 | Items au sol et ramassage | 🔜 |
-| 8 | Menus, Score et StateMachine | 🔜 |
+| 5 | Génération procédurale | ✅ Terminé |
+| 6 | Progression des étages et boss | ⏳ À suivre |
+| 7 | Menus, Score et StateMachine | 🔜 |
+| 8 | Items au sol et ramassage | 🔜 |
 | 9 | Playtests, équilibrage, build PC | 🔜 |
 | 10 | Palier 0.5 | 🤞 |
 

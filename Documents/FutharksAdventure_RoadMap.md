@@ -203,7 +203,7 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 
 ---
 
-## Phase 5 - Generation procedurale
+## Phase 5 - Generation procedurale [termine]
 
 ### 5.1 Decisions [termine]
 - [x] (D) Etage de taille fixe 23x23 = 3 x taille max de piece (7) + 2 murs de bordure ; centres fixes (4, 11, 18), taille calculee depuis la config
@@ -279,7 +279,7 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 - [x] ConfigValidator : OnValidate de tous les Config via les mappers (erreur cliquable dans la console)
 - [x] (D) Palier = index + 1 dans la liste de poids ; offset de palier par biome (biome 2, hors scope)
 
-### 5.6 Vues des entites et Bootstrap (Game) - feature/occupancy-view
+### 5.6 Vues des entites et Bootstrap (Game) - feature/occupancy-view [termine]
 - [x] OccupancyView : ecoute EntityPlaced / EntityMoved / EntityRemoved, instancie (prefab par nom) et pilote les EntityView (joueur compris)
 - [x] EntityView passive : plus d'abonnement au bus
 - [x] Bootstrap : nouvel ordre de construction (EntityGenerator, joueur cree si absent), mock enemy supprime

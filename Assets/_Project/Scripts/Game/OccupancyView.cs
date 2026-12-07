@@ -62,7 +62,7 @@ namespace FutharksAdventure.Game
         private void OnEntityPlaced(EntityPlaced evt)
         {
             if (_entitiesAndViews.ContainsKey(evt.Entity))
-                throw new ArgumentException("L'entitée référencée est déjà associée à un GO instancié !");
+                throw new InvalidOperationException("L'entitée référencée est déjà associée à un GO instancié !");
 
             EntityView entityViewGO;
 
@@ -72,12 +72,13 @@ namespace FutharksAdventure.Game
             {
                 EntityView prefab;
                 if (!_enemyPrefabs.TryGetValue(enemy.Name, out prefab))
-                    throw new ArgumentException("L'archétype de l'entitée placée n'est pas référencé dans la liste de préfabs !");
+                    throw new InvalidOperationException("L'archétype de l'entitée placée n'est pas référencé dans la liste de préfabs !");
                 entityViewGO = Instantiate(prefab);
             }
-            else return;
+            else
+                throw new InvalidOperationException("Type de l'entité non reconnu");
 
-            Vector3 entityWorldPosition = _gridView.CellToWorld(evt.Entity.Position);
+            Vector3 entityWorldPosition = _gridView.CellToWorld(evt.GridPosition);
             entityViewGO.SetPosition(entityWorldPosition);
 
             _entitiesAndViews.Add(evt.Entity, entityViewGO);
