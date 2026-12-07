@@ -203,7 +203,7 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 
 ---
 
-## Phase 5 - Generation procedurale
+## Phase 5 - Generation procedurale [termine]
 
 ### 5.1 Decisions [termine]
 - [x] (D) Etage de taille fixe 23x23 = 3 x taille max de piece (7) + 2 murs de bordure ; centres fixes (4, 11, 18), taille calculee depuis la config
@@ -230,7 +230,7 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 - [x] (D) Validation des Config : OnValidate passe par le mapper et les gardes des DTO (ConfigValidator), aucune regle dupliquee
 - [x] (D) OccupancyMap publie EntityPlaced / EntityMoved / EntityRemoved ; OccupancyView ecoute ces 3 evenements,
       instancie et pilote les EntityView (devenues passives), prefab retrouve par nom (Dictionary nom -> prefab) ;
-      detruira les vues restantes, sauf le joueur, au changement d'etage (Phase 6)
+      détruira toutes les vues au changement d'étage ; la vue du joueur est réinstanciée à son placement (caméra rebranchée), au changement d'etage (Phase 6)
 - [x] (D) Joueur cree une seule fois par run, place sur l'entree a chaque etage
 - [x] (D) Destruction de la vue d'un ennemi mort : ~~EntityView (actuel, TEMPORARY) ou~~ OccupancyView
 
@@ -279,19 +279,19 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 - [x] ConfigValidator : OnValidate de tous les Config via les mappers (erreur cliquable dans la console)
 - [x] (D) Palier = index + 1 dans la liste de poids ; offset de palier par biome (biome 2, hors scope)
 
-### 5.6 Vues des entites et Bootstrap (Game) - feature/occupancy-view
-- [ ] OccupancyView : ecoute EntityPlaced / EntityMoved / EntityRemoved, instancie (prefab par nom) et pilote les EntityView (joueur compris)
-- [ ] EntityView passive : plus d'abonnement au bus
-- [ ] Bootstrap : nouvel ordre de construction (EntityGenerator, joueur cree si absent), mock enemy supprime
-- [ ] Affichage ASCII de debug (+)
-- [ ] (V) Un etage genere complet se joue : joueur sur l'entree, monstres repartis, combat fonctionnel
+### 5.6 Vues des entites et Bootstrap (Game) - feature/occupancy-view [termine]
+- [x] OccupancyView : ecoute EntityPlaced / EntityMoved / EntityRemoved, instancie (prefab par nom) et pilote les EntityView (joueur compris)
+- [x] EntityView passive : plus d'abonnement au bus
+- [x] Bootstrap : nouvel ordre de construction (EntityGenerator, joueur cree si absent), mock enemy supprime
+- [x] (V) Un etage genere complet se joue : joueur sur l'entree, monstres repartis, combat fonctionnel
 
 ---
 
 ## Phase 6 - Progression et boss
 
 - [ ] RunManager : seed, etage courant, etat (en cours / victoire / defaite)
-- [ ] Sortie : etage suivant genere, stats du joueur conservees
+- [ ] Sortie : etage suivant genere, stats du joueur conservees, 
+- [ ] OccupancyView : nettoyage de toutes les vues en fin d'étag
 - [ ] Nouvel EventBus a chaque etage (aucun abonne fantome)
 - [ ] Nombre d'etages normaux parametrable (3 a 5) + etage de boss
 - [ ] Difficulte croissante simple via config (+)
@@ -377,7 +377,7 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 - Palier 3 : lootables de score
 - Palier 4 : grandes potions, plus de sorts
 - Palier 5 : familiers
-- Palier a definir : test de touche (Dex), support manette, refacto des inputs directionnels en actions Button plutot que Value, tester alternative = Resolution simultanee du tour : decisions de toutes les creatures -> TurnResolved -> application des changements -> mise en scene (le joueur qui fuit un monstre adjacent prend un coup en passant)
+- Palier a definir : test de touche (Dex), support manette, refacto des inputs directionnels en actions Button plutot que Value, tester alternative = Resolution simultanee du tour : decisions de toutes les creatures -> TurnResolved -> application des changements -> mise en scene (le joueur qui fuit un monstre adjacent prend un coup en passant), Identifiant unique sur Entity
 
 ## Hors scope pour le moment
 

@@ -134,7 +134,10 @@ namespace FutharksAdventure.Core
             
             foreach (EnemyDto enemyType in _biomeLayersDto.EnemyPool)
             {
-                enemyTierList[enemyType.DifficultyTier].Add(enemyType);
+                if (enemyTierList.ContainsKey(enemyType.DifficultyTier))
+                {
+                    enemyTierList[enemyType.DifficultyTier].Add(enemyType); 
+                }
             }
         }
     }

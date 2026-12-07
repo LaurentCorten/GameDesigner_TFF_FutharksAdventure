@@ -17,3 +17,4 @@ MonoBehaviour:
   _hatchets: 3
   _visionRange: 6
   _attackDamage: 4
+  _playerPrefab: {fileID: 5597077182683669757, guid: 9379071930c675940889273eabdc4ada, type: 3}
