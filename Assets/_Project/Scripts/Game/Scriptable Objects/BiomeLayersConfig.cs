@@ -33,7 +33,7 @@ namespace FutharksAdventure.Game
     [Serializable]
     public struct WeightsByTier
     {
-        [SerializeField] List<int> _weightsByTierList;
+        [SerializeField, Min(0)] List<int> _weightsByTierList;
 
         public List<int> WeightsByTierList => _weightsByTierList;
     }

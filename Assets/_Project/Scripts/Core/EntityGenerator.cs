@@ -7,11 +7,11 @@ namespace FutharksAdventure.Core
 {
     public class EntityGenerator
     {
-        private FloorData _floorData;
-        private OccupancyMap _occupancyMap;
-        private IntentResolver _intentResolver;
-        private Random _random;
-        private BiomeLayersDto _biomeLayersDto;
+        private readonly FloorData _floorData;
+        private readonly OccupancyMap _occupancyMap;
+        private readonly IntentResolver _intentResolver;
+        private readonly Random _random;
+        private readonly BiomeLayersDto _biomeLayersDto;
 
         public EntityGenerator(FloorData floorData, OccupancyMap occupancyMap, IntentResolver intentResolver, Random random, BiomeLayersDto biomeLayersDto)
         {
@@ -28,10 +28,8 @@ namespace FutharksAdventure.Core
             _biomeLayersDto = biomeLayersDto;
         }
 
-        internal Player CreatePlayer(PlayerDto playerDto)
+        public Player CreatePlayer(PlayerDto playerDto)
         {
-            if (0 > playerDto.MaxHealth) throw new ArgumentNullException(nameof(playerDto), "Le PlayerDto ne semble pas initialisé");
-
             return new Player(
                 playerDto.MaxHealth,
                 playerDto.Food,
@@ -41,36 +39,34 @@ namespace FutharksAdventure.Core
                 );
         }
 
-        internal void PlacePlayer(Player player)
+        public void PlacePlayer(Player player)
         {
             Guard.NotNull(player, nameof(player));
 
             _occupancyMap.Place(player, _floorData.FloorGrid.GetEntryPosition());
         }
 
-        internal IReadOnlyList<EnemyBrain> CreateAndPlaceEnemies(Player player)
+        public IReadOnlyList<EnemyBrain> CreateAndPlaceEnemies(Player player)
         {
+            Guard.NotNull(player, nameof(player));
+
             List<EnemyBrain> enemyBrains = new();
             
             // 1 - Extraire et traiter les données
-            ComputeData(out List<GridPosition> validPositions, out int nbEnemies);
+            ComputeData(out List<GridPosition> validPositions, out int nbEnemies, out Dictionary<int, List<EnemyDto>> enemyTierList);
+            validPositions.Shuffle(_random);
 
             // 2 - Autant de fois que le nombre d'ennemis déterminé :
             for (int i = 0; i < nbEnemies; i++)
             {
                 // 2.1 - Déterminer le Tier (weightedRand)
                 if (!WeightedRandom.TryPick(_biomeLayersDto.TiersWeight, _random, out int enemyTier))
-                    throw new Exception("WeightedRandom on TiersWeight failed!");
+                    throw new InvalidOperationException("WeightedRandom on TiersWeight failed!");
 
                 // 2.2 - Sélectionner un archetype de ce Tier
-                List<EnemyDto> inTierEnemies = new();
-                foreach (EnemyDto enemyType in _biomeLayersDto.EnemyPool)
-                {
-                    if (enemyTier == enemyType.DifficultyTier)
-                        inTierEnemies.Add(enemyType);
-                }
-                inTierEnemies.Shuffle(_random);
-                EnemyDto enemyDto = inTierEnemies[0];
+                List<EnemyDto> inTierEnemies = enemyTierList[enemyTier];
+                int index = _random.Next(0, inTierEnemies.Count);
+                EnemyDto enemyDto = inTierEnemies[index];
 
                 // 2.3 - Instancier une unité de classe correspondant à l'archétype
                 Enemy enemy = new Enemy(
@@ -81,7 +77,12 @@ namespace FutharksAdventure.Core
                     enemyDto.AttackDamage
                     );
 
-                // 2.4 - Instancier son EnemyBrain et l'ajouter à la BrainsList
+                // 2.4 - Placer l'ennemi
+                if (0 >= validPositions.Count) throw new InvalidOperationException("il n'y a plus de position valide pour placer l'ennemi !");
+                _occupancyMap.Place(enemy, validPositions[0]);
+                validPositions.RemoveAt(0);
+
+                // 2.5 - Instancier son EnemyBrain et l'ajouter à la BrainsList
                 EnemyBrain enemyBrain = new EnemyBrain(
                     enemy,
                     player,
@@ -93,22 +94,17 @@ namespace FutharksAdventure.Core
                     );
 
                 enemyBrains.Add(enemyBrain);
-
-                // 2.5 - Placer l'ennemi
-                if (0 >= validPositions.Count) throw new InvalidOperationException("il n'y a plus de position valide pour placer l'ennemi !");
-                validPositions.Shuffle(_random);
-                _occupancyMap.Place(enemy, validPositions[0]);
-                validPositions.RemoveAt(0);
             }
 
             // 3 - Renvoyer la BrainsList
             return enemyBrains;
         }
 
-        private void ComputeData(out List<GridPosition> validPositions, out int nbEnemies)
+        private void ComputeData(out List<GridPosition> validPositions, out int nbEnemies, out Dictionary<int, List<EnemyDto>> enemyTierList)
         {
             DistanceMap entryDistanceMap;
             validPositions = new();
+            enemyTierList = new();
 
             // 1.1 - Faire tirer la DistanceMap de l'entrée
             entryDistanceMap = DistanceMap.Bake(_floorData.FloorGrid, _floorData.FloorGrid.GetEntryPosition());
@@ -129,6 +125,17 @@ namespace FutharksAdventure.Core
             nbEnemies = validPositions.Count * _biomeLayersDto.EnemyDensity / 100;
             if (0 == nbEnemies && 0 < validPositions.Count && 0 < _biomeLayersDto.EnemyDensity)
                 nbEnemies = 1;
+
+            // 1.4 - Faire un dictionnaire des ennemis par tier pour cet étage
+            foreach( (int tier, int weight) kvp in _biomeLayersDto.TiersWeight)
+            {
+                enemyTierList.Add(kvp.tier, new List<EnemyDto>());
+            }
+            
+            foreach (EnemyDto enemyType in _biomeLayersDto.EnemyPool)
+            {
+                enemyTierList[enemyType.DifficultyTier].Add(enemyType);
+            }
         }
     }
 }

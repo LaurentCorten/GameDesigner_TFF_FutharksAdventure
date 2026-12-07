@@ -31,7 +31,7 @@ namespace FutharksAdventure.Game
             string fileName = enemyConfig.name;
             int separatorIndex = fileName.LastIndexOf(NAME_SEPARATOR);
             if (separatorIndex == -1)
-                throw new ArgumentOutOfRangeException(nameof(separatorIndex), $"Il semble que le nom du monstre ne contienne pas le marqueur de split \"{NAME_SEPARATOR}\"");
+                throw new ArgumentException($"Il semble que le nom du monstre ne contienne pas le marqueur de split \"{NAME_SEPARATOR}\"", nameof(separatorIndex));
 
             string enemyName = fileName.Substring(separatorIndex + NAME_SEPARATOR.Length);
 

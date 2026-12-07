@@ -31,8 +31,9 @@ namespace FutharksAdventure.Core
         }
 
         /// <summary>
-        /// Chaque palier listé : poids >= 0, une seule fois dans la liste, au moins un ennemi dans le pool.
+        /// Chaque palier listé : poids >= 0 et au moins un ennemi dans le pool.
         /// Le total des poids doit être > 0.
+        /// L'unicité des paliers est garantie par le mapper (palier = index + 1).
         /// </summary>
         private static void CheckTiersWeightContentValidity(List<(int difficultyTier, int weight)> tiersWeight, List<EnemyDto> enemyPool)
         {
@@ -40,22 +41,16 @@ namespace FutharksAdventure.Core
                 throw new ArgumentException("Il faut au moins 1 palier dans la liste", nameof(tiersWeight));
 
             // Paliers disponibles dans le pool, rangés une seule fois.
-            // Plusieurs ennemis sur un même palier : Add renvoie false, le palier n'est simplement pas ajouté deux fois.
             HashSet<int> availableTiers = new();
             foreach (EnemyDto enemy in enemyPool)
                 availableTiers.Add(enemy.DifficultyTier);
 
-            // Paliers déjà rencontrés dans la liste des poids (détection des doublons).
-            HashSet<int> listedTiers = new();
             int totalWeight = 0;
 
             foreach ((int difficultyTier, int weight) in tiersWeight)
             {
                 if (0 > weight)
                     throw new ArgumentOutOfRangeException(nameof(tiersWeight), weight, $"Le palier {difficultyTier} a un poids négatif");
-
-                if (!listedTiers.Add(difficultyTier))
-                    throw new ArgumentException($"Le palier {difficultyTier} apparaît plusieurs fois", nameof(tiersWeight));
 
                 if (!availableTiers.Contains(difficultyTier))
                     throw new ArgumentException($"Le palier {difficultyTier} n'a pas d'ennemi associé", nameof(tiersWeight));
