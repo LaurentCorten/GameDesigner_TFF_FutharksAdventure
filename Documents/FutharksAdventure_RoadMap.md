@@ -277,7 +277,7 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 - [x] Mappers : BiomeLayersConfig + numero d'etage -> BiomeLayersDto + Dictionary nom -> prefab (noms en double refuses) ;
       PlayerConfig -> PlayerDto ; prefab obligatoire
 - [x] ConfigValidator : OnValidate de tous les Config via les mappers (erreur cliquable dans la console)
-- [ ] (D) Paliers a poids 0 non transmis au DTO (biomes utilisant des paliers > 1) ?
+- [x] (D) Palier = index + 1 dans la liste de poids ; offset de palier par biome (biome 2, hors scope)
 
 ### 5.6 Vues des entites et Bootstrap (Game) - feature/occupancy-view
 - [ ] OccupancyView : ecoute EntityPlaced / EntityMoved / EntityRemoved, instancie (prefab par nom) et pilote les EntityView (joueur compris)
@@ -366,6 +366,7 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 4. Menu pause (etat Pause de la State Machine, Action Map UI : Echap) : reprendre, abandonner, quitter
 5. Attaque a distance des monstres
 6. Mecaniques speciales du boss (patterns)
+7. Mapper : les paliers a poids 0 ne sont pas transmis au BiomeLayersDto
 
 ---
 

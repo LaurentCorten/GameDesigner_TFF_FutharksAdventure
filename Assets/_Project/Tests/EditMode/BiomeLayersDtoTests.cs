@@ -128,15 +128,6 @@ namespace FutharksAdventure.Tests
                 Throws.TypeOf<ArgumentException>());
         }
 
-        [TestCase(50, 50)] // même poids
-        [TestCase(70, 30)] // poids différents
-        [TestCase(100, 0)] // doublon à poids 0
-        public void Constructor_DuplicateTier_Throws(int firstWeight, int secondWeight)
-        {
-            Assert.That(() => new BiomeLayersDto(10, 3, Pool(1, 2), Weights((1, firstWeight), (2, 50), (1, secondWeight))),
-                Throws.TypeOf<ArgumentException>());
-        }
-
         [Test] // plusieurs ennemis sur un même palier : autorisé (le doublon est dans le pool, pas dans les poids)
         public void Constructor_SeveralEnemiesOnSameTier_IsAccepted()
         {
