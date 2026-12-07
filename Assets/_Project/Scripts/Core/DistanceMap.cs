@@ -22,7 +22,7 @@ namespace FutharksAdventure.Core
         }
 
         /// <summary>
-        /// Calcule la distance (en pas) de chaque case praticable jusqu'à la cible.
+        /// Calcule la distance (BFS) de chaque case praticable jusqu'à la cible.
         /// </summary>
         /// <exception cref="ArgumentNullException"></exception>
         /// <exception cref="ArgumentException">Si la cible n'est pas praticable.</exception>

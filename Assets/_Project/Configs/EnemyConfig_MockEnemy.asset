@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: EnemyConfig_MockEnemy
   m_EditorClassIdentifier: FutharksAdventure.Game::FutharksAdventure.Game.MockEnemyConfig
   _name: Mock Enemy
+  _difficultyTier: 1
   _maxHealth: 6
   _visionRange: 5
   _attackDamage: 4

@@ -80,6 +80,20 @@ namespace FutharksAdventure.Tests
             return grid;
         }
 
+        /// <summary>
+        /// Même grille que CreateTwoRoomsWithCorridor, sous forme d'étage complet (FloorData)
+        /// avec entrée en (3,3) (coin bas-gauche de A) et sortie en (12,5) (coin haut-droit de B).
+        /// 18 cases de pièce praticables (couloir exclu). Distances BFS depuis l'entrée :
+        ///   pièce A : 0 (entrée), 1, 1, 2, 2, 2, 3, 3, 4 (coin (5,5)).
+        ///   pièce B : 8 (porte (10,4)), 9, 9, 9, 10, 10, 10, 11, 11 (sortie comprise).
+        /// </summary>
+        public static FloorData CreateTwoRoomsFloorData()
+        {
+            var grid = CreateTwoRoomsWithCorridor(out List<RoomData> rooms);
+            grid.SetEntryAndExit(new GridPosition(3, 3), new GridPosition(12, 5));
+            return new FloorData(grid, rooms);
+        }
+
         // Grille 6x6 en T : seules 5 cases sont praticables, tout le reste est Empty.
         // La grille déborde d'une case autour du T pour que tous les voisins restent dans la grille.
         // Deux ennemis en W et E n'ont qu'une seule case qui les rapproche : C.
@@ -125,9 +139,50 @@ namespace FutharksAdventure.Tests
             int maxHealth = 10,
             int visionRange = 6,
             int atkDmg = 3,
-            string name = DEFAULT_ENEMY_NAME)
+            string name = DEFAULT_ENEMY_NAME,
+            int difficultyTier = 1)
         {
-            return new Enemy(name, maxHealth, visionRange, atkDmg);
+            return new Enemy(name, difficultyTier, maxHealth, visionRange, atkDmg);
+        }
+
+        public static PlayerDto CreatePlayerDto(
+            int maxHealth = 17,
+            int food = 150,
+            int hatchets = 3,
+            int visionRange = 6,
+            int atkDmg = 4)
+        {
+            return new PlayerDto(maxHealth, food, hatchets, visionRange, atkDmg);
+        }
+
+        /// <summary>Sans réglages de cerveau fournis : CreateBrainSettings() (tout à 0).</summary>
+        public static EnemyDto CreateEnemyDto(
+            string name = DEFAULT_ENEMY_NAME,
+            int difficultyTier = 1,
+            int maxHealth = 10,
+            int visionRange = 6,
+            int atkDmg = 3,
+            EnemyBrainSettings? brainSettings = null)
+        {
+            return new EnemyDto(name, difficultyTier, maxHealth, visionRange, atkDmg,
+                brainSettings ?? CreateBrainSettings());
+        }
+
+        /// <summary>
+        /// Biome par défaut : densité 10 %, distance min à l'entrée 3,
+        /// un seul ennemi (CreateEnemyDto(), palier 1), poids [(1, 100)].
+        /// </summary>
+        public static BiomeLayersDto CreateBiomeLayersDto(
+            int enemyDensity = 10,
+            int entryMinSpawnDistance = 3,
+            List<EnemyDto> enemyPool = null,
+            List<(int difficultyTier, int weight)> tiersWeight = null)
+        {
+            return new BiomeLayersDto(
+                enemyDensity,
+                entryMinSpawnDistance,
+                enemyPool ?? new List<EnemyDto> { CreateEnemyDto() },
+                tiersWeight ?? new List<(int difficultyTier, int weight)> { (1, 100) });
         }
 
         /// <summary>
@@ -177,6 +232,8 @@ namespace FutharksAdventure.Tests
     internal class TestWorld
     {
         public FloorGrid Grid { get; }
+        /// <summary>Étage complet (pièces, entrée, sortie) : seulement via CreateForFloor.</summary>
+        public FloorData FloorData { get; private set; }
         public OccupancyMap Occupancy { get; }
         public EventBus Bus { get; }
         public DamageHandler DamageHandler { get; }
@@ -201,8 +258,8 @@ namespace FutharksAdventure.Tests
             Grid = grid;
             Player = player;
             Random = random;
-            Occupancy = new OccupancyMap();
             Bus = new EventBus();
+            Occupancy = new OccupancyMap(Bus);
             DamageHandler = new DamageHandler(Bus, Occupancy);
             TargetSelector = new TargetSelector(Grid, Occupancy);
             Resolver = new IntentResolver(Grid, Occupancy, Bus, DamageHandler, TargetSelector);
@@ -218,6 +275,25 @@ namespace FutharksAdventure.Tests
             var world = new TestWorld(grid, player ?? TestFactory.CreatePlayer(), random ?? new FakeRandom(0));
             world.Occupancy.Place(world.Player, playerPosition);
             return world;
+        }
+
+        /// <summary>
+        /// Monde construit sur un étage complet, joueur créé mais PAS placé
+        /// (c'est le rôle de EntityGenerator.PlacePlayer).
+        /// Sans hasard fourni : new Random(0). Pour reproduire le jeu, passer le même Random
+        /// que celui qui a servi à générer l'étage.
+        /// </summary>
+        public static TestWorld CreateForFloor(FloorData floorData, Random random = null, Player player = null)
+        {
+            var world = new TestWorld(floorData.FloorGrid, player ?? TestFactory.CreatePlayer(), random ?? new Random(0));
+            world.FloorData = floorData;
+            return world;
+        }
+
+        /// <summary>Générateur d'entités branché sur l'étage et les instances de ce monde.</summary>
+        public EntityGenerator CreateEntityGenerator(BiomeLayersDto biomeLayersDto)
+        {
+            return new EntityGenerator(FloorData, Occupancy, Resolver, Random, biomeLayersDto);
         }
 
         /// <summary>
@@ -248,7 +324,7 @@ namespace FutharksAdventure.Tests
         }
 
         /// <summary>
-        /// Place un ennemi inerte sur "from" puis le deplace sur "to" :
+        /// Place un ennemi inerte sur "from" puis le déplace sur "to" :
         /// LastPosition = from, son cap est donc to - from.
         /// </summary>
         public Enemy PlaceEnemyWithHeading(GridPosition from, GridPosition to, int visionRange = 6)
@@ -263,6 +339,25 @@ namespace FutharksAdventure.Tests
         {
             return new EnemyBrain(enemy, Player, Grid, Occupancy, Resolver, random, settings);
         }
+    }
+
+    /// <summary>
+    /// Enregistre tous les événements de type T publiés sur un bus, dans l'ordre de réception.
+    /// À créer APRÈS la mise en place du test pour ne garder que les événements de l'action testée.
+    /// </summary>
+    internal class EventRecorder<T> where T : struct
+    {
+        private readonly List<T> _received = new List<T>();
+
+        public IReadOnlyList<T> Received => _received;
+        public int Count => _received.Count;
+
+        public EventRecorder(EventBus bus)
+        {
+            bus.Subscribe<T>(Record);
+        }
+
+        private void Record(T evt) => _received.Add(evt);
     }
 
     /// <summary>

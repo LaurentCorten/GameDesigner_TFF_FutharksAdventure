@@ -5,24 +5,21 @@ namespace FutharksAdventure.Core
 {
     public class MoveAction : GameAction
     {
-        private readonly EventBus _eventBus;
         private readonly OccupancyMap _occupancyMap;
         private readonly Creature _movingCreature;
         private readonly FloorGrid _grid;
         private readonly GridPosition _fromPosition;
         private readonly GridPosition _toPosition;
 
-        public MoveAction(Creature movingCreature, GridPosition fromPosition, GridPosition toPosition, FloorGrid floorGrid, OccupancyMap occupancyMap, EventBus eventBus)
+        public MoveAction(Creature movingCreature, GridPosition fromPosition, GridPosition toPosition, FloorGrid floorGrid, OccupancyMap occupancyMap)
         {
-            if(movingCreature is null) throw new ArgumentNullException(nameof(movingCreature));
-            if(floorGrid is null) throw new ArgumentNullException(nameof(floorGrid));
-            if(occupancyMap is null) throw new ArgumentNullException(nameof(occupancyMap));
-            if(eventBus is null) throw new ArgumentNullException(nameof(eventBus));
+            Guard.NotNull(movingCreature, nameof(movingCreature));
+            Guard.NotNull(floorGrid, nameof(floorGrid));
+            Guard.NotNull(occupancyMap, nameof(occupancyMap));
 
             _movingCreature = movingCreature;
             _grid = floorGrid;
             _occupancyMap = occupancyMap;
-            _eventBus = eventBus;
             _fromPosition = fromPosition;
             _toPosition = toPosition;
         }
@@ -38,7 +35,6 @@ namespace FutharksAdventure.Core
         protected override void Execute()
         {
             _occupancyMap.Move(_movingCreature, _toPosition);
-            _eventBus.Publish(new EntityMoved(_movingCreature, _fromPosition, _toPosition));
         }
     }
 }

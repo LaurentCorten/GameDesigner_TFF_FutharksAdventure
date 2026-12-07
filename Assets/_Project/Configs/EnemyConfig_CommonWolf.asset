@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: EnemyConfig_CommonWolf
   m_EditorClassIdentifier: FutharksAdventure.Game::FutharksAdventure.Game.EnemyConfig
   _name: Common Wolf
+  _difficultyTier: 2
   _maxHealth: 4
   _visionRange: 10
   _attackDamage: 3

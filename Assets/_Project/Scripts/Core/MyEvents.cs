@@ -3,6 +3,19 @@
 
 namespace FutharksAdventure.Core
 {
+    public readonly struct EntityPlaced
+    {
+
+        public Entity Entity { get; }
+        public GridPosition GridPosition { get; }
+
+        public EntityPlaced(Entity entity, GridPosition gridPosition)
+        {
+            Entity = entity;
+            GridPosition = gridPosition;
+        }
+    }
+
     public readonly struct EntityMoved
     {
         public Entity Entity { get; }
@@ -14,6 +27,17 @@ namespace FutharksAdventure.Core
             Entity = entity;
             From = from;
             To = to;
+        }
+    }
+
+    public readonly struct EntityRemoved
+    {
+
+        public Entity Entity { get; }
+
+        public EntityRemoved(Entity entity)
+        {
+            Entity = entity;
         }
     }
 

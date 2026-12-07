@@ -6,14 +6,24 @@ namespace FutharksAdventure.Tests
 {
     public class OccupancyMapTests
     {
+        private EventBus _bus;
         private OccupancyMap _map;
         private Player _player;
 
         [SetUp]
         public void SetUp()
         {
-            _map = new OccupancyMap();
+            _bus = new EventBus();
+            _map = new OccupancyMap(_bus);
             _player = TestFactory.CreatePlayer(10, 10);
+        }
+
+        // --- Constructeur ---
+
+        [Test]
+        public void Constructor_NullEventBus_Throws()
+        {
+            Assert.That(() => new OccupancyMap(null), Throws.TypeOf<ArgumentNullException>());
         }
 
         [Test]
@@ -272,6 +282,180 @@ namespace FutharksAdventure.Tests
             Assert.That(() => _map.Remove(unplaced),
                 Throws.TypeOf<InvalidOperationException>());
             Assert.That(_map.GetEntity(new GridPosition(0, 0)), Is.SameAs(occupant));
+        }
+
+        // --- Evenements : Place -> EntityPlaced ---
+
+        [Test]
+        public void Place_PublishesEntityPlacedOnceWithSameInstance()
+        {
+            var placed = new EventRecorder<EntityPlaced>(_bus);
+
+            _map.Place(_player, new GridPosition(1, 1));
+
+            Assert.That(placed.Count, Is.EqualTo(1));
+            Assert.That(placed.Received[0].Entity, Is.SameAs(_player));
+        }
+
+        [Test] // a la reception, le monde est deja coherent (la vue lit Position)
+        public void Place_MapAlreadyUpToDateWhenEntityPlacedIsReceived()
+        {
+            var pos = new GridPosition(1, 1);
+            GridPosition positionAtPublish = default;
+            Entity occupantAtPublish = null;
+            _bus.Subscribe<EntityPlaced>(e =>
+            {
+                positionAtPublish = e.Entity.Position;
+                occupantAtPublish = _map.GetEntity(pos);
+            });
+
+            _map.Place(_player, pos);
+
+            Assert.That(positionAtPublish, Is.EqualTo(pos));
+            Assert.That(occupantAtPublish, Is.SameAs(_player));
+        }
+
+        [Test]
+        public void Place_Refused_PublishesNothing()
+        {
+            var pos = new GridPosition(1, 1);
+            _map.Place(_player, pos);
+            var placed = new EventRecorder<EntityPlaced>(_bus);
+
+            Assert.That(() => _map.Place(TestFactory.CreatePlayer(), pos),
+                Throws.TypeOf<InvalidOperationException>());
+            Assert.That(placed.Count, Is.EqualTo(0));
+        }
+
+        [Test] // une operation = un seul evenement, celui qui la decrit
+        public void Place_PublishesNeitherMovedNorRemoved()
+        {
+            var moved = new EventRecorder<EntityMoved>(_bus);
+            var removed = new EventRecorder<EntityRemoved>(_bus);
+
+            _map.Place(_player, new GridPosition(1, 1));
+
+            Assert.That(moved.Count, Is.EqualTo(0));
+            Assert.That(removed.Count, Is.EqualTo(0));
+        }
+
+        // --- Evenements : Move -> EntityMoved ---
+
+        [Test]
+        public void Move_PublishesEntityMovedOnceWithFromAndTo()
+        {
+            var from = new GridPosition(1, 1);
+            var to = new GridPosition(1, 2);
+            _map.Place(_player, from);
+            var moved = new EventRecorder<EntityMoved>(_bus);
+
+            _map.Move(_player, to);
+
+            Assert.That(moved.Count, Is.EqualTo(1));
+            Assert.That(moved.Received[0].Entity, Is.SameAs(_player));
+            Assert.That(moved.Received[0].From, Is.EqualTo(from));
+            Assert.That(moved.Received[0].To, Is.EqualTo(to));
+        }
+
+        [Test]
+        public void Move_MapAlreadyUpToDateWhenEntityMovedIsReceived()
+        {
+            var from = new GridPosition(1, 1);
+            var to = new GridPosition(1, 2);
+            _map.Place(_player, from);
+            GridPosition positionAtPublish = default;
+            bool fromFreeAtPublish = false;
+            Entity occupantOfToAtPublish = null;
+            _bus.Subscribe<EntityMoved>(e =>
+            {
+                positionAtPublish = e.Entity.Position;
+                fromFreeAtPublish = !_map.IsOccupied(from);
+                occupantOfToAtPublish = _map.GetEntity(to);
+            });
+
+            _map.Move(_player, to);
+
+            Assert.That(positionAtPublish, Is.EqualTo(to));
+            Assert.That(fromFreeAtPublish, Is.True);
+            Assert.That(occupantOfToAtPublish, Is.SameAs(_player));
+        }
+
+        [Test]
+        public void Move_Refused_PublishesNothing()
+        {
+            _map.Place(_player, new GridPosition(1, 1));
+            _map.Place(TestFactory.CreatePlayer(), new GridPosition(1, 2));
+            var moved = new EventRecorder<EntityMoved>(_bus);
+
+            Assert.That(() => _map.Move(_player, new GridPosition(1, 2)),
+                Throws.TypeOf<InvalidOperationException>());
+            Assert.That(moved.Count, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void Move_PublishesNeitherPlacedNorRemoved()
+        {
+            _map.Place(_player, new GridPosition(1, 1));
+            var placed = new EventRecorder<EntityPlaced>(_bus);
+            var removed = new EventRecorder<EntityRemoved>(_bus);
+
+            _map.Move(_player, new GridPosition(1, 2));
+
+            Assert.That(placed.Count, Is.EqualTo(0));
+            Assert.That(removed.Count, Is.EqualTo(0));
+        }
+
+        // --- Evenements : Remove -> EntityRemoved ---
+
+        [Test]
+        public void Remove_PublishesEntityRemovedOnceWithSameInstance()
+        {
+            _map.Place(_player, new GridPosition(1, 1));
+            var removed = new EventRecorder<EntityRemoved>(_bus);
+
+            _map.Remove(_player);
+
+            Assert.That(removed.Count, Is.EqualTo(1));
+            Assert.That(removed.Received[0].Entity, Is.SameAs(_player));
+        }
+
+        [Test]
+        public void Remove_CellAlreadyFreeWhenEntityRemovedIsReceived()
+        {
+            var pos = new GridPosition(1, 1);
+            _map.Place(_player, pos);
+            bool occupiedAtPublish = true;
+            _bus.Subscribe<EntityRemoved>(_ => occupiedAtPublish = _map.IsOccupied(pos));
+
+            _map.Remove(_player);
+
+            Assert.That(occupiedAtPublish, Is.False);
+        }
+
+        [Test]
+        public void Remove_Refused_PublishesNothing()
+        {
+            var removed = new EventRecorder<EntityRemoved>(_bus);
+
+            Assert.That(() => _map.Remove(_player), Throws.TypeOf<InvalidOperationException>());
+            Assert.That(removed.Count, Is.EqualTo(0));
+        }
+
+        // --- Evenements : Stay -> rien ---
+
+        [Test]
+        public void Stay_PublishesNothing()
+        {
+            _map.Place(_player, new GridPosition(1, 1));
+            var placed = new EventRecorder<EntityPlaced>(_bus);
+            var moved = new EventRecorder<EntityMoved>(_bus);
+            var removed = new EventRecorder<EntityRemoved>(_bus);
+
+            _map.Stay(_player);
+
+            Assert.That(placed.Count, Is.EqualTo(0));
+            Assert.That(moved.Count, Is.EqualTo(0));
+            Assert.That(removed.Count, Is.EqualTo(0));
         }
     }
 }

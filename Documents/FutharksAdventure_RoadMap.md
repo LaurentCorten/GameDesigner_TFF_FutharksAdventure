@@ -214,18 +214,22 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 - [x] (D) Fusion visuelle : deux pieces de 7 face a face se touchent sans mur ; elles restent deux pieces distinctes pour les calculs ;
       max 2 pieces par bloc fusionne (+, sinon palier)
 - [x] (D) Entree et sortie : pieces differentes, jamais dans un couloir ni sur une porte (case de la piece devant un couloir),
-      distance BFS > minBfsDistance (5 au depart)
-- [x] (D) Monstres : densite en % (int) des cases eligibles ; eligibles = cases de piece (portes et sortie comprises), hors couloirs,
-      distance BFS a l'entree > minSpawnDistance (3 au depart) ; ensuite deplacement libre sur tout le praticable
+      distance BFS >= distance min (inclusive, 5 au depart)
+- [x] (D) Monstres : densite en % (int) des cases eligibles, division entiere, minimum 1 si densite > 0 et au moins une case eligible ;
+      eligibles = cases de piece (portes et sortie comprises), hors couloirs et croisements 1x1,
+      distance BFS a l'entree >= EntryMinSpawnDistance (inclusive, 3 au depart) ; ensuite deplacement libre sur tout le praticable
 - [x] (D) DifficultyTier absolu porte par EnemyConfig, EnemyDto et Enemy (score, tables de loot) ; chaque biome a son pool d'EnemyConfig ;
-      un seul monstre par palier et par biome dans le proto ; tirage pondere direct du palier
-- [x] (D) Poids par palier : listes explicites dans BiomeLayersConfig (etage 1, etages 2-3, etages 4-5 ; liste du boss en Phase 6) ;
-      le mapper choisit celle de l'etage, le DTO ne porte que la liste courante
+      plusieurs monstres par palier autorises ; tirage pondere du palier, puis tirage uniforme parmi les monstres du palier
+- [x] (D) Poids par palier : une liste de poids par etage dans BiomeLayersConfig, palier = index + 1 ;
+      au-dela de la derniere liste, la derniere est reutilisee ; le mapper choisit celle de l'etage, le DTO ne porte que la liste courante ;
+      a terme : formule incrementale
 - [x] (D) Seed de run tiree au lancement, seed serialisee pour le debug ; un Random par etage, cree depuis la seed d'etage
       et partage par tout l'etage (generation, IA...) ; derivation sans seeds d'etage consecutives (premier sur l'etage ou Random maitre, choix au codage)
 - [x] (D) Le Core ne recoit que des DTO (BaseLayerDto, BiomeLayersDto, PlayerDto, EnemyDto) ; SO et prefabs restent cote Game ;
       le nom du monstre est extrait du nom de l'asset par le mapper
-- [x] (D) OccupancyView : instancie la vue de toute entite sur EntityCreated, prefab retrouve par nom (Dictionary nom -> prefab) ;
+- [x] (D) Validation des Config : OnValidate passe par le mapper et les gardes des DTO (ConfigValidator), aucune regle dupliquee
+- [x] (D) OccupancyMap publie EntityPlaced / EntityMoved / EntityRemoved ; OccupancyView ecoute ces 3 evenements,
+      instancie et pilote les EntityView (devenues passives), prefab retrouve par nom (Dictionary nom -> prefab) ;
       detruira les vues restantes, sauf le joueur, au changement d'etage (Phase 6)
 - [x] (D) Joueur cree une seule fois par run, place sur l'entree a chaque etage
 - [x] (D) Destruction de la vue d'un ennemi mort : ~~EntityView (actuel, TEMPORARY) ou~~ OccupancyView
@@ -254,24 +258,31 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 - [x] Bootstrap : GridGenerator remplace BuildTestFloor, seed de run tiree au lancement
 - [x] (V) Un etage genere s'affiche, different a chaque seed, identique a seed egale
 
-### 5.4 Generation des entites (Core) - feature/entity-generation
-- [ ] Enemy.DifficultyTier ; EnemyDto ; PlayerDto ; BiomeLayersDto
-- [ ] Evenement EntityCreated(Entity)
-- [ ] EntityGenerator : CreatePlayer, PlacePlayer, CreateEnemies (SortEnemiesData, PickEnemyPosition, CreateEnemy)
-- [ ] (D au codage) Information "couloir" transmise par le GridGenerator ; tirage des positions sans boucle de reessai
-- [ ] (T) Joueur place sur l'entree, EntityCreated publie
-- [ ] (T) Nombre d'ennemis = densite x cases eligibles ; positions eligibles, libres et distinctes ;
-      paliers tires selon les poids (poids 0 jamais tire) ; un cerveau et un EntityCreated par ennemi
-- [ ] (T) Toutes les entites placees par le generateur sont sur une case praticable (1000 seeds)
+### 5.4 Generation des entites (Core) - feature/entity-generator [termine]
+- [x] Enemy.DifficultyTier ; EnemyDto ; PlayerDto ; BiomeLayersDto (copie defensive, IReadOnlyList, gardes des paliers)
+- [x] Refacto : OccupancyMap publie EntityPlaced(Entity, GridPosition), EntityMoved(Entity, From, To), EntityRemoved(Entity)
+- [x] EntityGenerator (une instance par etage) : CreatePlayer, PlacePlayer, CreateAndPlaceEnemies(Player) -> IReadOnlyList<EnemyBrain>
+      - cases eligibles via les RoomData de FloorData et une DistanceMap depuis l'entree
+      - positions melangees une fois, sans boucle de reessai ; manque de positions = bug (exception)
+      - le joueur-cible est passe en parametre, pas stocke (cible non figee a terme)
+- [x] (T) DTO : gardes de PlayerDto, EnemyDto, BiomeLayersDto
+- [x] (T) Joueur cree sans etre place, place sur l'entree, EntityPlaced publie, stats conservees d'un etage a l'autre
+- [x] (T) Nombre d'ennemis = densite x cases eligibles (petit etage fixe + 100 seeds) ; positions eligibles, libres et distinctes ;
+      paliers tires selon les poids (poids 0 jamais tire), tirage uniforme dans un palier ; un cerveau et un EntityPlaced par ennemi
+- [x] (T) Toutes les entites placees par le generateur sont sur une case praticable (1000 seeds) ; meme seed = memes ennemis
 
-### 5.5 Donnees de biome (Game) - feature/biome-config
-- [ ] EnemyConfig : DifficultyTier ; nom extrait du nom de l'asset
-- [ ] BiomeLayersConfig (SO) : EnemyPool (IReadOnlyList<EnemyConfig>), densite, distances, listes de poids (structs [Serializable])
-- [ ] Mappers : BiomeLayersConfig + numero d'etage -> BiomeLayersDto + Dictionary nom -> prefab ; PlayerConfig -> PlayerDto
+### 5.5 Donnees de biome (Game) - fusionne dans feature/entity-generator [termine]
+- [x] EnemyConfig : DifficultyTier ; nom extrait du nom de l'asset (apres le dernier "_")
+- [x] BiomeLayersConfig (SO) : EnemyPool, densite, distance min a l'entree, une liste de poids par etage (palier = index + 1)
+- [x] Mappers : BiomeLayersConfig + numero d'etage -> BiomeLayersDto + Dictionary nom -> prefab (noms en double refuses) ;
+      PlayerConfig -> PlayerDto ; prefab obligatoire
+- [x] ConfigValidator : OnValidate de tous les Config via les mappers (erreur cliquable dans la console)
+- [x] (D) Palier = index + 1 dans la liste de poids ; offset de palier par biome (biome 2, hors scope)
 
 ### 5.6 Vues des entites et Bootstrap (Game) - feature/occupancy-view
-- [ ] OccupancyView : abonnee a EntityCreated, instancie et initialise les EntityView (joueur compris)
-- [ ] Bootstrap : nouvel ordre de construction, mock enemy et BuildTestFloor supprimes
+- [ ] OccupancyView : ecoute EntityPlaced / EntityMoved / EntityRemoved, instancie (prefab par nom) et pilote les EntityView (joueur compris)
+- [ ] EntityView passive : plus d'abonnement au bus
+- [ ] Bootstrap : nouvel ordre de construction (EntityGenerator, joueur cree si absent), mock enemy supprime
 - [ ] Affichage ASCII de debug (+)
 - [ ] (V) Un etage genere complet se joue : joueur sur l'entree, monstres repartis, combat fonctionnel
 
@@ -291,7 +302,19 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 
 ---
 
-## Phase 7 - Items (fusion de l'ancienne 3.3 et de l'ancienne Phase 6)
+## Phase 7 - Score et State Machine
+
+- [ ] Score : etage atteint + monstres tues ; ponderation dans une config (SO)
+- [ ] HUD : completer le squelette (score, zone reservee monnaie)
+- [ ] State Machine : Bootstrap -> Menu -> Run -> FinDeRun -> Menu (pas d'etat Pause dans le proto)
+- [ ] Menu principal : Nouvelle run, Quitter
+- [ ] Ecran de fin : resultat, cause, score, rejouer / menu
+- [ ] Mort du joueur : sortie de l'etat Run, desactivation de la map Gameplay
+- [ ] (V) Plusieurs runs enchainees sans relancer le jeu, tout est remis a zero
+
+---
+
+## Phase 8 - Items (fusion de l'ancienne 3.3 et de l'ancienne Phase 6)
 
 - [ ] (D) Inventaire en file (3 emplacements) ou usage direct du consommable au ramassage
 - [ ] (D) Un item au sol occupe-t-il une case dans l'OccupancyMap ? (impact sur MoveAction et le ramassage)
@@ -308,18 +331,6 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 - [ ] (T) Ramassage, ressources mises a jour, potion plafonnee ; ResolveMove vers une entite non-creature
 - [ ] (T) Si inventaire : ajout, ejection quand plein (l'item ejecte est renvoye), decalage apres utilisation
 - [ ] (V) Loot visible, ramassage et utilisation visibles a l'ecran
-
----
-
-## Phase 8 - Score et State Machine
-
-- [ ] Score : etage atteint + monstres tues ; ponderation dans une config (SO)
-- [ ] HUD : completer le squelette (score, zone reservee monnaie)
-- [ ] State Machine : Bootstrap -> Menu -> Run -> FinDeRun -> Menu (pas d'etat Pause dans le proto)
-- [ ] Menu principal : Nouvelle run, Quitter
-- [ ] Ecran de fin : resultat, cause, score, rejouer / menu
-- [ ] Mort du joueur : sortie de l'etat Run, desactivation de la map Gameplay
-- [ ] (V) Plusieurs runs enchainees sans relancer le jeu, tout est remis a zero
 
 ---
 
@@ -355,6 +366,7 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 4. Menu pause (etat Pause de la State Machine, Action Map UI : Echap) : reprendre, abandonner, quitter
 5. Attaque a distance des monstres
 6. Mecaniques speciales du boss (patterns)
+7. Mapper : les paliers a poids 0 ne sont pas transmis au BiomeLayersDto
 
 ---
 
