@@ -93,8 +93,7 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 - [x] Gardes des scripts Game : Bootstrap, GridView, TileSetConfig, EntityView, InputController
 - [x] (T) Tests de gardes complementaires (EventBus, MoveAction, IntentResolver, TurnManager, FloorGrid, OccupancyMap, RoomCarver, Direction)
 - [x] Conventions : `is null` en C# pur, `== null` pour UnityEngine.Object ; style NUnit Assert.That
-- Reportes : input en Button (palier), conversion GridPosition -> monde (au prochain besoin),
-  ratio de la Game view (Palier 0.5, Pixel Perfect Camera), repasse de proprete (Phase 9)
+- Reportes : input en Button (palier), conversion GridPosition -> monde (au prochain besoin), ratio de la Game view (Palier 0.5, Pixel Perfect Camera), repasse de proprete (Phase 9)
 
 ---
 
@@ -137,32 +136,23 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 
 ### 4.1 Decisions
 - [x] (D) Ordre du tour : action du joueur (couts preleves a l'usage) -> cout du tour -> ennemis dans l'ordre de la liste -> TurnResolved
-- [x] (D) Deroule sequentiel garde pour le proto : un joueur qui fuit n'est plus adjacent quand le monstre joue
-      (resolution simultanee reportee, voir paliers)
+- [x] (D) Deroule sequentiel garde pour le proto : un joueur qui fuit n'est plus adjacent quand le monstre joue (resolution simultanee reportee, voir paliers)
 - [x] (D) Les ennemis utilisent les memes GameAction que le joueur (MoveAction, AttackAction, StayAction)
-- [x] (D) Deplacement : BFS sur les murs seulement (les autres creatures sont ignorees pour le calcul) ;
-      cases occupees par une autre creature que la cible ecartees avant le tirage ; aucune option : rester sur place (StayAction)
-- [x] (D) Liste des ennemis : List<EnemyBrain> dans le TurnManager (chaque cerveau expose Self), passee au constructeur,
-      construite en debut d'etage ; ennemis morts sautes (IsDead), purges en fin de tour ; AddEnemy si besoin (Phase 5)
+- [x] (D) Deplacement : BFS sur les murs seulement (les autres creatures sont ignorees pour le calcul) ; cases occupees par une autre creature que la cible ecartees avant le tirage ; aucune option : rester sur place (StayAction)
+- [x] (D) Liste des ennemis : List<EnemyBrain> dans le TurnManager (chaque cerveau expose Self), passee au constructeur, construite en debut d'etage ; ennemis morts sautes (IsDead), purges en fin de tour ; AddEnemy si besoin (Phase 5)
 - [x] (D) Hasard : une seule instance de System.Random injectee (anticipation de la Phase 5)
-- [ ] (D) PROVISOIRE, a reconfirmer en 4.3 : joueur mort pendant la phase ennemie => arret de la phase ennemie ;
-      sinon TryExecute false d'une action ennemie = bug (exception), pas de nouvel essai ; un seul PlayerDied
+- [ ] (D) PROVISOIRE, a reconfirmer en 4.3 : joueur mort pendant la phase ennemie => arret de la phase ennemie ; sinon TryExecute false d'une action ennemie = bug (exception), pas de nouvel essai ; un seul PlayerDied
 
 ### 4.2 IA des ennemis (Core) - feature/enemy-ai [termine]
 - [x] WeightedRandom.TryPick (selection ponderee) : poids int, 0 valide, negatif = exception, liste vide ou total 0 = false
-- [x] DistanceMap.Bake (BFS depuis la cible, seuls les murs bloquent) ; GetTileValue ; GetDirectionsValues
-      (None + 4 cardinales, exception depuis la cible ou une case U) ; Pathfinder supprime
+- [x] DistanceMap.Bake (BFS depuis la cible, seuls les murs bloquent) ; GetTileValue ; GetDirectionsValues (None + 4 cardinales, exception depuis la cible ou une case U) ; Pathfinder supprime
 - [x] Direction.None (= 0, decalage (0,0)) ; AllCardinals derive de l'enum, sans None
 - [x] Entity.LastPosition ecrite par l'OccupancyMap (Place, Move, Stay) ; cap = Position - LastPosition
 - [x] StayAction : rester est un choix (toujours acceptee, aucun evenement, efface le cap), creee par ResolveMove(None)
-- [x] EnemyBrainSettings (readonly struct) : 7 probabilites [0,100]
-      (StrollForward, StrollEachSide, StrollBackward, StrollStay, ChaseCloser, ChaseStay, ChaseFurther)
-- [x] EnemyBrain (pattern Strategy, IEnemyBrain abandonnee) : Decide() -> GameAction ;
-      Chase si le joueur est dans le carre de rayon VisionRange (Chebyshev, murs ignores) ET accessible, sinon Stroll ;
-      cible adjacente => pas de Stay ; un seul tirage pondere ; total 0 => Stay
+- [x] EnemyBrainSettings (readonly struct) : 7 probabilites [0,100] (StrollForward, StrollEachSide, StrollBackward, StrollStay, ChaseCloser, ChaseStay, ChaseFurther)
+- [x] EnemyBrain (pattern Strategy, IEnemyBrain abandonnee) : Decide() -> GameAction ; Chase si le joueur est dans le carre de rayon VisionRange (Chebyshev, murs ignores) ET accessible, sinon Stroll ; cible adjacente => pas de Stay ; un seul tirage pondere ; total 0 => Stay
 - [x] ChaseBehaviour : categories closer / stay / further (d-1 / d / d+1), parts exactes sans division
-- [x] StrollBehaviour : forward / chaque cote / backward / stay selon le cap ;
-      sans cap : cardinales libres a egalite, Stay a 0 (jamais deux Stay d'affilee, sauf si bloque)
+- [x] StrollBehaviour : forward / chaque cote / backward / stay selon le cap ; sans cap : cardinales libres a egalite, Stay a 0 (jamais deux Stay d'affilee, sauf si bloque)
 - [x] Guard (Core, internal) : NotNull, InRange
 - [x] (T) WeightedRandom, DistanceMap, Direction, OccupancyMap (LastPosition), StayAction, IntentResolver (None),
       EnemyBrainSettings, EnemyBrain (detection, attaque, proportions exactes, cases occupees, cap)
@@ -178,14 +168,12 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 - [x] (T) Conflit de case : le premier de la liste gagne
 
 ### 4.4 Mort des ennemis - feature/enemy-views [termine]
-- [x] EnemyDied (porte l'instance d'Enemy) publie par le DamageHandler a la mort d'un ennemi ;
-      ordre : HealthChanged -> retrait de l'OccupancyMap -> EnemyDied ; PlayerDied inchange ; points de score en Phase 8
+- [x] EnemyDied (porte l'instance d'Enemy) publie par le DamageHandler a la mort d'un ennemi ; ordre : HealthChanged -> retrait de l'OccupancyMap -> EnemyDied ; PlayerDied inchange ; points de score en Phase 8
 - [x] EntityView reutilisee pour les ennemis : apparition, deplacement, disparition a la mort (Destroy, TEMPORARY)
 - [x] (T) EnemyDied publie une seule fois, jamais pour le joueur ; case deja libre et position conservee a la reception
 
 ### 4.5 Donnees des ennemis - feature/enemy-data [termine]
-- [x] EnemyConfig (SO, un asset par monstre, ex-MockEnemyConfig) : nom, PV, degats, VisionRange,
-      les 7 probabilites ([Range(0,100)]), prefab de vue ; score et drop ajoutes le moment venu (Phases 7 et 8)
+- [x] EnemyConfig (SO, un asset par monstre, ex-MockEnemyConfig) : nom, PV, degats, VisionRange, les 7 probabilites ([Range(0,100)]), prefab de vue ; score et drop ajoutes le moment venu (Phases 7 et 8)
 - [x] Enemy.Name (Core) ; DataMappers (Game, statique) : EnemyConfig -> Enemy + EnemyBrainSettings + prefab
 - [x] Prefab de base Enemy + un Prefab Variant par type
 - [x] 2 types de monstres garantis aux stats distinctes ; 3e type (+)
@@ -193,8 +181,7 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 ### 4.6 Projectile - feature/throw-view [termine]
 - [x] (D) Projectile quasi instantane, sans blocage de l'input (reactivite avant tout)
 - [x] HatchetThrown (Thrower, Target) publie par ThrowAction avant les degats
-- [x] ThrowDisplay (abonne a HatchetThrown) instancie un Projectile : positions copiees a la reception,
-      oriente vers la cible, detruit a l'arrivee
+- [x] ThrowDisplay (abonne a HatchetThrown) instancie un Projectile : positions copiees a la reception, oriente vers la cible, detruit a l'arrivee
 - [x] GameGuard (Game) : garde null qui utilise le == de Unity pour les UnityEngine.Object, ?? sinon
 - [x] (T) HatchetThrown publie une fois, avant HealthChanged / EnemyDied, jamais sur un refus
 
@@ -208,29 +195,17 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 ### 5.1 Decisions [termine]
 - [x] (D) Etage de taille fixe 23x23 = 3 x taille max de piece (7) + 2 murs de bordure ; centres fixes (4, 11, 18), taille calculee depuis la config
 - [x] (D) Pieces : largeur et hauteur impaires tirees separement et uniformement dans {3, 5, 7}, ou piece 1x1 avec une probabilite parametrable
-- [x] (D) Gabarit : 9 centres + 12 couloirs droits en Floor, puis pieces creusees autour des centres (Floor uniquement),
-      puis post-process Empty -> Wall (toute case Empty voisine, 8 directions, d'une case praticable)
+- [x] (D) Gabarit : 9 centres + 12 couloirs droits en Floor, puis pieces creusees autour des centres (Floor uniquement), puis post-process Empty -> Wall (toute case Empty voisine, 8 directions, d'une case praticable)
 - [x] (D) Wall reste dans le Core ; la Rule Tile ne gere que l'aspect des murs (palier 0.5)
-- [x] (D) Fusion visuelle : deux pieces de 7 face a face se touchent sans mur ; elles restent deux pieces distinctes pour les calculs ;
-      max 2 pieces par bloc fusionne (+, sinon palier)
-- [x] (D) Entree et sortie : pieces differentes, jamais dans un couloir ni sur une porte (case de la piece devant un couloir),
-      distance BFS >= distance min (inclusive, 5 au depart)
-- [x] (D) Monstres : densite en % (int) des cases eligibles, division entiere, minimum 1 si densite > 0 et au moins une case eligible ;
-      eligibles = cases de piece (portes et sortie comprises), hors couloirs et croisements 1x1,
-      distance BFS a l'entree >= EntryMinSpawnDistance (inclusive, 3 au depart) ; ensuite deplacement libre sur tout le praticable
-- [x] (D) DifficultyTier absolu porte par EnemyConfig, EnemyDto et Enemy (score, tables de loot) ; chaque biome a son pool d'EnemyConfig ;
-      plusieurs monstres par palier autorises ; tirage pondere du palier, puis tirage uniforme parmi les monstres du palier
-- [x] (D) Poids par palier : une liste de poids par etage dans BiomeLayersConfig, palier = index + 1 ;
-      au-dela de la derniere liste, la derniere est reutilisee ; le mapper choisit celle de l'etage, le DTO ne porte que la liste courante ;
-      a terme : formule incrementale
-- [x] (D) Seed de run tiree au lancement, seed serialisee pour le debug ; un Random par etage, cree depuis la seed d'etage
-      et partage par tout l'etage (generation, IA...) ; derivation sans seeds d'etage consecutives (premier sur l'etage ou Random maitre, choix au codage)
-- [x] (D) Le Core ne recoit que des DTO (BaseLayerDto, BiomeLayersDto, PlayerDto, EnemyDto) ; SO et prefabs restent cote Game ;
-      le nom du monstre est extrait du nom de l'asset par le mapper
+- [x] (D) Fusion visuelle : deux pieces de 7 face a face se touchent sans mur ; elles restent deux pieces distinctes pour les calculs ; max 2 pieces par bloc fusionne (+, sinon palier)
+- [x] (D) Entree et sortie : pieces differentes, jamais dans un couloir ni sur une porte (case de la piece devant un couloir), distance BFS >= distance min (inclusive, 5 au depart)
+- [x] (D) Monstres : densite en % (int) des cases eligibles, division entiere, minimum 1 si densite > 0 et au moins une case eligible ; eligibles = cases de piece (portes et sortie comprises), hors couloirs et croisements 1x1, distance BFS a l'entree >= EntryMinSpawnDistance (inclusive, 3 au depart) ; ensuite deplacement libre sur tout le praticable
+- [x] (D) DifficultyTier absolu porte par EnemyConfig, EnemyDto et Enemy (score, tables de loot) ; chaque biome a son pool d'EnemyConfig ; plusieurs monstres par palier autorises ; tirage pondere du palier, puis tirage uniforme parmi les monstres du palier
+- [x] (D) Poids par palier : une liste de poids par etage dans BiomeLayersConfig, palier = index + 1 ; au-dela de la derniere liste, la derniere est reutilisee ; le mapper choisit celle de l'etage, le DTO ne porte que la liste courante ; a terme : formule incrementale
+- [x] (D) Seed de run tiree au lancement, seed serialisee pour le debug ; un Random par etage, cree depuis la seed d'etage et partage par tout l'etage (generation, IA...) ; derivation sans seeds d'etage consecutives (premier sur l'etage ou Random maitre, choix au codage)
+- [x] (D) Le Core ne recoit que des DTO (BaseLayerDto, BiomeLayersDto, PlayerDto, EnemyDto) ; SO et prefabs restent cote Game ; le nom du monstre est extrait du nom de l'asset par le mapper
 - [x] (D) Validation des Config : OnValidate passe par le mapper et les gardes des DTO (ConfigValidator), aucune regle dupliquee
-- [x] (D) OccupancyMap publie EntityPlaced / EntityMoved / EntityRemoved ; OccupancyView ecoute ces 3 evenements,
-      instancie et pilote les EntityView (devenues passives), prefab retrouve par nom (Dictionary nom -> prefab) ;
-      détruira toutes les vues au changement d'étage ; la vue du joueur est réinstanciée à son placement (caméra rebranchée), au changement d'etage (Phase 6)
+- [x] (D) OccupancyMap publie EntityPlaced / EntityMoved / EntityRemoved ; OccupancyView ecoute ces 3 evenements, instancie et pilote les EntityView (devenues passives), prefab retrouve par nom (Dictionary nom -> prefab) ; détruira toutes les vues au changement d'étage ; la vue du joueur est réinstanciée à son placement (caméra rebranchée), au changement d'etage (Phase 6)
 - [x] (D) Joueur cree une seule fois par run, place sur l'entree a chaque etage
 - [x] (D) Destruction de la vue d'un ennemi mort : ~~EntityView (actuel, TEMPORARY) ou~~ OccupancyView
 
@@ -242,15 +217,12 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 - [x] BaseLayerDto (gardes : tailles impaires, min <= max, au moins 2 pieces restantes, essais >= 1)
 - [x] GridGenerator.GenerateFloor : ComputeData, SetBaseLayer, PickRoomSizes, CarveRooms, SetWalls, TryPickEntryAndExitTiles
       - croisement 1x1 = pas une piece (chances + max par etage)
-      - entree/sortie : parcours melange (Fisher-Yates, SystemTypeExtensions.Shuffle), sans boucle de reessai,
-        distance BFS >= minimum
+      - entree/sortie : parcours melange (Fisher-Yates, SystemTypeExtensions.Shuffle), sans boucle de reessai, distance BFS >= minimum
       - aucune paire possible => l'etage complet est regenere, jusqu'a MaxGenerationAttempts, puis exception
 - [x] FloorSeed.Derive(runSeed, floorNumber)
 - [x] (T) RoomCarver, RoomData, FloorGrid, BaseLayerDto, FloorData
 - [x] (T) Etapes du generateur une par une (GridGeneratorStepsTests)
-- [x] (T) 1000 seeds (GridGeneratorTests) : taille, gabarit, tailles de pieces, croisements, murs (aucun Wall isole,
-      aucun Empty contre une case praticable), une seule entree et une seule sortie dans deux pieces differentes,
-      hors portes, sortie atteignable a distance >= minimum, meme seed = meme etage
+- [x] (T) 1000 seeds (GridGeneratorTests) : taille, gabarit, tailles de pieces, croisements, murs (aucun Wall isole, aucun Empty contre une case praticable), une seule entree et une seule sortie dans deux pieces differentes, hors portes, sortie atteignable a distance >= minimum, meme seed = meme etage
 - [x] (T) Seeds d'etage deterministes, differentes et non consecutives
 
 ### 5.3 Config de la grille (Game) [termine]
@@ -267,15 +239,13 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
       - le joueur-cible est passe en parametre, pas stocke (cible non figee a terme)
 - [x] (T) DTO : gardes de PlayerDto, EnemyDto, BiomeLayersDto
 - [x] (T) Joueur cree sans etre place, place sur l'entree, EntityPlaced publie, stats conservees d'un etage a l'autre
-- [x] (T) Nombre d'ennemis = densite x cases eligibles (petit etage fixe + 100 seeds) ; positions eligibles, libres et distinctes ;
-      paliers tires selon les poids (poids 0 jamais tire), tirage uniforme dans un palier ; un cerveau et un EntityPlaced par ennemi
+- [x] (T) Nombre d'ennemis = densite x cases eligibles (petit etage fixe + 100 seeds) ; positions eligibles, libres et distinctes ; paliers tires selon les poids (poids 0 jamais tire), tirage uniforme dans un palier ; un cerveau et un EntityPlaced par ennemi
 - [x] (T) Toutes les entites placees par le generateur sont sur une case praticable (1000 seeds) ; meme seed = memes ennemis
 
 ### 5.5 Donnees de biome (Game) - fusionne dans feature/entity-generator [termine]
 - [x] EnemyConfig : DifficultyTier ; nom extrait du nom de l'asset (apres le dernier "_")
 - [x] BiomeLayersConfig (SO) : EnemyPool, densite, distance min a l'entree, une liste de poids par etage (palier = index + 1)
-- [x] Mappers : BiomeLayersConfig + numero d'etage -> BiomeLayersDto + Dictionary nom -> prefab (noms en double refuses) ;
-      PlayerConfig -> PlayerDto ; prefab obligatoire
+- [x] Mappers : BiomeLayersConfig + numero d'etage -> BiomeLayersDto + Dictionary nom -> prefab (noms en double refuses) ; PlayerConfig -> PlayerDto ; prefab obligatoire
 - [x] ConfigValidator : OnValidate de tous les Config via les mappers (erreur cliquable dans la console)
 - [x] (D) Palier = index + 1 dans la liste de poids ; offset de palier par biome (biome 2, hors scope)
 
@@ -290,30 +260,23 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 ## Phase 6 - RunManager et etages successifs
 
 ### 6.1 Decisions [termine]
-- [x] (D) Bootstrap = demarrage seulement : Init des GameObjects de la scene dans le bon ordre, puis passe la main a la State Machine
-      (pas de passage tout-prefab) ; en Phase 6, en attendant la State Machine, le Bootstrap lance directement la run (TEMPORARY)
-- [x] (D) La run appartient a l'etat Run : RunState.Enter() la cree via une fabrique fournie par le Bootstrap, RunState.Exit() l'abandonne
-      => durée de vie du RunManager = une run (on recree plutot que de nettoyer)
-- [x] (D) RunManager cote Game, classe C# simple (pas de MonoBehaviour) : coordinateur qui delegue et parle directement aux vues,
-      a la camera, a l'input et aux mappers ; construction de l'etage dans une methode privee BuildFloor()
-      (extraction en classe du Core reportee au palier 0.5, avec l'etage de boss)
+- [x] (D) Bootstrap = demarrage seulement : Init des GameObjects de la scene dans le bon ordre, puis passe la main a la State Machine (pas de passage tout-prefab) ; en Phase 6, en attendant la State Machine, le Bootstrap lance directement la run (TEMPORARY)
+- [x] (D) La run appartient a l'etat Run : RunState.Enter() la cree via une fabrique fournie par le Bootstrap, RunState.Exit() l'abandonne => durée de vie du RunManager = une run (on recree plutot que de nettoyer)
+- [x] (D) RunManager cote Game, classe C# simple (pas de MonoBehaviour) : coordinateur qui delegue et parle directement aux vues, a la camera, a l'input et aux mappers ; construction de l'etage dans une methode privee BuildFloor() (extraction en classe du Core reportee au palier 0.5, avec l'etage de boss)
 - [x] (D) Pas de retour aux etages precedents ; chaque etage est entierement recree (references perdues, GC)
 - [x] (D) Durees de vie :
       - App : State Machine, InputMap, InputController, Canvas/HUD, GridView, camera
-      - Run : RunManager, EventBus, Player, seed de run, compteur d'etage ; Init par run de l'OccupancyView, du HUD, du ThrowDisplay
-      - Etage : Random, seed d'etage, FloorData/FloorGrid, OccupancyMap, DamageHandler, TargetSelector, IntentResolver,
-        EntityGenerator, cerveaux, TurnManager
+      - Run : RunManager, EventBus, Player, seed de run, compteur d'etage
+      - Init de l'OccupancyView, du HUD et du ThrowDisplay rappele a chaque etage, meme procedure qu'au premier (gardes -> desabonnement de l'ancien bus -> assignations -> abonnement) ; l'OccupancyView nettoie ses vues dans son Init
+      - Etage : Random, seed d'etage, FloorData/FloorGrid, OccupancyMap, DamageHandler, TargetSelector, IntentResolver, EntityGenerator, cerveaux, TurnManager
 - [x] (D) Un EventBus par run ; seuls les objets de duree de vie >= run s'y abonnent (aucune classe d'etage ne s'abonne) ; tout le monde peut publier
 - [x] (D) Init des vues : desabonnement de l'ancien bus (_eventBus?.Unsubscribe) avant de prendre le nouveau
-- [x] (D) InputController : TurnManager retire du ctor, SetTurnManagerRef appele a chaque etage ;
-      Input Map Gameplay active seulement dans l'etat Run (Phase 7)
-- [x] (D) Fin de tour : le RunManager ecoute TurnResolved, un seul point de decision : joueur mort ? -> fin de run ;
-      sinon joueur sur la sortie ? -> etage suivant ; sinon on continue (la phase ennemie s'arrete deja a la mort, option A)
+- [x] (D) InputController : TurnManager retire du ctor, SetTurnManagerRef appele a chaque etage ; Input Map Gameplay active seulement dans l'etat Run (Phase 7)
+- [x] (D) Fin de tour : le RunManager ecoute TurnResolved, un seul point de decision : joueur mort ? -> fin de run ; sinon joueur sur la sortie ? -> etage suivant ; sinon on continue (la phase ennemie s'arrete deja a la mort, option A)
 - [x] (D) Pas de blocage d'input pendant la transition (tout est synchrone) ; blocage avec les animations au palier 0.5
 - [x] (D) Fin de run signalee au RunState par un callback / event C# du RunManager (pas par le bus de run)
 - [x] (D) Pas d'etat dans le RunManager (pas de victoire au palier 0) ; etages infinis, boss reporte au palier 0.5
-- [x] (D) Changement d'etage : nettoyage de l'OccupancyView, GridView.Render, camera rebranchee sur la nouvelle vue du joueur,
-      SetTurnManagerRef ; projectiles en vol laisses tels quels
+- [x] (D) Changement d'etage : reset de l'OccupancyView via Init, GridView.Render, camera rebranchee sur la nouvelle vue du joueur, SetTurnManagerRef ; projectiles en vol laisses tels quels
 
 ### 6.2 Preparation au changement d'etage (Game) - refactor/floor-lifetime
 - [ ] InputController : SetTurnManagerRef, plus de TurnManager au ctor
@@ -322,8 +285,7 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 - [ ] (V) Le jeu tourne comme avant (aucune regression)
 
 ### 6.3 RunManager (Game) - feature/run-manager
-- [ ] RunManager : debut de run (bus, joueur, seed de run, Init des vues de run), BuildFloor(numero d'etage), ecoute de TurnResolved,
-      changement d'etage, callback de fin de run
+- [ ] RunManager : debut de run (bus, joueur, seed de run, Init des vues de run), BuildFloor(numero d'etage), ecoute de TurnResolved, changement d'etage, callback de fin de run
 - [ ] Bootstrap : allege, lance la run en TEMPORARY (remplace par le RunState en Phase 7)
 - [ ] (V) Marcher sur la sortie genere l'etage suivant, stats du joueur conservees, camera et input suivent
 - [ ] (V) Mort : plus aucun input accepte, la fin de run est signalee (log en attendant la Phase 7)
@@ -359,13 +321,10 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 Etape 1 : evaluer le temps restant, puis classer et implanter les priorites suivantes.
 
 Priorites (a classer) :
-- Boss : etage de boss (une grande piece, le boss garde la sortie), boss = gros monstre, victoire ;
-  extraction de la construction d'etage (BuildFloor) en classe du Core
+- Boss : etage de boss (une grande piece, le boss garde la sortie), boss = gros monstre, victoire ; extraction de la construction d'etage (BuildFloor) en classe du Core
 - Sprites : pack d'assets, tuiles, joueur, monstres, sortie, loot, icones HUD ; Pixels Per Unit ; Pixel Perfect Camera
-- Animations : deplacement / attaque, blocage de l'input pendant les animations, projectile synchronise avec la mise en scene,
-  HUD verifie avec les animations
-- Items de base : nourriture et hachettes au sol pour recharger les stocks, potion de vie au sol en usage direct (ramassage = consommation)
-  (contenu de l'ancienne Phase 8 Items, version sans inventaire)
+- Animations : deplacement / attaque, blocage de l'input pendant les animations, projectile synchronise avec la mise en scene, HUD verifie avec les animations
+- Items de base : nourriture et hachettes au sol pour recharger les stocks, potion de vie au sol en usage direct (ramassage = consommation) (contenu de l'ancienne Phase 8 Items, version sans inventaire)
 - Autres items : inventaire en file de 3 emplacements, drops de monstres...
 - Retours visuels : degats, mort, ramassage, textes contextuels
 - Bruitages : pas, coup porte, coup recu, ramassage, mort, musique
@@ -391,6 +350,5 @@ Hors priorites (palier 0.5 jusqu'a nouvel ordre) :
 
 ## Hors scope pour le moment
 
-Monnaie, marchands, equipement, bijoux, runes, grandes potions, item de transformation,
-familiers, artefacts, autres biomes, Odin, tactile, manette, mecaniques de biome, test de touche.
+Monnaie, marchands, equipement, bijoux, runes, grandes potions, item de transformation, familiers, artefacts, autres biomes, Odin, tactile, manette, mecaniques de biome, test de touche.
 Hors scope definitif : interface de seed (saisie, affichage, partage).

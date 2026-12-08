@@ -103,11 +103,12 @@ namespace FutharksAdventure.Game
 
             _turnManager = new TurnManager(_player, _intentResolver, _eventBus, _damageHandler, _enemyBrains);
 
-            _inputController = new InputController(_inputMap, _turnManager);
+            _inputController = new InputController(_inputMap);
             _playerStatsDisplay.Init(_eventBus, _player);
             _throwDisplay.Init(_projectilePrefab, _eventBus, _gridView);
 
             _gridView.Render(_floorGrid);
+            _inputController.SetTurnManagerRef(_turnManager);
             _inputController.Enable();
             Debug.Log($"Run Seed = {_runSeed} - FloorSeed Seed = {_floorSeed}");
         }

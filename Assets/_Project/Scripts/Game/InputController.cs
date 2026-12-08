@@ -9,14 +9,14 @@ namespace FutharksAdventure.Game
     {
 
         private readonly FutharksInputMap _inputActions;
-        private readonly TurnManager _turnManager;
+        private TurnManager _turnManager;
 
 
         //--- ctor -------------------
-        public InputController(FutharksInputMap inputActions, TurnManager turnManager)
+        public InputController(FutharksInputMap inputActions)
         {
+            GameGuard.NotNull(inputActions, nameof(inputActions));
             _inputActions = inputActions;
-            _turnManager = turnManager;
         }
 
         //--- LifeCycle -----
@@ -60,6 +60,13 @@ namespace FutharksAdventure.Game
                 return;
 
             _turnManager.SubmitThrow();
+        }
+
+        // --- Public Methods ---
+        public void SetTurnManagerRef(TurnManager turnManager)
+        {
+            GameGuard.NotNull(turnManager, nameof(turnManager));
+            _turnManager = turnManager;
         }
     }
 }
