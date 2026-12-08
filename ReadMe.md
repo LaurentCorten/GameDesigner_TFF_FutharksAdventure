@@ -45,11 +45,10 @@ The deliverable is twofold:
 | 3 | Player: stats, food and starvation, combat, inventory | ✅ Done |
 | 4 | Enemies | ✅ Done |
 | 5 | Procedural generation | ✅ Done |
-| 6 | Floor progression and boss | ⏳ Next |
-| 7 | Menus, Score and StateMachine | 🔜 |
-| 8 | Items on the ground and pickup | 🔜 |
-| 9 | Playtests, balancing, PC build | 🔜 |
-| 10 | Palier 0.5 | 🤞 |
+| 6 | RunManager and Floor progression | ⏳ Next |
+| 7 | StateMachine, death and score | 🔜 |
+| 8 | Build, debug and balancing -> Palier 0 | 🔜 |
+| + | Palier 0.5 | 🤞 |
 
 ### Tech & architecture
 - **Unity 6.5**, **C#**
@@ -122,11 +121,10 @@ Le livrable est double :
 | 3 | Joueur : stats, nourriture et famine, combat, inventaire | ✅ Terminé |
 | 4 | Ennemis | ✅ Terminé |
 | 5 | Génération procédurale | ✅ Terminé |
-| 6 | Progression des étages et boss | ⏳ À suivre |
-| 7 | Menus, Score et StateMachine | 🔜 |
-| 8 | Items au sol et ramassage | 🔜 |
-| 9 | Playtests, équilibrage, build PC | 🔜 |
-| 10 | Palier 0.5 | 🤞 |
+| 6 | RunManager et etages successifs | ⏳ À suivre |
+| 7 | State Machine, mort et score | 🔜 |
+| 8 | Build, debug et equilibrage -> Palier 0 | 🔜 |
+| + | Palier 0.5 | 🤞 |
 
 ### Technique et architecture
 - **Unity 6.5**, **C#**

@@ -279,10 +279,10 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 - [x] (D) Changement d'etage : reset de l'OccupancyView via Init, GridView.Render, camera rebranchee sur la nouvelle vue du joueur, SetTurnManagerRef ; projectiles en vol laisses tels quels
 
 ### 6.2 Preparation au changement d'etage (Game) - refactor/floor-lifetime
-- [ ] InputController : SetTurnManagerRef, plus de TurnManager au ctor
-- [ ] OccupancyView, PlayerStatsDisplay, ThrowDisplay : Init rappelable (desabonnement de l'ancien bus)
-- [ ] OccupancyView : destruction de toutes les vues (fin d'etage)
-- [ ] (V) Le jeu tourne comme avant (aucune regression)
+- [x] InputController : SetTurnManagerRef, plus de TurnManager au ctor
+- [x] OccupancyView, PlayerStatsDisplay, ThrowDisplay : Init rappelable (desabonnement de l'ancien bus)
+- [x] OccupancyView : destruction de toutes les vues (fin d'etage)
+- [x] (V) Le jeu tourne comme avant (aucune regression)
 
 ### 6.3 RunManager (Game) - feature/run-manager
 - [ ] RunManager : debut de run (bus, joueur, seed de run, Init des vues de run), BuildFloor(numero d'etage), ecoute de TurnResolved, changement d'etage, callback de fin de run
