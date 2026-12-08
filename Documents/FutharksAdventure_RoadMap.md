@@ -1,8 +1,8 @@
 # FUTHARK'S ADVENTURE - Roadmap Proto (v3)
 
-Base : GDD octobre 2026 (chapitre 10), revue le 26/11/2026.
+Base : GDD octobre 2026 (chapitre 10), revue le 08/12/2026.
 Echeance : ~~slice fonctionnelle le 01/12/2026, produit fini le 15/12/2026.~~ Un bon proto jouable (palier 0), echeance dure le 15/12/2026.
-Budget : ~10-15 h/semaine jusqu'au 22/11, ~30 h/semaine du 23/11 au 15/12.
+Budget : ~10-15 h/semaine jusqu'au 22/11, ~30 h/semaine du 23/11 au 07/12, ~70 h du 08/12 au 15/12.
 
 Legende :
 [ ] a faire | [x] fait
@@ -17,26 +17,26 @@ Legende :
 - Point d'entree unique : scene Bootstrap + Composition Root (seul endroit qui fait les new).
 - Les [A DEFINIR] du GDD sont tranches au moment ou ils deviennent necessaires, ou au playtest.
 - Checkpoint : si J2 n'est pas atteint le 15/11, on revoit le perimetre.
-- Checkpoint : si la Phase 5 n'est pas terminee le 04/12, on re-revoit le perimetre (piste : Items en usage direct, sans inventaire).
+- Checkpoint : si la Phase 5 n'est pas terminee le 04/12, on re-revoit le perimetre. -> Fait le 08/12 (Phase 5 terminee le 07/12) : boss et items sortis du palier 0.
+
 ---
 
-## Planning (revision)
+## Planning (revision du 08/12)
 
 | Palier | Contenu | Echeance |
 |---|---|---|
-| 0 - Proto | Ennemis, etages generes, progression, items, score, State Machine | 15/12 (dure) |
-| 0.5 - Polish | Assets, son, retours visuels, brouillard, leaderboard, pause... | Si temps restant avant le 15/12 |
+| 0 - Proto | Ennemis, etages generes, etages successifs infinis, State Machine, mort, score, build | 15/12 (dure) |
+| 0.5 - Polish | Evaluation du temps restant, puis priorites classees (voir Palier 0.5) | Si temps restant avant le 15/12 |
 | 1 a 5 | Paliers du GDD 10.3 | Apres le proto |
 
 | Phase | Bloc | Estimation | Dates visees |
 |---|---|---|---|
-| 4 | Ennemis | ~15 h | 26/11 - 30/11 |
-| 5 | Generation | ~12 h | 01/12 - 03/12 |
-| 6 | Progression et boss | ~8 h | 04/12 - 05/12 |
-| 7 | Items | ~12 h | 06/12 - 08/12 |
-| 8 | Score et State Machine | ~10 h | 09/12 - 11/12 |
-| 9 | Build et playtests | ~15 h | 12/12 - 15/12 |
-| | Marge | ~8 h | |
+| 4 | Ennemis | ~15 h | 26/11 - 30/11 [termine] |
+| 5 | Generation | ~12 h | 01/12 - 07/12 [termine] |
+| 6 | RunManager et etages successifs | ~10 h | 08/12 - 09/12 |
+| 7 | State Machine, mort et score | ~12 h | 10/12 - 11/12 |
+| 8 | Build, debug et equilibrage approximatif | ~10 h | 12/12 |
+| 0.5 | Polish selon priorites | reste (~30 h) | 13/12 - 15/12 |
 
 ---
 
@@ -287,86 +287,96 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 
 ---
 
-## Phase 6 - Progression et boss
+## Phase 6 - RunManager et etages successifs
 
-- [ ] RunManager : seed, etage courant, etat (en cours / victoire / defaite)
-- [ ] Sortie : etage suivant genere, stats du joueur conservees, 
-- [ ] OccupancyView : nettoyage de toutes les vues en fin d'étag
-- [ ] Nouvel EventBus a chaque etage (aucun abonne fantome)
-- [ ] Nombre d'etages normaux parametrable (3 a 5) + etage de boss
-- [ ] Difficulte croissante simple via config (+)
-- [ ] Etage de boss : une grande piece, le boss garde la sortie
-- [ ] Boss = un gros monstre (stats via EnemyData), sans mecanique speciale
-- [ ] Victoire = boss mort ; defaite = PV a 0
-- [ ] (V) Une run complete se joue du premier etage a la victoire ou la mort
+### 6.1 Decisions [termine]
+- [x] (D) Bootstrap = demarrage seulement : Init des GameObjects de la scene dans le bon ordre, puis passe la main a la State Machine
+      (pas de passage tout-prefab) ; en Phase 6, en attendant la State Machine, le Bootstrap lance directement la run (TEMPORARY)
+- [x] (D) La run appartient a l'etat Run : RunState.Enter() la cree via une fabrique fournie par le Bootstrap, RunState.Exit() l'abandonne
+      => durée de vie du RunManager = une run (on recree plutot que de nettoyer)
+- [x] (D) RunManager cote Game, classe C# simple (pas de MonoBehaviour) : coordinateur qui delegue et parle directement aux vues,
+      a la camera, a l'input et aux mappers ; construction de l'etage dans une methode privee BuildFloor()
+      (extraction en classe du Core reportee au palier 0.5, avec l'etage de boss)
+- [x] (D) Pas de retour aux etages precedents ; chaque etage est entierement recree (references perdues, GC)
+- [x] (D) Durees de vie :
+      - App : State Machine, InputMap, InputController, Canvas/HUD, GridView, camera
+      - Run : RunManager, EventBus, Player, seed de run, compteur d'etage ; Init par run de l'OccupancyView, du HUD, du ThrowDisplay
+      - Etage : Random, seed d'etage, FloorData/FloorGrid, OccupancyMap, DamageHandler, TargetSelector, IntentResolver,
+        EntityGenerator, cerveaux, TurnManager
+- [x] (D) Un EventBus par run ; seuls les objets de duree de vie >= run s'y abonnent (aucune classe d'etage ne s'abonne) ; tout le monde peut publier
+- [x] (D) Init des vues : desabonnement de l'ancien bus (_eventBus?.Unsubscribe) avant de prendre le nouveau
+- [x] (D) InputController : TurnManager retire du ctor, SetTurnManagerRef appele a chaque etage ;
+      Input Map Gameplay active seulement dans l'etat Run (Phase 7)
+- [x] (D) Fin de tour : le RunManager ecoute TurnResolved, un seul point de decision : joueur mort ? -> fin de run ;
+      sinon joueur sur la sortie ? -> etage suivant ; sinon on continue (la phase ennemie s'arrete deja a la mort, option A)
+- [x] (D) Pas de blocage d'input pendant la transition (tout est synchrone) ; blocage avec les animations au palier 0.5
+- [x] (D) Fin de run signalee au RunState par un callback / event C# du RunManager (pas par le bus de run)
+- [x] (D) Pas d'etat dans le RunManager (pas de victoire au palier 0) ; etages infinis, boss reporte au palier 0.5
+- [x] (D) Changement d'etage : nettoyage de l'OccupancyView, GridView.Render, camera rebranchee sur la nouvelle vue du joueur,
+      SetTurnManagerRef ; projectiles en vol laisses tels quels
+
+### 6.2 Preparation au changement d'etage (Game) - refactor/floor-lifetime
+- [ ] InputController : SetTurnManagerRef, plus de TurnManager au ctor
+- [ ] OccupancyView, PlayerStatsDisplay, ThrowDisplay : Init rappelable (desabonnement de l'ancien bus)
+- [ ] OccupancyView : destruction de toutes les vues (fin d'etage)
+- [ ] (V) Le jeu tourne comme avant (aucune regression)
+
+### 6.3 RunManager (Game) - feature/run-manager
+- [ ] RunManager : debut de run (bus, joueur, seed de run, Init des vues de run), BuildFloor(numero d'etage), ecoute de TurnResolved,
+      changement d'etage, callback de fin de run
+- [ ] Bootstrap : allege, lance la run en TEMPORARY (remplace par le RunState en Phase 7)
+- [ ] (V) Marcher sur la sortie genere l'etage suivant, stats du joueur conservees, camera et input suivent
+- [ ] (V) Mort : plus aucun input accepte, la fin de run est signalee (log en attendant la Phase 7)
+- [ ] (+) Panneau de debug : seed de run, seed d'etage, numero d'etage
 
 ---
 
-## Phase 7 - Score et State Machine
+## Phase 7 - State Machine, mort et score
 
-- [ ] Score : etage atteint + monstres tues ; ponderation dans une config (SO)
-- [ ] HUD : completer le squelette (score, zone reservee monnaie)
-- [ ] State Machine : Bootstrap -> Menu -> Run -> FinDeRun -> Menu (pas d'etat Pause dans le proto)
+- [ ] (D) Seance de conception : structure des etats (Enter/Exit), transitions, ou se calcule le score, ce que le RunState transmet a l'ecran de fin
+- [ ] State Machine : Menu -> Run -> FinDeRun -> Menu (pas d'etat Pause dans le proto)
+- [ ] Fabrique de run fournie par le Bootstrap au RunState ; suppression du lancement TEMPORARY de la Phase 6
+- [ ] Bascule des Input Maps selon l'etat (Gameplay seulement en Run)
 - [ ] Menu principal : Nouvelle run, Quitter
-- [ ] Ecran de fin : resultat, cause, score, rejouer / menu
-- [ ] Mort du joueur : sortie de l'etat Run, desactivation de la map Gameplay
+- [ ] Score : etage atteint + monstres tues ; ponderation dans une config (SO)
+- [ ] Ecran de fin : score, bouton retour au menu
+- [ ] (T) Score (regles de calcul)
 - [ ] (V) Plusieurs runs enchainees sans relancer le jeu, tout est remis a zero
 
 ---
 
-## Phase 8 - Items (fusion de l'ancienne 3.3 et de l'ancienne Phase 6)
-
-- [ ] (D) Inventaire en file (3 emplacements) ou usage direct du consommable au ramassage
-- [ ] (D) Un item au sol occupe-t-il une case dans l'OccupancyMap ? (impact sur MoveAction et le ramassage)
-- [ ] (D) Affichage des items au sol : EntityView ou affichage dedie
-- [ ] Donnees d'item (SO) : nom, icone, actif/passif, occupe une place, consommable
-- [ ] Loot au sol : nourriture (petite/moyenne/grosse), hachettes (3/5), potion de vie
-- [ ] Ramassage automatique en marchant dessus
-- [ ] Potion de vie : soin moyen plafonne aux PV max
-- [ ] Placement du loot a la generation (config de densite)
-- [ ] Si inventaire : file de 3 emplacements remplie de droite a gauche sans trou ;
-      plein = ejection de l'item le plus a droite (depose sur la case du joueur), decalage, ajout a gauche ;
-      utilisation = consommation puis decalage vers la droite ; HUD 3 emplacements, clic gauche pour utiliser (GDD 4.4)
-- [ ] Drops de monstres (+)
-- [ ] (T) Ramassage, ressources mises a jour, potion plafonnee ; ResolveMove vers une entite non-creature
-- [ ] (T) Si inventaire : ajout, ejection quand plein (l'item ejecte est renvoye), decalage apres utilisation
-- [ ] (V) Loot visible, ramassage et utilisation visibles a l'ecran
-
----
-
-## Phase 9 - Build et playtests -> PROTO
+## Phase 8 - Build, debug et equilibrage -> PROTO (fin du palier 0)
 
 - [ ] Build PC teste (pas seulement l'editeur)
-- [ ] Playtests : 20 runs completes, noter les points bloquants
-- [ ] Equilibrage via les SO : nourriture, PV, hachettes, VisionRange, densites, stats monstres/boss, nombre d'etages
-- [ ] Objectif : la famine met la pression sans etre injuste, le boss est un vrai pic
-- [ ] Corriger les bugs bloquants ; definir la configuration minimale
-- [ ] (V) Criteres du GDD 10.4 valides, hors leaderboard (reporte au palier 0.5)
-- [ ] (+) Repasse de proprete : un fichier par type, langue des commentaires, noms des tests, migration des gardes des constructeurs vers Guard (Core)
+- [ ] Debug des bloquants
+- [ ] Equilibrage approximatif via les SO (sans items : nourriture et hachettes de depart, PV, VisionRange, densites, stats des monstres)
+- [ ] (V) Criteres du GDD 10.4 valides, hors leaderboard, boss et items
 
 ---
 
-## Palier 0.5 - Polish (si temps restant avant le 15/12, dans cet ordre)
+## Palier 0.5 - Polish
 
-1. Assets, son et retours visuels
-   - Choix et integration du pack d'assets : tuiles, joueur, monstres, boss, sortie, loot, icones HUD
-   - Taille de tuile et Pixels Per Unit selon le pack ; Pixel Perfect Camera (ratio de la Game view)
-   - Animations de deplacement / attaque ; ennemis animes ensemble apres resolution du tour
-   - Projectile synchronise avec la mise en scene : aujourd'hui l'ennemi bouge (ou meurt) avant l'arrivee de la hachette
-   - Blocage de l'input pendant les animations
-   - Verifier le HUD avec les animations : il lit les valeurs actuelles de la Creature, pas celles du moment de l'evenement
-   - Sons minimum : pas, coup porte, coup recu, ramassage, mort, musique ; (+) ambiances
-   - Retours visuels (degats, mort, ramassage) et textes contextuels, dont la description d'item au survol
-   - Police et cadres (verifier les licences)
-   - (V) Le jeu est lisible : joueur, ennemis, loot, sortie identifiables d'un coup d'oeil
-2. Brouillard : etat par case (jamais vue / deja vue / visible), zone carree de rayon VisionRange (murs ignores),
-   noir si jamais vue, assombri si deja vue, ennemis caches hors vue ; (T) etats corrects ; (V) rendu
-3. Leaderboard local JSON, top 10 ; nom par defaut, saisie du nom (+) ;
-   (T) tri, limite top 10, fichier absent ou corrompu ne plante pas
-4. Menu pause (etat Pause de la State Machine, Action Map UI : Echap) : reprendre, abandonner, quitter
-5. Attaque a distance des monstres
-6. Mecaniques speciales du boss (patterns)
-7. Mapper : les paliers a poids 0 ne sont pas transmis au BiomeLayersDto
+Etape 1 : evaluer le temps restant, puis classer et implanter les priorites suivantes.
+
+Priorites (a classer) :
+- Boss : etage de boss (une grande piece, le boss garde la sortie), boss = gros monstre, victoire ;
+  extraction de la construction d'etage (BuildFloor) en classe du Core
+- Sprites : pack d'assets, tuiles, joueur, monstres, sortie, loot, icones HUD ; Pixels Per Unit ; Pixel Perfect Camera
+- Animations : deplacement / attaque, blocage de l'input pendant les animations, projectile synchronise avec la mise en scene,
+  HUD verifie avec les animations
+- Items de base : nourriture et hachettes au sol pour recharger les stocks, potion de vie au sol en usage direct (ramassage = consommation)
+  (contenu de l'ancienne Phase 8 Items, version sans inventaire)
+- Autres items : inventaire en file de 3 emplacements, drops de monstres...
+- Retours visuels : degats, mort, ramassage, textes contextuels
+- Bruitages : pas, coup porte, coup recu, ramassage, mort, musique
+- Brouillard : etats par case, zone carree de rayon VisionRange
+
+Hors priorites (palier 0.5 jusqu'a nouvel ordre) :
+- Leaderboard local JSON, top 10
+- Menu pause
+- Attaque a distance des monstres
+- Mapper : les paliers a poids 0 ne sont pas transmis au BiomeLayersDto
+- (+) Repasse de proprete : un fichier par type, langue des commentaires, noms des tests, migration des gardes vers Guard
 
 ---
 
