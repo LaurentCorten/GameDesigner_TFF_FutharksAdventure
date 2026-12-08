@@ -23,9 +23,13 @@ namespace FutharksAdventure.Game
             GameGuard.NotNull(_healthCounter, nameof(_healthCounter));
             GameGuard.NotNull(_foodCounter, nameof(_foodCounter));
             GameGuard.NotNull(_hatchetsCounter, nameof(_hatchetsCounter));
+            GameGuard.NotNull(player, nameof(player));
+            GameGuard.NotNull(eventBus, nameof(eventBus));
 
-            _player = GameGuard.NotNull(player, nameof(player));
-            _eventBus = GameGuard.NotNull(eventBus, nameof(eventBus));
+            _eventBus?.Unsubscribe<TurnResolved>(OnTurnResolved);
+
+            _player = player;
+            _eventBus = eventBus;
             
             _eventBus.Subscribe<TurnResolved>(OnTurnResolved);
 

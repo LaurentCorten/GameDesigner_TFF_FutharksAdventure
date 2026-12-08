@@ -14,10 +14,15 @@ namespace FutharksAdventure.Game
 
         public void Init(Projectile projectilePrefab, EventBus eventBus, GridView gridView)
         {
+            GameGuard.NotNull(projectilePrefab, nameof(projectilePrefab));
+            GameGuard.NotNull(gridView, nameof(gridView));
+            GameGuard.NotNull(eventBus, nameof(eventBus));
 
-            _projectilePrefab = GameGuard.NotNull(projectilePrefab, nameof(projectilePrefab));
-            _gridView = GameGuard.NotNull(gridView, nameof(gridView));
-            _eventBus = GameGuard.NotNull(eventBus, nameof(eventBus));
+            _eventBus?.Unsubscribe<HatchetThrown>(OnHatchetThrown);
+
+            _projectilePrefab = projectilePrefab;
+            _gridView = gridView;
+            _eventBus = eventBus;
 
             _eventBus.Subscribe<HatchetThrown>(OnHatchetThrown);
         }

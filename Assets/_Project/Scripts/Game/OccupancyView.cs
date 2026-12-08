@@ -21,6 +21,9 @@ namespace FutharksAdventure.Game
             GameGuard.NotNull(playerPrefab, nameof(playerPrefab));
             GameGuard.NotNull(enemyPrefabs, nameof(enemyPrefabs));
 
+            ClearAllViews();
+            UnsubscribeToAllEvents();
+
             _eventBus = eventBus;
             _gridView = gridView;
             _playerPrefab = playerPrefab;
@@ -33,9 +36,7 @@ namespace FutharksAdventure.Game
         // --- LifeCycle ---
         private void OnDestroy()
         {
-            _eventBus?.Unsubscribe<EntityPlaced>(OnEntityPlaced);
-            _eventBus?.Unsubscribe<EntityMoved>(OnEntityMoved);
-            _eventBus?.Unsubscribe<EntityRemoved>(OnEntityRemoved);
+            UnsubscribeToAllEvents();
         }
 
         // --- Public Methods ---
@@ -49,12 +50,28 @@ namespace FutharksAdventure.Game
             return entityViewGO;
         }
 
+        public void ClearAllViews()
+        {
+            foreach (KeyValuePair<Entity, EntityView> kvp in _entitiesAndViews)
+            {
+                Destroy(kvp.Value.gameObject);
+            }
+            _entitiesAndViews.Clear();
+        }
+
         // --- Private Methods ---
         private void SubscribeToAllEvents()
         {
             _eventBus.Subscribe<EntityPlaced>(OnEntityPlaced);
             _eventBus.Subscribe<EntityMoved>(OnEntityMoved);
             _eventBus.Subscribe<EntityRemoved>(OnEntityRemoved);
+        }
+
+        private void UnsubscribeToAllEvents()
+        {
+            _eventBus?.Unsubscribe<EntityPlaced>(OnEntityPlaced);
+            _eventBus?.Unsubscribe<EntityMoved>(OnEntityMoved);
+            _eventBus?.Unsubscribe<EntityRemoved>(OnEntityRemoved);
         }
 
 
