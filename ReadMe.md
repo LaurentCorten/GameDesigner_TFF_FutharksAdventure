@@ -23,17 +23,17 @@ Final project of the **Game Designer** training at **Bruxelles Formation – Dig
 
 The deliverable is twofold:
 - a professional **Game Design Document** describing the full game;
-- a playable **vertical slice**: one biome, several procedurally generated floors, and a boss.
+- a playable **prototype**: one biome, several procedurally generated floors.
 
 ### Status
-🚧 **In development** — vertical slice targeted for **December 2026**.
+🚧 **In development** — prototype targeted for **December 2026**.
 
 | Version | Content |
 |---|---|
-| Current stable (`main`) | None yet: the first stable release will be the vertical slice |
-| Next milestone | Vertical slice, Tier 0 (MVP), December 2026 (see [Roadmap](Documents/FutharksAdventure_RoadMap.md)) |
+| Current stable (`main`) | None yet: the first stable release will be the prototype |
+| Next milestone | Prototype, Tier 0 (MVP), December 2026 (see [Roadmap](Documents/FutharksAdventure_RoadMap.md)) |
 
-**Progress on `dev`** *(last update: 2026-12-07)*
+**Progress on `dev`** *(last update: 2026-12-09)*
 
 | Phase | Content | Status |
 |---|---|---|
@@ -42,11 +42,11 @@ The deliverable is twofold:
 | 2.2 | Grid view: test floor rendered in a Tilemap | ✅ Done |
 | 2.3 | Turn system (Core): directions, event bus, cell occupancy, actions, turn manager, all unit tested | ✅ Done |
 | 2.4 | Input (Input System), entity display, camera follow (Cinemachine), Bootstrap | ✅ Done |
-| 3 | Player: stats, food and starvation, combat, inventory | ✅ Done |
+| 3 | Player: stats, food and starvation, combat | ✅ Done |
 | 4 | Enemies | ✅ Done |
 | 5 | Procedural generation | ✅ Done |
-| 6 | RunManager and Floor progression | ⏳ Next |
-| 7 | StateMachine, death and score | 🔜 |
+| 6 | Run Manager and Floor progression | ✅ Done |
+| 7 | State Machine, death and score | ⏳ Next |
 | 8 | Build, debug and balancing -> Palier 0 | 🔜 |
 | + | Palier 0.5 | 🤞 |
 
@@ -62,8 +62,8 @@ The deliverable is twofold:
 ### Documentation
 | Document | Content |
 |---|---|
-| [Game Design Document *](Documents/FutharksAdventure_GDD.md) | Full game vision: universe, gameplay, items, enemies, generation, UI, art direction, vertical slice scope |
-| [Roadmap *](Documents/FutharksAdventure_RoadMap.md) | Development plan of the vertical slice, phase by phase |
+| [Game Design Document *](Documents/FutharksAdventure_GDD.md) | Full game vision: universe, gameplay, items, enemies, generation, UI, art direction, prototype scope |
+| [Roadmap *](Documents/FutharksAdventure_RoadMap.md) | Development plan of the prototype, phase by phase |
 | [CV](Documents/CORTENLaurent-CV_GameDesigner_Developer_2026.en.pdf) | Author's resume |
 | [Images](Documents/Images/) | Some pictures and screenshots to illustrate the project's progress  |
 
@@ -99,17 +99,17 @@ Travail de fin de formation **Game Designer** chez **Bruxelles Formation – Dig
 
 Le livrable est double :
 - un **Game Design Document** professionnel décrivant le jeu complet ;
-- une **vertical slice** jouable : un biome, plusieurs étages générés procéduralement et un boss.
+- un **prototype** jouable : un biome, plusieurs étages générés procéduralement.
 
 ### Avancement
-🚧 **En développement** — vertical slice prévue pour **décembre 2026**.
+🚧 **En développement** — prototype prévu pour **décembre 2026**.
 
 | Version | Contenu |
 |---|---|
-| Version stable actuelle (`main`) | Aucune pour l'instant : la première version stable sera la vertical slice |
-| Prochain jalon | Vertical slice, palier 0 (MVP), décembre 2026 (voir [Roadmap](Documents/FutharksAdventure_RoadMap.md)) |
+| Version stable actuelle (`main`) | Aucune pour l'instant : la première version stable sera le prototype |
+| Prochain jalon | Prototype, palier 0 (MVP), décembre 2026 (voir [Roadmap](Documents/FutharksAdventure_RoadMap.md)) |
 
-**Avancement sur `dev`** *(dernière mise à jour : 07/12/2026)*
+**Avancement sur `dev`** *(dernière mise à jour : 09/12/2026)*
 
 | Phase | Contenu | Statut |
 |---|---|---|
@@ -118,12 +118,12 @@ Le livrable est double :
 | 2.2 | Vue de grille : étage de test affiché dans un Tilemap | ✅ Terminé |
 | 2.3 | Système de tours (Core) : directions, bus d'événements, occupation des cases, actions, gestionnaire de tours, le tout testé | ✅ Terminé |
 | 2.4 | Input (Input System), affichage des entités, caméra qui suit (Cinemachine), Bootstrap | ✅ Terminé |
-| 3 | Joueur : stats, nourriture et famine, combat, inventaire | ✅ Terminé |
+| 3 | Joueur : stats, nourriture et famine, combat | ✅ Terminé |
 | 4 | Ennemis | ✅ Terminé |
 | 5 | Génération procédurale | ✅ Terminé |
-| 6 | RunManager et etages successifs | ⏳ À suivre |
-| 7 | State Machine, mort et score | 🔜 |
-| 8 | Build, debug et equilibrage -> Palier 0 | 🔜 |
+| 6 | Run Manager et étages successifs | ✅ Terminé |
+| 7 | State Machine, mort et score | ⏳ À suivre |
+| 8 | Build, debug et équilibrage -> Palier 0 | 🔜 |
 | + | Palier 0.5 | 🤞 |
 
 ### Technique et architecture
@@ -138,8 +138,8 @@ Le livrable est double :
 ### Documentation
 | Document | Contenu |
 |---|---|
-| [Game Design Document](Documents/FutharksAdventure_GDD.md) | Vision complète du jeu : univers, gameplay, items, ennemis, génération, interface, direction artistique, périmètre de la vertical slice |
-| [Roadmap](Documents/FutharksAdventure_RoadMap.md) | Plan de développement de la vertical slice, phase par phase |
+| [Game Design Document](Documents/FutharksAdventure_GDD.md) | Vision complète du jeu : univers, gameplay, items, ennemis, génération, interface, direction artistique, périmètre du prototype |
+| [Roadmap](Documents/FutharksAdventure_RoadMap.md) | Plan de développement du prototype, phase par phase |
 | [CV](Documents/CORTENLaurent-CV_GameDesigner_Developer_2026.fr.pdf) | CV de l'auteur |
 | [Images](Documents/Images/) | Quelques photos et screenshots pour illustrer l'avancement du projet |
 

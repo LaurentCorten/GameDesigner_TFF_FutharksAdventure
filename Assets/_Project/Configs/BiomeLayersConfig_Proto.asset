@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f98d120afedf90f41ae0930c0d9738fe, type: 3}
   m_Name: BiomeLayersConfig_Proto
   m_EditorClassIdentifier: FutharksAdventure.Game::FutharksAdventure.Game.BiomeLayersConfig
-  _enemyDensity: 10
+  _enemyDensity: 1
   _entryMinSpawnDistance: 5
   _enemyPool:
   - {fileID: 11400000, guid: 4becd8118257e934b8314877e136624b, type: 2}

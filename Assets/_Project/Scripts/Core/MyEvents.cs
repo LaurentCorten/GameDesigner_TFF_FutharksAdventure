@@ -95,4 +95,5 @@ namespace FutharksAdventure.Core
             Enemy = enemy;
         }
     }
+
 }

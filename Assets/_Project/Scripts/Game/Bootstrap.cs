@@ -1,4 +1,5 @@
 using FutharksAdventure.Core;
+using System;
 using System.Collections.Generic;
 using Unity.Cinemachine;
 using UnityEngine;
@@ -30,7 +31,8 @@ namespace FutharksAdventure.Game
 
         [Header("TEMPORARY DEBUG")]
         [SerializeField] private int _runSeed;
-        [SerializeField, Min(1)] private int _floorNumber = 1;
+        [SerializeField, Min(1)] private int _startingFloor = 1;
+        [SerializeField] private int _currentFloor;
         [SerializeField] private int _floorSeed;
 
         private void ValidateSerializedFields()
@@ -49,23 +51,12 @@ namespace FutharksAdventure.Game
         }
 
         private FutharksInputMap _inputMap;
-        private System.Random _random;
-        private EventBus _eventBus;
-        private OccupancyMap _occupancyMap;
-        private DamageHandler _damageHandler;
-        private FloorData _floorData;
-        private FloorGrid _floorGrid;
-        private IReadOnlyDictionary<string, EntityView> _enemyPrefabs;
-        private EntityGenerator _entityGenerator;
-        private Player _player;
-        private EntityView _playerPrefab;
-        private TargetSelector _targetSelector;
-        private IntentResolver _intentResolver;
-        private IReadOnlyList<EnemyBrain> _enemyBrains;
-        private TurnManager _turnManager;
         private InputController _inputController;
+        private RunManager _runManager;
+        private EventBus _eventBus;
 
 
+        // --- LifeCycle ---
         private void Awake()
         {
             ValidateSerializedFields();
@@ -74,43 +65,15 @@ namespace FutharksAdventure.Game
         private void Start()
         {
             _inputMap = new FutharksInputMap();
-            
-            PickRunSeedIfNeeded(); // TEMPORARY
-            _floorSeed = FloorSeed.Derive(_runSeed, _floorNumber);
-            _random = new System.Random(_floorSeed);
-
-            _eventBus = new EventBus();
-            _occupancyMap = new OccupancyMap(_eventBus);
-            _damageHandler = new DamageHandler(_eventBus, _occupancyMap);
-
-            _floorData = GridGenerator.GenerateFloor(_baseLayerConfig.ToBaseLayerDto(), _random);
-            _floorGrid = _floorData.FloorGrid;
-            
-            _targetSelector = new TargetSelector(_floorGrid, _occupancyMap);
-            _intentResolver = new IntentResolver(_floorGrid, _occupancyMap, _eventBus, _damageHandler, _targetSelector);
-            
-            _entityGenerator = new(_floorData, _occupancyMap, _intentResolver, _random, _biomeLayersConfig.ToBiomeLayersDto(_floorNumber, out _enemyPrefabs));
-            
-            _player ??= _entityGenerator.CreatePlayer(_playerConfig.ToPlayerDto(out _playerPrefab));
-
-            _occupancyView.Init(_eventBus, _gridView, _playerPrefab, _enemyPrefabs);
-
-            _entityGenerator.PlacePlayer(_player);
-            EntityView playerEntityView = _occupancyView.GetEntityView(_player);
-            _cinemachineCamera.Target.TrackingTarget = playerEntityView.transform;
-
-            _enemyBrains = _entityGenerator.CreateAndPlaceEnemies(_player);
-
-            _turnManager = new TurnManager(_player, _intentResolver, _eventBus, _damageHandler, _enemyBrains);
-
             _inputController = new InputController(_inputMap);
-            _playerStatsDisplay.Init(_eventBus, _player);
-            _throwDisplay.Init(_projectilePrefab, _eventBus, _gridView);
 
-            _gridView.Render(_floorGrid);
-            _inputController.SetTurnManagerRef(_turnManager);
+            PickRunSeedIfNeeded(); // TEMPORARY
+
+            _runManager = new RunManager(_cinemachineCamera, _gridView, _occupancyView, _playerStatsDisplay, _throwDisplay, _projectilePrefab, _playerConfig, _baseLayerConfig, _biomeLayersConfig, _inputController, _runSeed, _startingFloor);
+            _runManager.RunEnded += OnRunEnded;
+            _runManager.ChangingFloor += OnChangingFloor;
+            _runManager.StartRun();
             _inputController.Enable();
-            Debug.Log($"Run Seed = {_runSeed} - FloorSeed Seed = {_floorSeed}");
         }
 
         private void OnDestroy()
@@ -119,6 +82,25 @@ namespace FutharksAdventure.Game
             _inputMap?.Dispose();
         }
 
+
+        // --- Callbacks
+        private void OnRunEnded()
+        {
+            _inputController?.Disable();
+            Debug.Log($"Run Ended !");
+            _runManager.RunEnded -= OnRunEnded;
+            _runManager.ChangingFloor -= OnChangingFloor;
+        }
+
+        private void OnChangingFloor()
+        {
+            _currentFloor = _runManager.FloorNumber;
+            _floorSeed = _runManager.FloorSeedValue;
+            Debug.Log($"RunSeed = {_runSeed} - Floor = {_currentFloor} - FloorSeed = {_floorSeed}");
+        }
+
+
+        // --- Private Methods ---
         private void PickRunSeedIfNeeded()
         {
             if (_runSeed == 0)

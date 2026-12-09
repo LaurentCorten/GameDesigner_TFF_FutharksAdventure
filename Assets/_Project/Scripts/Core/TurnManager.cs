@@ -68,6 +68,8 @@ namespace FutharksAdventure.Core
             }
 
             _inMapNpcs.RemoveAll(brain => brain.Self.IsDead);
+
+            //! Note de dev: Attention à bien garder ce publish en toute dernière action du tour !
             _eventBus.Publish(new TurnResolved());
         }
 

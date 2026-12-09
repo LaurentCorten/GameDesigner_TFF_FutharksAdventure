@@ -147,7 +147,7 @@ namespace FutharksAdventure.Tests
             var generator = CreateSmallWorld().CreateEntityGenerator(TestFactory.CreateBiomeLayersDto());
             var dto = TestFactory.CreatePlayerDto(maxHealth: 21, food: 99, hatchets: 5, visionRange: 7, atkDmg: 2);
 
-            Player player = generator.CreatePlayer(dto);
+            Player player = EntityGenerator.CreatePlayer(dto);
 
             Assert.That(player.MaxHealth, Is.EqualTo(21));
             Assert.That(player.CurrentHealth, Is.EqualTo(21));
@@ -164,7 +164,7 @@ namespace FutharksAdventure.Tests
             var generator = world.CreateEntityGenerator(TestFactory.CreateBiomeLayersDto());
             var placed = new EventRecorder<EntityPlaced>(world.Bus);
 
-            generator.CreatePlayer(TestFactory.CreatePlayerDto());
+            EntityGenerator.CreatePlayer(TestFactory.CreatePlayerDto());
 
             Assert.That(placed.Count, Is.EqualTo(0));
             Assert.That(world.Occupancy.IsOccupied(world.Grid.GetEntryPosition()), Is.False);
@@ -223,7 +223,7 @@ namespace FutharksAdventure.Tests
         {
             var firstFloor = CreateSmallWorld();
             var firstGenerator = firstFloor.CreateEntityGenerator(TestFactory.CreateBiomeLayersDto());
-            Player player = firstGenerator.CreatePlayer(TestFactory.CreatePlayerDto(maxHealth: 17));
+            Player player = EntityGenerator.CreatePlayer(TestFactory.CreatePlayerDto(maxHealth: 17));
             firstGenerator.PlacePlayer(player);
             player.TakeDamage(5);
 
