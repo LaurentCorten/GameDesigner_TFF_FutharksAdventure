@@ -99,7 +99,7 @@ Travail de fin de formation **Game Designer** chez **Bruxelles Formation – Dig
 
 Le livrable est double :
 - un **Game Design Document** professionnel décrivant le jeu complet ;
-- une **prototype** jouable : un biome, plusieurs étages générés procéduralement et un boss.
+- un **prototype** jouable : un biome, plusieurs étages générés procéduralement.
 
 ### Avancement
 🚧 **En développement** — prototype prévu pour **décembre 2026**.
@@ -138,8 +138,8 @@ Le livrable est double :
 ### Documentation
 | Document | Contenu |
 |---|---|
-| [Game Design Document](Documents/FutharksAdventure_GDD.md) | Vision complète du jeu : univers, gameplay, items, ennemis, génération, interface, direction artistique, périmètre de la prototype |
-| [Roadmap](Documents/FutharksAdventure_RoadMap.md) | Plan de développement de la prototype, phase par phase |
+| [Game Design Document](Documents/FutharksAdventure_GDD.md) | Vision complète du jeu : univers, gameplay, items, ennemis, génération, interface, direction artistique, périmètre du prototype |
+| [Roadmap](Documents/FutharksAdventure_RoadMap.md) | Plan de développement du prototype, phase par phase |
 | [CV](Documents/CORTENLaurent-CV_GameDesigner_Developer_2026.fr.pdf) | CV de l'auteur |
 | [Images](Documents/Images/) | Quelques photos et screenshots pour illustrer l'avancement du projet |
 

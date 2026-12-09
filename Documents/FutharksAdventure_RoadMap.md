@@ -267,7 +267,7 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 - [x] (D) Durees de vie :
       - App : State Machine, InputMap, InputController, Canvas/HUD, GridView, camera
       - Run : RunManager, EventBus, Player, seed de run, compteur d'etage
-      - Init de du HUD et de ThrowDisplay une fois dans StartRun, Init de l'OccupancyView rappele a chaque etage, meme procedure qu'au premier (gardes -> desabonnement de l'ancien bus -> assignations -> abonnement) ; l'OccupancyView nettoie ses vues dans son Init
+      - Init du HUD et de ThrowDisplay une fois dans StartRun, Init de l'OccupancyView rappele a chaque etage, meme procedure qu'au premier (gardes -> desabonnement de l'ancien bus -> assignations -> abonnement) ; l'OccupancyView nettoie ses vues dans son Init
       - Etage : Random, seed d'etage, FloorData/FloorGrid, OccupancyMap, DamageHandler, TargetSelector, IntentResolver, EntityGenerator, cerveaux, TurnManager
 - [x] (D) Un EventBus par run ; seuls les objets de duree de vie >= run s'y abonnent (aucune classe d'etage ne s'abonne) ; tout le monde peut publier
 - [x] (D) Init des vues : desabonnement de l'ancien bus (_eventBus?.Unsubscribe) avant de prendre le nouveau
@@ -285,7 +285,7 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 - [x] (V) Le jeu tourne comme avant (aucune regression)
 
 ### 6.3 RunManager (Game) - feature/run-manager [termine]
-- [x] RunManager : debut de run (bus, joueur, seed de run, Init des vues de run), BuildFloor(), ecoute de TurnResolved, changement d'etage, events C# pour prévenir le Bootstrap deschangements d'étage et de la fin de run
+- [x] RunManager : debut de run (bus, joueur, seed de run, Init des vues de run), BuildFloor(), ecoute de TurnResolved, changement d'etage, events C# pour prevenir le Bootstrap des changements d'etage et de la fin de run
 - [x] Bootstrap : allege, lance la run en TEMPORARY (remplace par le RunState en Phase 7)
 - [x] (V) Marcher sur la sortie genere l'etage suivant, stats du joueur conservees, camera et input suivent
 - [x] (V) Mort : plus aucun input accepte, la fin de run est signalee (log en attendant la Phase 7)

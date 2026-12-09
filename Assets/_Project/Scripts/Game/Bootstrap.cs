@@ -32,6 +32,7 @@ namespace FutharksAdventure.Game
         [Header("TEMPORARY DEBUG")]
         [SerializeField] private int _runSeed;
         [SerializeField, Min(1)] private int _startingFloor = 1;
+        [SerializeField] private int _currentFloor;
         [SerializeField] private int _floorSeed;
 
         private void ValidateSerializedFields()
@@ -93,7 +94,9 @@ namespace FutharksAdventure.Game
 
         private void OnChangingFloor()
         {
-            Debug.Log($"RunSeed = {_runManager.RunSeed} - Floor = {_runManager.FloorNumber} - FloorSeed = {_runManager.FloorSeedValue}");
+            _currentFloor = _runManager.FloorNumber;
+            _floorSeed = _runManager.FloorSeedValue;
+            Debug.Log($"RunSeed = {_runSeed} - Floor = {_currentFloor} - FloorSeed = {_floorSeed}");
         }
 
 
