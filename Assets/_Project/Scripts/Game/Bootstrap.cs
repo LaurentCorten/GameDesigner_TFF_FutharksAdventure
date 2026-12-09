@@ -55,6 +55,7 @@ namespace FutharksAdventure.Game
         private EventBus _eventBus;
 
 
+        // --- LifeCycle ---
         private void Awake()
         {
             ValidateSerializedFields();
@@ -66,18 +67,12 @@ namespace FutharksAdventure.Game
             _inputController = new InputController(_inputMap);
 
             PickRunSeedIfNeeded(); // TEMPORARY
-                                   //_floorSeed = FloorSeed.Derive(_runSeed, _floorNumber);
-                                   //_random = new System.Random(_floorSeed);
 
-            _runManager = new RunManager(_cinemachineCamera, _gridView, _occupancyView, _playerStatsDisplay, _throwDisplay, _projectilePrefab, _playerConfig, _baseLayerConfig, _biomeLayersConfig, _inputController, _runSeed, _startingFloor); 
+            _runManager = new RunManager(_cinemachineCamera, _gridView, _occupancyView, _playerStatsDisplay, _throwDisplay, _projectilePrefab, _playerConfig, _baseLayerConfig, _biomeLayersConfig, _inputController, _runSeed, _startingFloor);
+            _runManager.RunEnded += OnRunEnded;
+            _runManager.ChangingFloor += OnChangingFloor;
             _runManager.StartRun();
             _inputController.Enable();
-
-            // Temporary DEBUG
-            _floorSeed = _runManager.FloorSeedValue;
-            Debug.Log($"Run Seed = {_runManager.RunSeed} - FloorSeed Seed = {_floorSeed}");
-            _eventBus = _runManager.EventBus;
-            _eventBus.Subscribe<RunEnded>(OnRunEnded);
         }
 
         private void OnDestroy()
@@ -86,13 +81,23 @@ namespace FutharksAdventure.Game
             _inputMap?.Dispose();
         }
 
-        private void OnRunEnded(RunEnded ended)
+
+        // --- Callbacks
+        private void OnRunEnded()
         {
             _inputController?.Disable();
             Debug.Log($"Run Ended !");
-            _eventBus.Unsubscribe<RunEnded>(OnRunEnded);
+            _runManager.RunEnded -= OnRunEnded;
+            _runManager.ChangingFloor -= OnChangingFloor;
         }
 
+        private void OnChangingFloor()
+        {
+            Debug.Log($"RunSeed = {_runManager.RunSeed} - Floor = {_runManager.FloorNumber} - FloorSeed = {_runManager.FloorSeedValue}");
+        }
+
+
+        // --- Private Methods ---
         private void PickRunSeedIfNeeded()
         {
             if (_runSeed == 0)

@@ -96,5 +96,4 @@ namespace FutharksAdventure.Core
         }
     }
 
-    public readonly struct RunEnded { }
 }

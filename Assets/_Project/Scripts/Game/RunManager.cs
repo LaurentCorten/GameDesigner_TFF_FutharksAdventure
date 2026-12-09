@@ -2,10 +2,6 @@ using FutharksAdventure.Core;
 using System;
 using System.Collections.Generic;
 using Unity.Cinemachine;
-using Unity.Mathematics;
-using UnityEngine;
-using UnityEngine.InputSystem.XInput;
-using static UnityEditor.Experimental.GraphView.GraphView;
 
 namespace FutharksAdventure.Game
 {
@@ -30,7 +26,6 @@ namespace FutharksAdventure.Game
             // --- Generated ---
         private int _floorNumber;
         private int _floorSeed;
-        private System.Random _random;
         private EventBus _eventBus;
         private Player _player;
         private EntityView _playerPrefab;
@@ -42,7 +37,11 @@ namespace FutharksAdventure.Game
         public int RunSeed => _runSeed;
         public int FloorNumber => _floorNumber;
         public int FloorSeedValue => _floorSeed;
-        public EventBus EventBus => _eventBus;
+
+
+        // --- Events ---
+        public event Action RunEnded;
+        public event Action ChangingFloor;
 
 
         // --- Ctor ---
@@ -79,7 +78,6 @@ namespace FutharksAdventure.Game
         public void StartRun()
         {
             _floorNumber = _startingFloor;
-            _random = new System.Random(_floorSeed);
             _eventBus = new EventBus();
             _throwDisplay.Init(_projectilePrefab, _eventBus, _gridView);
             _player = EntityGenerator.CreatePlayer(_playerConfig.ToPlayerDto(out _playerPrefab));
@@ -93,23 +91,25 @@ namespace FutharksAdventure.Game
         private void BuildFloor()
         {
             _floorSeed = FloorSeed.Derive(_runSeed, _floorNumber);
+            ChangingFloor?.Invoke();
+            System.Random random = new System.Random(_floorSeed);
             OccupancyMap occupancyMap = new OccupancyMap(_eventBus);
             DamageHandler damageHandler = new DamageHandler(_eventBus, occupancyMap);
 
-            FloorData floorData = GridGenerator.GenerateFloor(_baseLayerConfig.ToBaseLayerDto(), _random);
+            FloorData floorData = GridGenerator.GenerateFloor(_baseLayerConfig.ToBaseLayerDto(), random);
             _floorGrid = floorData.FloorGrid;
 
             TargetSelector targetSelector = new TargetSelector(_floorGrid, occupancyMap);
             IntentResolver intentResolver = new IntentResolver(_floorGrid, occupancyMap, _eventBus, damageHandler, targetSelector);
 
-            EntityGenerator entityGenerator = new(floorData, occupancyMap, intentResolver, _random, _biomeLayersConfig.ToBiomeLayersDto(_floorNumber, out _enemyPrefabs));
-
+            EntityGenerator entityGenerator = new(floorData, occupancyMap, intentResolver, random, _biomeLayersConfig.ToBiomeLayersDto(_floorNumber, out _enemyPrefabs));
 
             _occupancyView.Init(_eventBus, _gridView, _playerPrefab, _enemyPrefabs);
 
             entityGenerator.PlacePlayer(_player);
             EntityView playerEntityView = _occupancyView.GetEntityView(_player);
             _cinemachineCamera.Target.TrackingTarget = playerEntityView.transform;
+            _cinemachineCamera.PreviousStateIsValid = false;
 
             IReadOnlyList<EnemyBrain> enemyBrains = entityGenerator.CreateAndPlaceEnemies(_player);
 
@@ -124,16 +124,11 @@ namespace FutharksAdventure.Game
             _eventBus.Subscribe<TurnResolved>(OnTurnResolved);
         }
 
-        private void UnsubscribeToRunEvents()
-        {
-            throw new NotImplementedException();
-        }
-
             // --- CallBacks ---
         private void OnTurnResolved(TurnResolved evt)
         {
             if (_player.IsDead)
-                _eventBus.Publish(new RunEnded());
+                RunEnded?.Invoke();
             else if (_floorGrid.GetExitPosition() == _player.Position)
             {
                 _floorNumber++;

@@ -33,7 +33,7 @@ The deliverable is twofold:
 | Current stable (`main`) | None yet: the first stable release will be the vertical slice |
 | Next milestone | Vertical slice, Tier 0 (MVP), December 2026 (see [Roadmap](Documents/FutharksAdventure_RoadMap.md)) |
 
-**Progress on `dev`** *(last update: 2026-12-07)*
+**Progress on `dev`** *(last update: 2026-12-09)*
 
 | Phase | Content | Status |
 |---|---|---|
@@ -45,8 +45,8 @@ The deliverable is twofold:
 | 3 | Player: stats, food and starvation, combat, inventory | ✅ Done |
 | 4 | Enemies | ✅ Done |
 | 5 | Procedural generation | ✅ Done |
-| 6 | RunManager and Floor progression | ⏳ Next |
-| 7 | StateMachine, death and score | 🔜 |
+| 6 | RunManager and Floor progression | ✅ Done |
+| 7 | StateMachine, death and score | ⏳ Next |
 | 8 | Build, debug and balancing -> Palier 0 | 🔜 |
 | + | Palier 0.5 | 🤞 |
 
@@ -109,7 +109,7 @@ Le livrable est double :
 | Version stable actuelle (`main`) | Aucune pour l'instant : la première version stable sera la vertical slice |
 | Prochain jalon | Vertical slice, palier 0 (MVP), décembre 2026 (voir [Roadmap](Documents/FutharksAdventure_RoadMap.md)) |
 
-**Avancement sur `dev`** *(dernière mise à jour : 07/12/2026)*
+**Avancement sur `dev`** *(dernière mise à jour : 09/12/2026)*
 
 | Phase | Contenu | Statut |
 |---|---|---|
@@ -121,8 +121,8 @@ Le livrable est double :
 | 3 | Joueur : stats, nourriture et famine, combat, inventaire | ✅ Terminé |
 | 4 | Ennemis | ✅ Terminé |
 | 5 | Génération procédurale | ✅ Terminé |
-| 6 | RunManager et etages successifs | ⏳ À suivre |
-| 7 | State Machine, mort et score | 🔜 |
+| 6 | RunManager et etages successifs | ✅ Terminé |
+| 7 | State Machine, mort et score | ⏳ À suivre |
 | 8 | Build, debug et equilibrage -> Palier 0 | 🔜 |
 | + | Palier 0.5 | 🤞 |
 

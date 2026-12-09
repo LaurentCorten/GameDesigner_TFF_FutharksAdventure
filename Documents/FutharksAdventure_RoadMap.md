@@ -285,11 +285,11 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 - [x] (V) Le jeu tourne comme avant (aucune regression)
 
 ### 6.3 RunManager (Game) - feature/run-manager
-- [ ] RunManager : debut de run (bus, joueur, seed de run, Init des vues de run), BuildFloor(numero d'etage), ecoute de TurnResolved, changement d'etage, callback de fin de run
-- [ ] Bootstrap : allege, lance la run en TEMPORARY (remplace par le RunState en Phase 7)
-- [ ] (V) Marcher sur la sortie genere l'etage suivant, stats du joueur conservees, camera et input suivent
-- [ ] (V) Mort : plus aucun input accepte, la fin de run est signalee (log en attendant la Phase 7)
-- [ ] (+) Panneau de debug : seed de run, seed d'etage, numero d'etage
+- [x] RunManager : debut de run (bus, joueur, seed de run, Init des vues de run), BuildFloor(numero d'etage), ecoute de TurnResolved, changement d'etage,callback de fin de run
+- [x] Bootstrap : allege, lance la run en TEMPORARY (remplace par le RunState en Phase 7)
+- [x] (V) Marcher sur la sortie genere l'etage suivant, stats du joueur conservees, camera et input suivent
+- [x] (V) Mort : plus aucun input accepte, la fin de run est signalee (log en attendant la Phase 7)
+- [x] (+) Panneau de debug : seed de run, seed d'etage, numero d'etage
 
 ---
 
