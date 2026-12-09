@@ -28,7 +28,7 @@ namespace FutharksAdventure.Core
             _biomeLayersDto = biomeLayersDto;
         }
 
-        public Player CreatePlayer(PlayerDto playerDto)
+        public static Player CreatePlayer(PlayerDto playerDto)
         {
             return new Player(
                 playerDto.MaxHealth,

@@ -267,7 +267,7 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 - [x] (D) Durees de vie :
       - App : State Machine, InputMap, InputController, Canvas/HUD, GridView, camera
       - Run : RunManager, EventBus, Player, seed de run, compteur d'etage
-      - Init de l'OccupancyView, du HUD et du ThrowDisplay rappele a chaque etage, meme procedure qu'au premier (gardes -> desabonnement de l'ancien bus -> assignations -> abonnement) ; l'OccupancyView nettoie ses vues dans son Init
+      - Init de l'OccupancyView rappele a chaque etage, meme procedure qu'au premier (gardes -> desabonnement de l'ancien bus -> assignations -> abonnement) ; l'OccupancyView nettoie ses vues dans son Init
       - Etage : Random, seed d'etage, FloorData/FloorGrid, OccupancyMap, DamageHandler, TargetSelector, IntentResolver, EntityGenerator, cerveaux, TurnManager
 - [x] (D) Un EventBus par run ; seuls les objets de duree de vie >= run s'y abonnent (aucune classe d'etage ne s'abonne) ; tout le monde peut publier
 - [x] (D) Init des vues : desabonnement de l'ancien bus (_eventBus?.Unsubscribe) avant de prendre le nouveau
