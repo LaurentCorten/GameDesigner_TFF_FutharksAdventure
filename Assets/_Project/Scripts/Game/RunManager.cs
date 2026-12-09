@@ -14,18 +14,18 @@ namespace FutharksAdventure.Game
         // --- Private Fields ---
            
             // --- Recieved ---
-        private CinemachineCamera _cinemachineCamera;
-        private GridView _gridView;
-        private OccupancyView _occupancyView;
-        private PlayerStatsDisplay _playerStatsDisplay;
-        private ThrowDisplay _throwDisplay;
-        private Projectile _projectilePrefab;
-        private PlayerConfig _playerConfig;
-        private BaseLayerConfig _baseLayerConfig;
-        private BiomeLayersConfig _biomeLayersConfig;
-        private InputController _inputController;
-        private int _runSeed;
-        private int _startingFloor;
+        private readonly CinemachineCamera _cinemachineCamera;
+        private readonly GridView _gridView;
+        private readonly OccupancyView _occupancyView;
+        private readonly PlayerStatsDisplay _playerStatsDisplay;
+        private readonly ThrowDisplay _throwDisplay;
+        private readonly Projectile _projectilePrefab;
+        private readonly PlayerConfig _playerConfig;
+        private readonly BaseLayerConfig _baseLayerConfig;
+        private readonly BiomeLayersConfig _biomeLayersConfig;
+        private readonly InputController _inputController;
+        private readonly int _runSeed;
+        private readonly int _startingFloor;
 
             // --- Generated ---
         private int _floorNumber;
@@ -35,12 +35,14 @@ namespace FutharksAdventure.Game
         private Player _player;
         private EntityView _playerPrefab;
         private IReadOnlyDictionary<string, EntityView> _enemyPrefabs;
+        FloorGrid _floorGrid;
 
 
         // --- Properties ---
         public int RunSeed => _runSeed;
         public int FloorNumber => _floorNumber;
         public int FloorSeedValue => _floorSeed;
+        public EventBus EventBus => _eventBus;
 
 
         // --- Ctor ---
@@ -77,7 +79,6 @@ namespace FutharksAdventure.Game
         public void StartRun()
         {
             _floorNumber = _startingFloor;
-            _floorSeed = FloorSeed.Derive(_runSeed, _floorNumber);
             _random = new System.Random(_floorSeed);
             _eventBus = new EventBus();
             _throwDisplay.Init(_projectilePrefab, _eventBus, _gridView);
@@ -91,14 +92,15 @@ namespace FutharksAdventure.Game
         // --- Private Methods ---
         private void BuildFloor()
         {
+            _floorSeed = FloorSeed.Derive(_runSeed, _floorNumber);
             OccupancyMap occupancyMap = new OccupancyMap(_eventBus);
             DamageHandler damageHandler = new DamageHandler(_eventBus, occupancyMap);
 
             FloorData floorData = GridGenerator.GenerateFloor(_baseLayerConfig.ToBaseLayerDto(), _random);
-            FloorGrid floorGrid = floorData.FloorGrid;
+            _floorGrid = floorData.FloorGrid;
 
-            TargetSelector targetSelector = new TargetSelector(floorGrid, occupancyMap);
-            IntentResolver intentResolver = new IntentResolver(floorGrid, occupancyMap, _eventBus, damageHandler, targetSelector);
+            TargetSelector targetSelector = new TargetSelector(_floorGrid, occupancyMap);
+            IntentResolver intentResolver = new IntentResolver(_floorGrid, occupancyMap, _eventBus, damageHandler, targetSelector);
 
             EntityGenerator entityGenerator = new(floorData, occupancyMap, intentResolver, _random, _biomeLayersConfig.ToBiomeLayersDto(_floorNumber, out _enemyPrefabs));
 
@@ -113,7 +115,7 @@ namespace FutharksAdventure.Game
 
             TurnManager turnManager = new TurnManager(_player, intentResolver, _eventBus, damageHandler, enemyBrains);
             _inputController.SetTurnManagerRef(turnManager);
-            _gridView.Render(floorGrid);
+            _gridView.Render(_floorGrid);
 
         }
 
@@ -130,7 +132,13 @@ namespace FutharksAdventure.Game
             // --- CallBacks ---
         private void OnTurnResolved(TurnResolved evt)
         {
-            
+            if (_player.IsDead)
+                _eventBus.Publish(new RunEnded());
+            else if (_floorGrid.GetExitPosition() == _player.Position)
+            {
+                _floorNumber++;
+                BuildFloor();
+            }
         }
     }
 }

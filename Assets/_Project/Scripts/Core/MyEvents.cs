@@ -95,4 +95,6 @@ namespace FutharksAdventure.Core
             Enemy = enemy;
         }
     }
+
+    public readonly struct RunEnded { }
 }

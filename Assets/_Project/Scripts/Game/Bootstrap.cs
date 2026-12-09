@@ -1,4 +1,5 @@
 using FutharksAdventure.Core;
+using System;
 using System.Collections.Generic;
 using Unity.Cinemachine;
 using UnityEngine;
@@ -51,6 +52,7 @@ namespace FutharksAdventure.Game
         private FutharksInputMap _inputMap;
         private InputController _inputController;
         private RunManager _runManager;
+        private EventBus _eventBus;
 
 
         private void Awake()
@@ -71,16 +73,24 @@ namespace FutharksAdventure.Game
             _runManager.StartRun();
             _inputController.Enable();
 
-            _floorSeed = _runManager.FloorSeedValue; // Temporary DEBUG
+            // Temporary DEBUG
+            _floorSeed = _runManager.FloorSeedValue;
             Debug.Log($"Run Seed = {_runManager.RunSeed} - FloorSeed Seed = {_floorSeed}");
+            _eventBus = _runManager.EventBus;
+            _eventBus.Subscribe<RunEnded>(OnRunEnded);
         }
-
-
 
         private void OnDestroy()
         {
             _inputController?.Disable();
             _inputMap?.Dispose();
+        }
+
+        private void OnRunEnded(RunEnded ended)
+        {
+            _inputController?.Disable();
+            Debug.Log($"Run Ended !");
+            _eventBus.Unsubscribe<RunEnded>(OnRunEnded);
         }
 
         private void PickRunSeedIfNeeded()
