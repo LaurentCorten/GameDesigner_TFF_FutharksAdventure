@@ -33,7 +33,7 @@ Legende :
 |---|---|---|---|
 | 4 | Ennemis | ~15 h | 26/11 - 30/11 [termine] |
 | 5 | Generation | ~12 h | 01/12 - 07/12 [termine] |
-| 6 | RunManager et etages successifs | ~10 h | 08/12 - 09/12 |
+| 6 | RunManager et etages successifs | ~10 h | 08/12 - 09/12  [termine] |
 | 7 | State Machine, mort et score | ~12 h | 10/12 - 11/12 |
 | 8 | Build, debug et equilibrage approximatif | ~10 h | 12/12 |
 | 0.5 | Polish selon priorites | reste (~30 h) | 13/12 - 15/12 |
@@ -257,7 +257,7 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 
 ---
 
-## Phase 6 - RunManager et etages successifs
+## Phase 6 - RunManager et etages successifs [termine]
 
 ### 6.1 Decisions [termine]
 - [x] (D) Bootstrap = demarrage seulement : Init des GameObjects de la scene dans le bon ordre, puis passe la main a la State Machine (pas de passage tout-prefab) ; en Phase 6, en attendant la State Machine, le Bootstrap lance directement la run (TEMPORARY)
@@ -267,7 +267,7 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 - [x] (D) Durees de vie :
       - App : State Machine, InputMap, InputController, Canvas/HUD, GridView, camera
       - Run : RunManager, EventBus, Player, seed de run, compteur d'etage
-      - Init de l'OccupancyView rappele a chaque etage, meme procedure qu'au premier (gardes -> desabonnement de l'ancien bus -> assignations -> abonnement) ; l'OccupancyView nettoie ses vues dans son Init
+      - Init de du HUD et de ThrowDisplay une fois dans StartRun, Init de l'OccupancyView rappele a chaque etage, meme procedure qu'au premier (gardes -> desabonnement de l'ancien bus -> assignations -> abonnement) ; l'OccupancyView nettoie ses vues dans son Init
       - Etage : Random, seed d'etage, FloorData/FloorGrid, OccupancyMap, DamageHandler, TargetSelector, IntentResolver, EntityGenerator, cerveaux, TurnManager
 - [x] (D) Un EventBus par run ; seuls les objets de duree de vie >= run s'y abonnent (aucune classe d'etage ne s'abonne) ; tout le monde peut publier
 - [x] (D) Init des vues : desabonnement de l'ancien bus (_eventBus?.Unsubscribe) avant de prendre le nouveau
@@ -278,14 +278,14 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 - [x] (D) Pas d'etat dans le RunManager (pas de victoire au palier 0) ; etages infinis, boss reporte au palier 0.5
 - [x] (D) Changement d'etage : reset de l'OccupancyView via Init, GridView.Render, camera rebranchee sur la nouvelle vue du joueur, SetTurnManagerRef ; projectiles en vol laisses tels quels
 
-### 6.2 Preparation au changement d'etage (Game) - refactor/floor-lifetime
+### 6.2 Preparation au changement d'etage (Game) - refactor/floor-lifetime [termine]
 - [x] InputController : SetTurnManagerRef, plus de TurnManager au ctor
 - [x] OccupancyView, PlayerStatsDisplay, ThrowDisplay : Init rappelable (desabonnement de l'ancien bus)
 - [x] OccupancyView : destruction de toutes les vues (fin d'etage)
 - [x] (V) Le jeu tourne comme avant (aucune regression)
 
-### 6.3 RunManager (Game) - feature/run-manager
-- [x] RunManager : debut de run (bus, joueur, seed de run, Init des vues de run), BuildFloor(numero d'etage), ecoute de TurnResolved, changement d'etage,callback de fin de run
+### 6.3 RunManager (Game) - feature/run-manager [termine]
+- [x] RunManager : debut de run (bus, joueur, seed de run, Init des vues de run), BuildFloor(), ecoute de TurnResolved, changement d'etage, events C# pour prévenir le Bootstrap deschangements d'étage et de la fin de run
 - [x] Bootstrap : allege, lance la run en TEMPORARY (remplace par le RunState en Phase 7)
 - [x] (V) Marcher sur la sortie genere l'etage suivant, stats du joueur conservees, camera et input suivent
 - [x] (V) Mort : plus aucun input accepte, la fin de run est signalee (log en attendant la Phase 7)
@@ -297,7 +297,7 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 
 - [ ] (D) Seance de conception : structure des etats (Enter/Exit), transitions, ou se calcule le score, ce que le RunState transmet a l'ecran de fin
 - [ ] State Machine : Menu -> Run -> FinDeRun -> Menu (pas d'etat Pause dans le proto)
-- [ ] Fabrique de run fournie par le Bootstrap au RunState ; suppression du lancement TEMPORARY de la Phase 6
+- [ ] Fabrique de run fournie par le Bootstrap au RunState ainsi que gestion du OnRunEnded; suppression du lancement TEMPORARY de la Phase 6
 - [ ] Bascule des Input Maps selon l'etat (Gameplay seulement en Run)
 - [ ] Menu principal : Nouvelle run, Quitter
 - [ ] Score : etage atteint + monstres tues ; ponderation dans une config (SO)
