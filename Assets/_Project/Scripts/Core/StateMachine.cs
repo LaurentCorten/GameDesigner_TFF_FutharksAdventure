@@ -7,65 +7,134 @@ namespace FutharksAdventure.Core
 {
     public class StateMachine<TState, TTrigger> where TTrigger : struct, Enum where TState : class, IState
     {
-        private readonly Dictionary<(TState, TTrigger), TState> _transitions = new();
-        public TState Current { get; }
+        // --- Private fields ---
+        private TState _current = null;
+        private bool _isTransitioning = false;
+        private readonly Dictionary<(TState sourceState, TTrigger trigger), Arrival> _transitions = new();
 
-        public void Start(TState initial) {  }
+        // --- Properties ---
+        public TState Current => _current;
 
-        public void Fire(TTrigger trigger) {  }
+
+        // --- LifeCycle ---
+        public void Start(TState initialState)
+        {
+            Guard.NotNull(initialState, nameof(initialState));
+            if (_current is not null)
+                throw new InvalidOperationException("La machine a déjà un état et ne peut être démarrée 2 fois");
+
+            _current = initialState;
+            initialState.OnEnter();
+        }
+
+        public void Fire(TTrigger trigger)
+        {
+            Arrival arrival;
+            if (_current is null) throw new InvalidOperationException("On ne peut pas fire avant de Start !");
+            if (_isTransitioning) throw new InvalidOperationException("Une autre transition est déjà en cours");
+            if (!_transitions.TryGetValue((_current, trigger), out arrival))
+                throw new InvalidOperationException("Il n'existe pas de transition depuis cet état pour ce trigger");
+
+            _isTransitioning = true;
+            _current.OnExit();
+            arrival.ArrivalAction?.Invoke();
+            _current = arrival.ArrivalState;
+            _current.OnEnter();
+            _isTransitioning = false;
+        }
 
 
-        public Step1 In(TState sourceState)
-        { return new Step1(sourceState, this); }
+        // --- Public Methods ---
+        public OnRoot In(TState sourceState)
+        {
+            Guard.NotNull(sourceState, nameof(sourceState));
+            return new OnRoot(sourceState, this); 
+        }
 
-        public class Step1
+        public class OnRoot
         {
             private readonly TState _sourceState;
             private readonly StateMachine<TState, TTrigger> _stateMachine;
 
-            internal Step1(TState sourceState, StateMachine<TState, TTrigger> stateMachine)
+            internal OnRoot(TState sourceState, StateMachine<TState, TTrigger> stateMachine)
             {
+                Guard.NotNull(sourceState, nameof(sourceState));
+                Guard.NotNull(stateMachine, nameof(stateMachine));
+
                 _sourceState = sourceState;
                 _stateMachine = stateMachine;
             }
 
-            public Step2 On(TTrigger trigger)
-            { return new Step2(trigger, _sourceState, _stateMachine); }
+            public GotoRoot On(TTrigger trigger)
+            {
+                return new GotoRoot(trigger, _sourceState, _stateMachine); 
+            }
         }
 
-        public class Step2
+        public class GotoRoot
         {
             private readonly TTrigger _trigger;
             private readonly TState _sourceState;
             private readonly StateMachine<TState, TTrigger> _stateMachine;
 
-            internal Step2(TTrigger trigger, TState sourceState, StateMachine<TState, TTrigger> stateMachine)
+            internal GotoRoot(TTrigger trigger, TState sourceState, StateMachine<TState, TTrigger> stateMachine)
             {
+                Guard.NotNull(sourceState, nameof(sourceState));
+                Guard.NotNull(stateMachine, nameof(stateMachine));
+
                 _trigger = trigger;
                 _sourceState = sourceState;
                 _stateMachine = stateMachine;
             }
 
-            public Step3 Goto(TState nextState)
+            public ExecuteRoot Goto(TState nextState)
             {
-                _stateMachine._transitions.Add((_sourceState, _trigger), nextState);
-                return new Step3((_sourceState, _trigger), _stateMachine); 
+                Guard.NotNull(nextState, nameof(nextState));
+
+                Arrival arrival = new Arrival(nextState);
+                _stateMachine._transitions.Add((_sourceState, _trigger), arrival);
+                return new ExecuteRoot(arrival); 
             }
         }
 
-        public class Step3
+        public class ExecuteRoot
         {
-            private readonly (TState _sourceState, TTrigger _trigger) _key;
-            private readonly StateMachine<TState, TTrigger> _stateMachine;
+            private readonly Arrival _arrival;
 
-            internal Step3((TState sourceState, TTrigger trigger) key, StateMachine<TState, TTrigger> stateMachine)
+            internal ExecuteRoot(Arrival arrival)
             {
-                _key = key;
-                _stateMachine = stateMachine;
+                Guard.NotNull(arrival, nameof(arrival));
+                _arrival = arrival;
             }
 
             public void Execute(Action action)
-            { }
+            {
+                Guard.NotNull(action, nameof(action));
+                _arrival.SetAction(action);
+            }
+        }
+
+        internal class Arrival
+        {
+            private readonly TState _arrivalState;
+
+            public TState ArrivalState => _arrivalState;
+            public Action ArrivalAction { get; private set; }
+
+            public Arrival (TState arrivalState)
+            {
+                Guard.NotNull(arrivalState, nameof(arrivalState));
+                _arrivalState = arrivalState;
+                ArrivalAction = null;
+            }
+
+            public void SetAction(Action action)
+            {
+                if (ArrivalAction is not null)
+                    throw new InvalidOperationException("Une action a déjà été assignée à cette transition !");
+
+                ArrivalAction = action;
+            }
         }
     }
 }

@@ -313,13 +313,13 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 - [x] (D) FloorCompleted publie sur le bus par le RunManager quand le joueur atteint la sortie ; points d'etage donnes au ScoreKeeper a sa construction (option b)
 
 ### 7.2 State Machine (Core) - feature/state-machine
-- [ ] IState (OnEnter / OnExit)
-- [ ] StateMachine<TState, TTrigger> : configuration fluide (In / On / Goto / Execute), Start, Fire, Current
-- [ ] (T) Start appelle OnEnter de l'etat initial
-- [ ] (T) Transition valide : ordre OnExit -> action -> OnEnter, Current mis a jour
-- [ ] (T) Transition sans action
-- [ ] (T) Trigger inconnu pour l'etat courant => exception
-- [ ] (T) Fire pendant OnExit / action / OnEnter => exception
+- [x] IState (OnEnter / OnExit)
+- [x] StateMachine<TState, TTrigger> : configuration fluide (In / On / Goto / Execute), Start, Fire, Current
+- [x] (T) Start appelle OnEnter de l'etat initial
+- [x] (T) Transition valide : ordre OnExit -> action -> OnEnter, Current mis a jour
+- [x] (T) Transition sans action
+- [x] (T) Trigger inconnu pour l'etat courant => exception
+- [x] (T) Fire pendant OnExit / action / OnEnter => exception
 
 ### 7.3 Score (Core) - feature/score
 - [ ] ScoreValue : EnemyConfig -> EnemyDto -> Enemy (gardes et OnValidate comme le reste)
