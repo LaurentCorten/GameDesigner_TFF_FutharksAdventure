@@ -896,6 +896,7 @@ MonoBehaviour:
   _biomeLayersConfig: {fileID: 11400000, guid: 70576ed9df40ecc4e9565849327b7339, type: 2}
   _runSeed: 0
   _startingFloor: 1
+  _currentFloor: 0
   _floorSeed: 0
 --- !u!4 &431645110
 Transform:

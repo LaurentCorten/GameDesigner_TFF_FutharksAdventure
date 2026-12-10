@@ -426,4 +426,91 @@ namespace FutharksAdventure.Tests
         public override double NextDouble() =>
             throw new NotSupportedException("Utiliser Next(maxValue)");
     }
+
+
+    // ============================================================
+    // --- State Machine (Phase 7.2) ---
+    // ============================================================
+
+    /// <summary>Triggers de test : noms neutres, sans lien avec ceux du jeu.</summary>
+    internal enum TestTrigger
+    {
+        Go,
+        Back,
+        Other
+    }
+
+    /// <summary>
+    /// Faux état : écrit "Nom.Enter" / "Nom.Exit" dans un journal partagé
+    /// (pour vérifier l'ordre des appels), puis exécute son hook s'il en a un
+    /// (pour observer la machine PENDANT une transition, ou y tenter un Fire).
+    /// </summary>
+    internal class FakeState : IState
+    {
+        private readonly List<string> _log;
+
+        public string Name { get; }
+        public Action OnEnterHook { get; set; }
+        public Action OnExitHook { get; set; }
+
+        public FakeState(string name, List<string> log)
+        {
+            Name = name;
+            _log = log;
+        }
+
+        public void OnEnter()
+        {
+            _log.Add($"{Name}.Enter");
+            OnEnterHook?.Invoke();
+        }
+
+        public void OnExit()
+        {
+            _log.Add($"{Name}.Exit");
+            OnExitHook?.Invoke();
+        }
+
+        public override string ToString() => Name;
+    }
+
+    /// <summary>
+    /// Machine de test déjà assemblée : trois faux états A, B, C partageant un même journal,
+    /// et une machine vide (aucune flèche : chaque test déclare celles dont il a besoin).
+    /// Si la construction de la machine change, on ne corrige qu'ici.
+    /// </summary>
+    internal class StateMachineWorld
+    {
+        public const string ACTION_LOG = "Action";
+
+        public List<string> Log { get; } = new List<string>();
+        public FakeState A { get; }
+        public FakeState B { get; }
+        public FakeState C { get; }
+        public StateMachine<FakeState, TestTrigger> Machine { get; }
+
+        /// <summary>Action de transition qui écrit ACTION_LOG dans le journal.</summary>
+        public Action LoggedAction => () => Log.Add(ACTION_LOG);
+
+        private StateMachineWorld()
+        {
+            A = new FakeState("A", Log);
+            B = new FakeState("B", Log);
+            C = new FakeState("C", Log);
+            Machine = new StateMachine<FakeState, TestTrigger>();
+        }
+
+        public static StateMachineWorld Create() => new StateMachineWorld();
+
+        /// <summary>
+        /// Démarre la machine dans A puis vide le journal :
+        /// le test n'observe ensuite que ce qui suit le démarrage.
+        /// Déclarer les flèches AVANT l'appel.
+        /// </summary>
+        public void StartInA()
+        {
+            Machine.Start(A);
+            Log.Clear();
+        }
+    }
 }

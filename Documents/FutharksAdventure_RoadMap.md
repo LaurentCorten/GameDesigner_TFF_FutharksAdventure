@@ -295,15 +295,53 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 
 ## Phase 7 - State Machine, mort et score
 
-- [ ] (D) Seance de conception : structure des etats (Enter/Exit), transitions, ou se calcule le score, ce que le RunState transmet a l'ecran de fin
-- [ ] State Machine : Menu -> Run -> FinDeRun -> Menu (pas d'etat Pause dans le proto)
-- [ ] Fabrique de run fournie par le Bootstrap au RunState ainsi que gestion du OnRunEnded; suppression du lancement TEMPORARY de la Phase 6
-- [ ] Bascule des Input Maps selon l'etat (Gameplay seulement en Run)
-- [ ] Menu principal : Nouvelle run, Quitter
-- [ ] Score : etage atteint + monstres tues ; ponderation dans une config (SO)
-- [ ] Ecran de fin : score, bouton retour au menu
-- [ ] (T) Score (regles de calcul)
-- [ ] (V) Plusieurs runs enchainees sans relancer le jeu, tout est remis a zero
+### 7.1 Decisions [termine]
+- [x] (D) State Machine generique en C# pur (Core), testee : StateMachine<TState, TTrigger> + interface IState (OnEnter / OnExit) ; etats = classes cote Game
+- [x] (D) Table de transitions (etat courant + trigger -> etat cible), configuree au boot par le Bootstrap avec une syntaxe fluide (In / On / Goto / Execute) ; le Bootstrap ne fait que brancher, puis Start(Menu), puis plus rien
+- [x] (D) Les etats ne se connaissent pas : ils recoivent seulement Fire (Action<TTrigger>) ; triggers nommes d'apres ce qui s'est passe (NewRun, PlayerDied, BackToMenu, Quit ; plus tard Pause, Resume, Abandon)
+- [x] (D) Actions de transition (anticipation validee pour le menu pause) : OnEnter / OnExit = ce qui est vrai quelle que soit la fleche ; ce qui depend du chemin est attache a la fleche (Menu -NewRun-> Run : creer la run ; Run -PlayerDied-> Dead : clore la run)
+- [x] (D) Ordre d'execution d'un Fire : OnExit de l'etat quitte -> action de transition -> OnEnter de l'etat cible
+- [x] (D) Transition inconnue = exception ; Fire appele pendant une transition (OnExit, action, OnEnter) = exception
+- [x] (D) Etats : Menu, Run, Dead (option 2 du schema) ; la run appartient a RunState (creer / clore = methodes de RunState attachees aux fleches) ; transition a la mort immediate (synchrone)
+- [x] (D) RunResultHolder (duree App) : objet partage cree au boot, ecrit par Run a la cloture, lu par Dead dans OnEnter
+- [x] (D) Une seule scene, panneaux UI affiches / masques par les etats ; menu = panneau opaque ; ecran de mort = pop-up centrale par-dessus le dernier etage fige (les vues ne sont pas detruites, l'Init de l'OccupancyView fait le menage a la run suivante)
+- [x] (D) Input : Gameplay active dans Run.OnEnter, desactive dans Run.OnExit ; menus a la souris via l'EventSystem (pas de map UI, clavier hors scope)
+- [x] (D) Nouvelle seed a chaque run ; seed de debug du Bootstrap differente de 0 => meme seed a chaque run
+- [x] (D) Quitter : Application.Quit + arret du Play mode dans l'editeur (#if UNITY_EDITOR)
+- [x] (D) Score : ScoreValue propre a chaque ennemi (EnemyConfig -> EnemyDto -> Enemy) ; points par etage passe propres au biome (BiomeLayersConfig) ; l'etage de la mort ne rapporte rien
+- [x] (D) Classes : RunManager (coordinateur, n'additionne rien) + ScoreKeeper (Core, duree run, abonne au bus a EnemyDied et FloorCompleted, publie ScoreChanged) + ScoreDisplay (Game, ecoute ScoreChanged) ; StatsTracker plus tard, separe (SRP)
+- [x] (D) FloorCompleted publie sur le bus par le RunManager quand le joueur atteint la sortie ; points d'etage donnes au ScoreKeeper a sa construction (option b)
+
+### 7.2 State Machine (Core) - feature/state-machine
+- [x] IState (OnEnter / OnExit)
+- [x] StateMachine<TState, TTrigger> : configuration fluide (In / On / Goto / Execute), Start, Fire, Current
+- [x] (T) Start appelle OnEnter de l'etat initial
+- [x] (T) Transition valide : ordre OnExit -> action -> OnEnter, Current mis a jour
+- [x] (T) Transition sans action
+- [x] (T) Trigger inconnu pour l'etat courant => exception
+- [x] (T) Fire pendant OnExit / action / OnEnter => exception
+
+### 7.3 Score (Core) - feature/score
+- [ ] ScoreValue : EnemyConfig -> EnemyDto -> Enemy (gardes et OnValidate comme le reste)
+- [ ] Points d'etage : BiomeLayersConfig -> DTO
+- [ ] Evenements FloorCompleted et ScoreChanged
+- [ ] ScoreKeeper : abonne a EnemyDied et FloorCompleted, publie ScoreChanged
+- [ ] RunManager : publie FloorCompleted, cree le ScoreKeeper dans StartRun
+- [ ] (T) Score : kills, etages passes, etage de la mort non compte, ScoreChanged publie
+
+### 7.4 Affichage du score (Game) - feature/score-display
+- [ ] ScoreDisplay dans le HUD : Init (bus de run, valeur initiale), reagit a ScoreChanged
+- [ ] (V) Le score monte en tuant un monstre et en prenant la sortie
+
+### 7.5 Etats et UI (Game) - feature/game-states
+- [ ] RunResult (readonly struct) + RunResultHolder ; contenu exact tranche en codant
+- [ ] MenuState : panneau opaque, boutons Nouvelle run (Fire NewRun) et Quitter (Fire Quit)
+- [ ] RunState : fabrique de run fournie au boot, methodes creer / clore la run, abonnement a RunEnded => Fire PlayerDied, input Gameplay on / off
+- [ ] DeadState : pop-up centrale, score lu dans le RunResultHolder, bouton Retour au menu (Fire BackToMenu)
+- [ ] Bootstrap : creation des etats, table de transitions, Start(Menu) ; suppression du lancement TEMPORARY de la Phase 6 (log + Disable sur RunEnded) ; panneau de debug conserve
+- [ ] (V) Menu -> Run -> mort -> pop-up -> Menu -> nouvelle run : tout est remis a zero (stats, score, etage, seed)
+- [ ] (V) Plusieurs runs enchainees sans relancer le jeu
+- [ ] (V) Quitter fonctionne dans l'editeur et en build
 
 ---
 
@@ -332,7 +370,8 @@ Priorites (a classer) :
 
 Hors priorites (palier 0.5 jusqu'a nouvel ordre) :
 - Leaderboard local JSON, top 10
-- Menu pause
+- Menu pause : etat Pause ; Run -Pause-> Pause et Pause -Resume-> Run sans action sur la run ; Pause -Abandon-> Menu avec l'action "clore la run" (meme chemin que la sortie de Dead)
+- StatsTracker : nombre de monstres par type, etages, biomes, boss... pour un recap detaille dans l'ecran de mort
 - Attaque a distance des monstres
 - Mapper : les paliers a poids 0 ne sont pas transmis au BiomeLayersDto
 - (+) Repasse de proprete : un fichier par type, langue des commentaires, noms des tests, migration des gardes vers Guard
@@ -350,5 +389,5 @@ Hors priorites (palier 0.5 jusqu'a nouvel ordre) :
 
 ## Hors scope pour le moment
 
-Monnaie, marchands, equipement, bijoux, runes, grandes potions, item de transformation, familiers, artefacts, autres biomes, Odin, tactile, manette, mecaniques de biome, test de touche.
+Monnaie, marchands, equipement, bijoux, runes, grandes potions, item de transformation, familiers, artefacts, autres biomes (!=> MaJ points d'etage dans ScoreKeeper!), Odin, tactile, manette, mecaniques de biome, test de touche.
 Hors scope definitif : interface de seed (saisie, affichage, partage).
