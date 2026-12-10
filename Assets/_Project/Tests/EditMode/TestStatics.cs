@@ -124,6 +124,8 @@ namespace FutharksAdventure.Tests
     internal static class TestFactory
     {
         public const string DEFAULT_ENEMY_NAME = "TestEnemy";
+        public const int DEFAULT_ENEMY_SCORE_VALUE = 10;
+        public const int DEFAULT_FLOOR_COMPLETION_POINTS = 50;
 
         public static Player CreatePlayer(
             int maxHealth = 10,
@@ -140,9 +142,10 @@ namespace FutharksAdventure.Tests
             int visionRange = 6,
             int atkDmg = 3,
             string name = DEFAULT_ENEMY_NAME,
-            int difficultyTier = 1)
+            int difficultyTier = 1,
+            int scoreValue = DEFAULT_ENEMY_SCORE_VALUE)
         {
-            return new Enemy(name, difficultyTier, maxHealth, visionRange, atkDmg);
+            return new Enemy(name, difficultyTier, maxHealth, visionRange, atkDmg, scoreValue);
         }
 
         public static PlayerDto CreatePlayerDto(
@@ -162,27 +165,44 @@ namespace FutharksAdventure.Tests
             int maxHealth = 10,
             int visionRange = 6,
             int atkDmg = 3,
-            EnemyBrainSettings? brainSettings = null)
+            EnemyBrainSettings? brainSettings = null,
+            int scoreValue = DEFAULT_ENEMY_SCORE_VALUE)
         {
             return new EnemyDto(name, difficultyTier, maxHealth, visionRange, atkDmg,
-                brainSettings ?? CreateBrainSettings());
+                scoreValue, brainSettings ?? CreateBrainSettings());
         }
 
         /// <summary>
         /// Biome par défaut : densité 10 %, distance min à l'entrée 3,
-        /// un seul ennemi (CreateEnemyDto(), palier 1), poids [(1, 100)].
+        /// un seul ennemi (CreateEnemyDto(), palier 1), poids [(1, 100)],
+        /// DEFAULT_FLOOR_COMPLETION_POINTS points par étage passé.
         /// </summary>
         public static BiomeLayersDto CreateBiomeLayersDto(
             int enemyDensity = 10,
             int entryMinSpawnDistance = 3,
             List<EnemyDto> enemyPool = null,
-            List<(int difficultyTier, int weight)> tiersWeight = null)
+            List<(int difficultyTier, int weight)> tiersWeight = null,
+            int floorCompletionPoints = DEFAULT_FLOOR_COMPLETION_POINTS)
         {
             return new BiomeLayersDto(
                 enemyDensity,
                 entryMinSpawnDistance,
+                floorCompletionPoints,
                 enemyPool ?? new List<EnemyDto> { CreateEnemyDto() },
                 tiersWeight ?? new List<(int difficultyTier, int weight)> { (1, 100) });
+        }
+
+        /// <summary>
+        /// ScoreKeeper branché sur le bus, points d'étage déjà fixés
+        /// (comme le fait le RunManager à chaque étage).
+        /// </summary>
+        public static ScoreKeeper CreateScoreKeeper(
+            EventBus bus,
+            int floorCompletionPoints = DEFAULT_FLOOR_COMPLETION_POINTS)
+        {
+            var scoreKeeper = new ScoreKeeper(bus);
+            scoreKeeper.SetFloorCompletionPointsValue(floorCompletionPoints);
+            return scoreKeeper;
         }
 
         /// <summary>
@@ -300,9 +320,10 @@ namespace FutharksAdventure.Tests
         /// Ennemi INERTE : place sur la carte, sans cerveau, il ne joue jamais.
         /// Sert de cible ou d'obstacle. Sans cap : LastPosition == Position.
         /// </summary>
-        public Enemy PlaceEnemy(GridPosition position, int maxHealth = 10, int atkDmg = 3, int visionRange = 6)
+        public Enemy PlaceEnemy(GridPosition position, int maxHealth = 10, int atkDmg = 3, int visionRange = 6,
+            int scoreValue = TestFactory.DEFAULT_ENEMY_SCORE_VALUE)
         {
-            var enemy = TestFactory.CreateEnemy(maxHealth: maxHealth, visionRange: visionRange, atkDmg: atkDmg);
+            var enemy = TestFactory.CreateEnemy(maxHealth: maxHealth, visionRange: visionRange, atkDmg: atkDmg, scoreValue: scoreValue);
             Occupancy.Place(enemy, position);
             return enemy;
         }

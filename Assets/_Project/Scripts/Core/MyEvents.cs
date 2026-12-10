@@ -96,4 +96,8 @@ namespace FutharksAdventure.Core
         }
     }
 
+    public readonly struct FloorCompleted { }
+
+    public readonly struct ScoreChanged { }
+
 }

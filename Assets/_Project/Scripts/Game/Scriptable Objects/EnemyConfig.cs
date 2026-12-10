@@ -7,10 +7,11 @@ namespace FutharksAdventure.Game
     public class EnemyConfig : ScriptableObject
     {
         [Header("Enemy")]
-        [SerializeField, Min(1)]    private int _difficultyTier = 1;
-        [SerializeField, Min(1)]    private int _maxHealth = 5;
-        [SerializeField, Min(1)]    private int _visionRange = 6;
-        [SerializeField, Min(0)]    private int _attackDamage = 4;
+        [SerializeField, Min(1)] private int _difficultyTier = 1;
+        [SerializeField, Min(1)] private int _maxHealth = 5;
+        [SerializeField, Min(1)] private int _visionRange = 6;
+        [SerializeField, Min(0)] private int _attackDamage = 4;
+        [SerializeField, Min(0)] private int _scoreValue = 34;
 
         [Header("EnemyBrain Settings")]
         [SerializeField, Range(0, 100)] private int _strollForwardProbability;
@@ -29,6 +30,7 @@ namespace FutharksAdventure.Game
         public int MaxHealth => _maxHealth;
         public int VisionRange => _visionRange;
         public int AttackDamage => _attackDamage;
+        public int ScoreValue => _scoreValue;
 
         // --- EnemyBrain Settings ---
         public int StrollForwardProbability => _strollForwardProbability;

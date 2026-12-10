@@ -74,8 +74,8 @@ namespace FutharksAdventure.Core
                     enemyDto.DifficultyTier,
                     enemyDto.MaxHealth,
                     enemyDto.VisionRange,
-                    enemyDto.AttackDamage
-                    );
+                    enemyDto.AttackDamage,
+                    enemyDto.ScoreValue);
 
                 // 2.4 - Placer l'ennemi
                 if (0 >= validPositions.Count) throw new InvalidOperationException("il n'y a plus de position valide pour placer l'ennemi !");

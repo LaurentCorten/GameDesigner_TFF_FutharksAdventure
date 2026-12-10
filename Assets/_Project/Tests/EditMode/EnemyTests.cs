@@ -44,6 +44,29 @@ namespace FutharksAdventure.Tests
                 Throws.TypeOf<ArgumentOutOfRangeException>());
         }
 
+        // --- Score : valeur rapportée à la mort de l'ennemi ---
+
+        [Test]
+        public void Constructor_StoresScoreValue()
+        {
+            var enemy = TestFactory.CreateEnemy(scoreValue: 25);
+
+            Assert.That(enemy.ScoreValue, Is.EqualTo(25));
+        }
+
+        [Test] // un ennemi qui ne rapporte rien reste valable
+        public void Constructor_ScoreValueZero_IsAccepted()
+        {
+            Assert.That(() => TestFactory.CreateEnemy(scoreValue: 0), Throws.Nothing);
+        }
+
+        [Test]
+        public void Constructor_NegativeScoreValue_Throws()
+        {
+            Assert.That(() => TestFactory.CreateEnemy(scoreValue: -1),
+                Throws.TypeOf<ArgumentOutOfRangeException>());
+        }
+
         // --- Gardes : un nom absent est une erreur de configuration ---
 
         [TestCase(null)]

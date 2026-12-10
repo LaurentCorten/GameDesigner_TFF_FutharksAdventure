@@ -7,14 +7,17 @@ namespace FutharksAdventure.Core
     {
         public string Name { get; }
         public int DifficultyTier { get; }
+        public int ScoreValue { get; }
 
-        public Enemy(string name, int difficultyTier, int maxHealth, int visionRange, int atkDmg) : base(maxHealth, visionRange, atkDmg)
+        public Enemy(string name, int difficultyTier, int maxHealth, int visionRange, int atkDmg, int scoreValue) : base(maxHealth, visionRange, atkDmg)
         {
             if (string.IsNullOrWhiteSpace(name)) throw new ArgumentNullException(nameof(name));
-            if (difficultyTier < 1) throw new ArgumentOutOfRangeException(nameof(difficultyTier));
+            if (1 > difficultyTier) throw new ArgumentOutOfRangeException(nameof(difficultyTier));
+            if (0 > scoreValue) throw new ArgumentOutOfRangeException(nameof(scoreValue));
 
             Name = name;
             DifficultyTier = difficultyTier;
+            ScoreValue = scoreValue;
         }
     }
 }

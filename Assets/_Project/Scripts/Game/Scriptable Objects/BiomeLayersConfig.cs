@@ -10,12 +10,14 @@ namespace FutharksAdventure.Game
     {
         [SerializeField, Range(0,100)] private int _enemyDensity = 1;
         [SerializeField, Min(1)] private int _entryMinSpawnDistance = 5;
+        [SerializeField, Min(0)] private int _floorCompletionPoints = 50;
         [SerializeField] private List<EnemyConfig> _enemyPool;
         [SerializeField] private List<WeightsByTier> _weightsByTierLists;
 
 
         public int EnemyDensity => _enemyDensity;
         public int EntryMinSpawnDistance =>  _entryMinSpawnDistance;
+        public int FloorCompletionPoints => _floorCompletionPoints;
         public IReadOnlyList<EnemyConfig> EnemyPool =>  _enemyPool;
         public IReadOnlyList<WeightsByTier> WeightsByTierLists => _weightsByTierLists;
 

@@ -13,19 +13,22 @@ namespace FutharksAdventure.Core
 
         public int EnemyDensity { get; }
         public int EntryMinSpawnDistance { get; }
+        public int FloorCompletionPoints { get; }
         public IReadOnlyList<EnemyDto> EnemyPool { get; }
         public IReadOnlyList<(int difficultyTier, int weight)> TiersWeight { get; }
 
-        public BiomeLayersDto(int enemyDensity, int entryMinSpawnDistance, List<EnemyDto> enemyPool, List<(int difficultyTier, int weight)> tiersWeight)
+        public BiomeLayersDto(int enemyDensity, int entryMinSpawnDistance, int floorCompletionPoints, List<EnemyDto> enemyPool, List<(int difficultyTier, int weight)> tiersWeight)
         {
             Guard.InRange(enemyDensity, MIN_DENSITY, MAX_DENSITY, nameof(enemyDensity));
             if (1 > entryMinSpawnDistance) throw new ArgumentOutOfRangeException(nameof(entryMinSpawnDistance));
+            if (0 > floorCompletionPoints) throw new ArgumentOutOfRangeException(nameof(floorCompletionPoints));
             Guard.NotNull(enemyPool, nameof(enemyPool));
             Guard.NotNull(tiersWeight, nameof(tiersWeight));
             CheckTiersWeightContentValidity(tiersWeight, enemyPool);
 
             EnemyDensity = enemyDensity;
             EntryMinSpawnDistance = entryMinSpawnDistance;
+            FloorCompletionPoints = floorCompletionPoints;
             EnemyPool = enemyPool.ToList();
             TiersWeight = tiersWeight.ToList();
         }

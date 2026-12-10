@@ -312,7 +312,7 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 - [x] (D) Classes : RunManager (coordinateur, n'additionne rien) + ScoreKeeper (Core, duree run, abonne au bus a EnemyDied et FloorCompleted, publie ScoreChanged) + ScoreDisplay (Game, ecoute ScoreChanged) ; StatsTracker plus tard, separe (SRP)
 - [x] (D) FloorCompleted publie sur le bus par le RunManager quand le joueur atteint la sortie ; points d'etage donnes au ScoreKeeper a sa construction (option b)
 
-### 7.2 State Machine (Core) - feature/state-machine
+### 7.2 State Machine (Core) - feature/state-machine [termine]
 - [x] IState (OnEnter / OnExit)
 - [x] StateMachine<TState, TTrigger> : configuration fluide (In / On / Goto / Execute), Start, Fire, Current
 - [x] (T) Start appelle OnEnter de l'etat initial
@@ -321,19 +321,17 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 - [x] (T) Trigger inconnu pour l'etat courant => exception
 - [x] (T) Fire pendant OnExit / action / OnEnter => exception
 
-### 7.3 Score (Core) - feature/score
-- [ ] ScoreValue : EnemyConfig -> EnemyDto -> Enemy (gardes et OnValidate comme le reste)
-- [ ] Points d'etage : BiomeLayersConfig -> DTO
-- [ ] Evenements FloorCompleted et ScoreChanged
-- [ ] ScoreKeeper : abonne a EnemyDied et FloorCompleted, publie ScoreChanged
-- [ ] RunManager : publie FloorCompleted, cree le ScoreKeeper dans StartRun
-- [ ] (T) Score : kills, etages passes, etage de la mort non compte, ScoreChanged publie
+### 7.3 Score (Core) - feature/score [termine]
+- [x] ScoreValue : EnemyConfig -> EnemyDto -> Enemy (gardes et OnValidate comme le reste)
+- [x] Points d'etage : BiomeLayersConfig -> DTO
+- [x] Evenements FloorCompleted et ScoreChanged
+- [x] ScoreKeeper : abonne a EnemyDied et FloorCompleted, publie ScoreChanged
+- [x] ScoreDisplay dans le HUD : Init (bus de run, valeur initiale), reagit a ScoreChanged
+- [x] RunManager : publie FloorCompleted, cree le ScoreKeeper et Init le ScoreDisplay dans StartRun
+- [x] (T) Score : kills, etages passes, etage de la mort non compte, ScoreChanged publie
+- [x] (V) Le score monte en tuant un monstre et en prenant la sortie
 
-### 7.4 Affichage du score (Game) - feature/score-display
-- [ ] ScoreDisplay dans le HUD : Init (bus de run, valeur initiale), reagit a ScoreChanged
-- [ ] (V) Le score monte en tuant un monstre et en prenant la sortie
-
-### 7.5 Etats et UI (Game) - feature/game-states
+### 7.4 Etats et UI (Game) - feature/game-states
 - [ ] RunResult (readonly struct) + RunResultHolder ; contenu exact tranche en codant
 - [ ] MenuState : panneau opaque, boutons Nouvelle run (Fire NewRun) et Quitter (Fire Quit)
 - [ ] RunState : fabrique de run fournie au boot, methodes creer / clore la run, abonnement a RunEnded => Fire PlayerDied, input Gameplay on / off
