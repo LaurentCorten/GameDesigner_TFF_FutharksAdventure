@@ -5,8 +5,8 @@ namespace FutharksAdventure.Core
     public class ScoreKeeper
     {
         // --- private fields ---
-        private EventBus _eventBus;
-        private int _floorValue;
+        private readonly EventBus _eventBus;
+        private int _floorCompletionPoints = 0;
         private int _runScore = 0;
 
 
@@ -26,22 +26,22 @@ namespace FutharksAdventure.Core
         // --- private Methods ---
         private void OnFloorCompleted(FloorCompleted evt)
         {
-            _runScore += _floorValue;
-            _eventBus?.Publish(new ScoreChanged());
+            _runScore += _floorCompletionPoints;
+            _eventBus.Publish(new ScoreChanged());
         }
 
         private void OnEnemyDied(EnemyDied evt)
         {
             _runScore += evt.Enemy.ScoreValue;
-            _eventBus?.Publish(new ScoreChanged());
+            _eventBus.Publish(new ScoreChanged());
         }
 
         // --- public Methods ---
-        public void SetFloorCompletionPointsValue(int floorValue)
+        public void SetFloorCompletionPointsValue(int floorCompletionPoints)
         {
-            if (0 > floorValue)
-                throw new ArgumentOutOfRangeException(nameof(floorValue), "La valeur de score d'étage doit être plus grande que 0 !");
-            _floorValue = floorValue;
+            if (0 > floorCompletionPoints)
+                throw new ArgumentOutOfRangeException(nameof(floorCompletionPoints), "La valeur de score d'étage doit être plus grande ou égale à 0 !");
+            _floorCompletionPoints = floorCompletionPoints;
         }
 
     }

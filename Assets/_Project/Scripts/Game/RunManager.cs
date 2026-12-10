@@ -30,8 +30,6 @@ namespace FutharksAdventure.Game
         private EventBus _eventBus;
         private Player _player;
         private EntityView _playerPrefab;
-        private BiomeLayersDto _biomeLayersDto;
-        private IReadOnlyDictionary<string, EntityView> _enemyPrefabs;
         private FloorGrid _floorGrid;
         private ScoreKeeper _scoreKeeper;
 
@@ -97,8 +95,8 @@ namespace FutharksAdventure.Game
         // --- Private Methods ---
         private void BuildFloor()
         {
-            _biomeLayersDto = _biomeLayersConfig.ToBiomeLayersDto(_floorNumber, out _enemyPrefabs);
-            _scoreKeeper.SetFloorCompletionPointsValue(_biomeLayersDto.FloorCompletionPoints);
+            BiomeLayersDto biomeLayersDto = _biomeLayersConfig.ToBiomeLayersDto(_floorNumber, out IReadOnlyDictionary<string, EntityView> enemyPrefabs);
+            _scoreKeeper.SetFloorCompletionPointsValue(biomeLayersDto.FloorCompletionPoints);
             _floorSeed = FloorSeed.Derive(_runSeed, _floorNumber);
             ChangingFloor?.Invoke();
             System.Random random = new System.Random(_floorSeed);
@@ -111,9 +109,9 @@ namespace FutharksAdventure.Game
             TargetSelector targetSelector = new TargetSelector(_floorGrid, occupancyMap);
             IntentResolver intentResolver = new IntentResolver(_floorGrid, occupancyMap, _eventBus, damageHandler, targetSelector);
 
-            EntityGenerator entityGenerator = new(floorData, occupancyMap, intentResolver, random, _biomeLayersDto);
+            EntityGenerator entityGenerator = new(floorData, occupancyMap, intentResolver, random, biomeLayersDto);
 
-            _occupancyView.Init(_eventBus, _gridView, _playerPrefab, _enemyPrefabs);
+            _occupancyView.Init(_eventBus, _gridView, _playerPrefab, enemyPrefabs);
 
             entityGenerator.PlacePlayer(_player);
             EntityView playerEntityView = _occupancyView.GetEntityView(_player);
@@ -140,7 +138,7 @@ namespace FutharksAdventure.Game
                 RunEnded?.Invoke();
             else if (_floorGrid.GetExitPosition() == _player.Position)
             {
-                _eventBus?.Publish(new FloorCompleted());
+                _eventBus.Publish(new FloorCompleted());
                 _floorNumber++;
                 BuildFloor();
             }

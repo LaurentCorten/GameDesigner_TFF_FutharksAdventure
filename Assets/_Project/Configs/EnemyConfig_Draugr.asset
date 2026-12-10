@@ -16,6 +16,7 @@ MonoBehaviour:
   _maxHealth: 8
   _visionRange: 4
   _attackDamage: 2
+  _scoreValue: 17
   _strollForwardProbability: 70
   _strollEachSideProbability: 10
   _strollBackwardProbability: 5

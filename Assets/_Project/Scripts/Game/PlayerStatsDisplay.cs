@@ -41,7 +41,7 @@ namespace FutharksAdventure.Game
         //--- CallBacks --
         private void OnTurnResolved(TurnResolved resolved) => UpdatePlayerStatsDisplay();
 
-        public void UpdatePlayerStatsDisplay()
+        private void UpdatePlayerStatsDisplay()
         {
             _healthBar.maxValue = _player.MaxHealth;
             _healthBar.value = _player.CurrentHealth;
