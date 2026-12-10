@@ -24,15 +24,17 @@ namespace FutharksAdventure.Core
                 throw new InvalidOperationException("La machine a déjà un état et ne peut être démarrée 2 fois");
 
             _current = initialState;
+
+            _isTransitioning = true;
             initialState.OnEnter();
+            _isTransitioning = false;
         }
 
         public void Fire(TTrigger trigger)
         {
-            Arrival arrival;
             if (_current is null) throw new InvalidOperationException("On ne peut pas fire avant de Start !");
             if (_isTransitioning) throw new InvalidOperationException("Une autre transition est déjà en cours");
-            if (!_transitions.TryGetValue((_current, trigger), out arrival))
+            if (!_transitions.TryGetValue((_current, trigger), out Arrival arrival))
                 throw new InvalidOperationException("Il n'existe pas de transition depuis cet état pour ce trigger");
 
             _isTransitioning = true;
@@ -130,6 +132,7 @@ namespace FutharksAdventure.Core
 
             public void SetAction(Action action)
             {
+                Guard.NotNull(action, nameof(action));
                 if (ArrivalAction is not null)
                     throw new InvalidOperationException("Une action a déjà été assignée à cette transition !");
 
