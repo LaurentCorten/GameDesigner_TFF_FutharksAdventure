@@ -14,6 +14,7 @@ namespace FutharksAdventure.Game
         private readonly GridView _gridView;
         private readonly OccupancyView _occupancyView;
         private readonly PlayerStatsDisplay _playerStatsDisplay;
+        private readonly ScoreDisplay _scoreDisplay;
         private readonly ThrowDisplay _throwDisplay;
         private readonly Projectile _projectilePrefab;
         private readonly PlayerConfig _playerConfig;
@@ -29,8 +30,10 @@ namespace FutharksAdventure.Game
         private EventBus _eventBus;
         private Player _player;
         private EntityView _playerPrefab;
+        private BiomeLayersDto _biomeLayersDto;
         private IReadOnlyDictionary<string, EntityView> _enemyPrefabs;
-        FloorGrid _floorGrid;
+        private FloorGrid _floorGrid;
+        private ScoreKeeper _scoreKeeper;
 
 
         // --- Properties ---
@@ -45,12 +48,13 @@ namespace FutharksAdventure.Game
 
 
         // --- Ctor ---
-        public RunManager(CinemachineCamera cinemachineCamera, GridView gridView, OccupancyView occupancyView, PlayerStatsDisplay playerStatsDisplay, ThrowDisplay throwDisplay, Projectile projectilePrefab, PlayerConfig playerConfig, BaseLayerConfig baseLayerConfig, BiomeLayersConfig biomeLayersConfig, InputController inputController, int runSeed, int startingFloor = 1)
+        public RunManager(CinemachineCamera cinemachineCamera, GridView gridView, OccupancyView occupancyView, PlayerStatsDisplay playerStatsDisplay, ScoreDisplay scoreDisplay, ThrowDisplay throwDisplay, Projectile projectilePrefab, PlayerConfig playerConfig, BaseLayerConfig baseLayerConfig, BiomeLayersConfig biomeLayersConfig, InputController inputController, int runSeed, int startingFloor = 1)
         {
             GameGuard.NotNull(cinemachineCamera, nameof(cinemachineCamera));
             GameGuard.NotNull(gridView, nameof(gridView));
             GameGuard.NotNull(occupancyView, nameof(occupancyView));
             GameGuard.NotNull(playerStatsDisplay, nameof(playerStatsDisplay));
+            GameGuard.NotNull(scoreDisplay, nameof(scoreDisplay));
             GameGuard.NotNull(throwDisplay, nameof(throwDisplay));
             GameGuard.NotNull(projectilePrefab, nameof(projectilePrefab));
             GameGuard.NotNull(playerConfig, nameof(playerConfig));
@@ -63,6 +67,7 @@ namespace FutharksAdventure.Game
             _gridView = gridView;
             _occupancyView = occupancyView;
             _playerStatsDisplay = playerStatsDisplay;
+            _scoreDisplay = scoreDisplay;
             _throwDisplay = throwDisplay;
             _projectilePrefab = projectilePrefab;
             _playerConfig = playerConfig;
@@ -77,11 +82,13 @@ namespace FutharksAdventure.Game
         // --- Public Methods ---
         public void StartRun()
         {
-            _floorNumber = _startingFloor;
             _eventBus = new EventBus();
-            _throwDisplay.Init(_projectilePrefab, _eventBus, _gridView);
+            _scoreKeeper = new ScoreKeeper(_eventBus);
+            _floorNumber = _startingFloor;
             _player = EntityGenerator.CreatePlayer(_playerConfig.ToPlayerDto(out _playerPrefab));
+            _scoreDisplay.Init(_eventBus, _scoreKeeper);
             _playerStatsDisplay.Init(_eventBus, _player);
+            _throwDisplay.Init(_projectilePrefab, _eventBus, _gridView);
 
             SubscribeToRunEvents();
             BuildFloor();
@@ -90,6 +97,8 @@ namespace FutharksAdventure.Game
         // --- Private Methods ---
         private void BuildFloor()
         {
+            _biomeLayersDto = _biomeLayersConfig.ToBiomeLayersDto(_floorNumber, out _enemyPrefabs);
+            _scoreKeeper.SetFloorCompletionPointsValue(_biomeLayersDto.FloorCompletionPoints);
             _floorSeed = FloorSeed.Derive(_runSeed, _floorNumber);
             ChangingFloor?.Invoke();
             System.Random random = new System.Random(_floorSeed);
@@ -102,7 +111,7 @@ namespace FutharksAdventure.Game
             TargetSelector targetSelector = new TargetSelector(_floorGrid, occupancyMap);
             IntentResolver intentResolver = new IntentResolver(_floorGrid, occupancyMap, _eventBus, damageHandler, targetSelector);
 
-            EntityGenerator entityGenerator = new(floorData, occupancyMap, intentResolver, random, _biomeLayersConfig.ToBiomeLayersDto(_floorNumber, out _enemyPrefabs));
+            EntityGenerator entityGenerator = new(floorData, occupancyMap, intentResolver, random, _biomeLayersDto);
 
             _occupancyView.Init(_eventBus, _gridView, _playerPrefab, _enemyPrefabs);
 
@@ -131,6 +140,7 @@ namespace FutharksAdventure.Game
                 RunEnded?.Invoke();
             else if (_floorGrid.GetExitPosition() == _player.Position)
             {
+                _eventBus?.Publish(new FloorCompleted());
                 _floorNumber++;
                 BuildFloor();
             }

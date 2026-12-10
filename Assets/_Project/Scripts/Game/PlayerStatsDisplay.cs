@@ -36,16 +36,10 @@ namespace FutharksAdventure.Game
             UpdatePlayerStatsDisplay();
         }
 
-        private void OnDestroy()
-        {
-            _eventBus?.Unsubscribe<TurnResolved>(OnTurnResolved);
-        }
+        private void OnDestroy() => _eventBus?.Unsubscribe<TurnResolved>(OnTurnResolved);
 
         //--- CallBacks --
-        private void OnTurnResolved(TurnResolved resolved)
-        {
-            UpdatePlayerStatsDisplay();
-        }
+        private void OnTurnResolved(TurnResolved resolved) => UpdatePlayerStatsDisplay();
 
         public void UpdatePlayerStatsDisplay()
         {

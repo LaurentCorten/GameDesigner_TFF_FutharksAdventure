@@ -19,6 +19,7 @@ namespace FutharksAdventure.Game
         [SerializeField] private GridView _gridView;
         [SerializeField] private OccupancyView _occupancyView;
         [SerializeField] private PlayerStatsDisplay _playerStatsDisplay;
+        [SerializeField] private ScoreDisplay _scoreDisplay;
         [SerializeField] private ThrowDisplay _throwDisplay;
 
         [Header("Prefabs")]
@@ -41,6 +42,7 @@ namespace FutharksAdventure.Game
             GameGuard.NotNull(_gridView, nameof(_gridView));
             GameGuard.NotNull(_occupancyView, nameof(_occupancyView));
             GameGuard.NotNull(_playerStatsDisplay, nameof(_playerStatsDisplay));
+            GameGuard.NotNull(_scoreDisplay, nameof(_scoreDisplay));
             GameGuard.NotNull(_throwDisplay, nameof(_throwDisplay));
 
             GameGuard.NotNull(_projectilePrefab, nameof(_projectilePrefab));
@@ -53,7 +55,6 @@ namespace FutharksAdventure.Game
         private FutharksInputMap _inputMap;
         private InputController _inputController;
         private RunManager _runManager;
-        private EventBus _eventBus;
 
 
         // --- LifeCycle ---
@@ -69,7 +70,7 @@ namespace FutharksAdventure.Game
 
             PickRunSeedIfNeeded(); // TEMPORARY
 
-            _runManager = new RunManager(_cinemachineCamera, _gridView, _occupancyView, _playerStatsDisplay, _throwDisplay, _projectilePrefab, _playerConfig, _baseLayerConfig, _biomeLayersConfig, _inputController, _runSeed, _startingFloor);
+            _runManager = new RunManager(_cinemachineCamera, _gridView, _occupancyView, _playerStatsDisplay, _scoreDisplay, _throwDisplay, _projectilePrefab, _playerConfig, _baseLayerConfig, _biomeLayersConfig, _inputController, _runSeed, _startingFloor);
             _runManager.RunEnded += OnRunEnded;
             _runManager.ChangingFloor += OnChangingFloor;
             _runManager.StartRun();

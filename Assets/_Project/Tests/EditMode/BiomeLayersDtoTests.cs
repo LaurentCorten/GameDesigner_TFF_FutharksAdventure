@@ -30,7 +30,7 @@ namespace FutharksAdventure.Tests
             var pool = Pool(1, 2);
             var weights = Weights((1, 70), (2, 30));
 
-            var dto = new BiomeLayersDto(15, 4, pool, weights);
+            var dto = new BiomeLayersDto(15, 4, scoreValue, pool, weights);
 
             Assert.That(dto.EnemyDensity, Is.EqualTo(15));
             Assert.That(dto.EntryMinSpawnDistance, Is.EqualTo(4));
@@ -41,14 +41,14 @@ namespace FutharksAdventure.Tests
         [Test]
         public void Constructor_NullEnemyPool_Throws()
         {
-            Assert.That(() => new BiomeLayersDto(10, 3, null, Weights((1, 100))),
+            Assert.That(() => new BiomeLayersDto(10, 3, scoreValue, null, Weights((1, 100))),
                 Throws.TypeOf<ArgumentNullException>());
         }
 
         [Test]
         public void Constructor_NullTiersWeight_Throws()
         {
-            Assert.That(() => new BiomeLayersDto(10, 3, Pool(1), null),
+            Assert.That(() => new BiomeLayersDto(10, 3, scoreValue, Pool(1), null),
                 Throws.TypeOf<ArgumentNullException>());
         }
 
@@ -58,28 +58,28 @@ namespace FutharksAdventure.Tests
         [TestCase(100)]
         public void Constructor_DensityBounds_AreAccepted(int density)
         {
-            Assert.That(() => new BiomeLayersDto(density, 3, Pool(1), Weights((1, 100))), Throws.Nothing);
+            Assert.That(() => new BiomeLayersDto(density, 3, scoreValue, Pool(1), Weights((1, 100))), Throws.Nothing);
         }
 
         [TestCase(-1)]
         [TestCase(101)]
         public void Constructor_DensityOutOfRange_Throws(int density)
         {
-            Assert.That(() => new BiomeLayersDto(density, 3, Pool(1), Weights((1, 100))),
+            Assert.That(() => new BiomeLayersDto(density, 3, scoreValue, Pool(1), Weights((1, 100))),
                 Throws.TypeOf<ArgumentOutOfRangeException>());
         }
 
         [Test] // 0 rendrait l'entrée éligible : un ennemi pourrait tomber sur le joueur
         public void Constructor_EntryMinSpawnDistanceZero_Throws()
         {
-            Assert.That(() => new BiomeLayersDto(10, 0, Pool(1), Weights((1, 100))),
+            Assert.That(() => new BiomeLayersDto(10, 0, scoreValue, Pool(1), Weights((1, 100))),
                 Throws.TypeOf<ArgumentOutOfRangeException>());
         }
 
         [Test]
         public void Constructor_EntryMinSpawnDistanceOne_IsAccepted()
         {
-            Assert.That(() => new BiomeLayersDto(10, 1, Pool(1), Weights((1, 100))), Throws.Nothing);
+            Assert.That(() => new BiomeLayersDto(10, 1, scoreValue, Pool(1), Weights((1, 100))), Throws.Nothing);
         }
 
         // --- Poids ---
@@ -87,28 +87,28 @@ namespace FutharksAdventure.Tests
         [Test]
         public void Constructor_NegativeWeight_Throws()
         {
-            Assert.That(() => new BiomeLayersDto(10, 3, Pool(1, 2), Weights((1, 100), (2, -1))),
+            Assert.That(() => new BiomeLayersDto(10, 3, scoreValue, Pool(1, 2), Weights((1, 100), (2, -1))),
                 Throws.TypeOf<ArgumentOutOfRangeException>());
         }
 
         [Test]
         public void Constructor_AllWeightsZero_Throws()
         {
-            Assert.That(() => new BiomeLayersDto(10, 3, Pool(1, 2), Weights((1, 0), (2, 0))),
+            Assert.That(() => new BiomeLayersDto(10, 3, scoreValue, Pool(1, 2), Weights((1, 0), (2, 0))),
                 Throws.TypeOf<ArgumentException>());
         }
 
         [Test]
         public void Constructor_EmptyTiersWeight_Throws()
         {
-            Assert.That(() => new BiomeLayersDto(10, 3, Pool(1), Weights()),
+            Assert.That(() => new BiomeLayersDto(10, 3, scoreValue, Pool(1), Weights()),
                 Throws.TypeOf<ArgumentException>());
         }
 
         [Test] // une seule entrée au poids 0 : rien ne peut être tiré
         public void Constructor_SingleZeroWeight_Throws()
         {
-            Assert.That(() => new BiomeLayersDto(10, 3, Pool(1), Weights((1, 0))),
+            Assert.That(() => new BiomeLayersDto(10, 3, scoreValue, Pool(1), Weights((1, 0))),
                 Throws.TypeOf<ArgumentException>());
         }
 
@@ -117,35 +117,35 @@ namespace FutharksAdventure.Tests
         [Test] // un palier qui peut être tiré doit avoir au moins un ennemi dans le pool
         public void Constructor_PositiveWeightOnTierWithoutEnemy_Throws()
         {
-            Assert.That(() => new BiomeLayersDto(10, 3, Pool(1), Weights((1, 50), (3, 50))),
+            Assert.That(() => new BiomeLayersDto(10, 3, scoreValue, Pool(1), Weights((1, 50), (3, 50))),
                 Throws.TypeOf<ArgumentException>());
         }
 
         [Test] // même à poids 0, un palier listé sans ennemi est une erreur de config
         public void Constructor_ZeroWeightOnTierWithoutEnemy_Throws()
         {
-            Assert.That(() => new BiomeLayersDto(10, 3, Pool(1), Weights((1, 100), (3, 0))),
+            Assert.That(() => new BiomeLayersDto(10, 3, scoreValue, Pool(1), Weights((1, 100), (3, 0))),
                 Throws.TypeOf<ArgumentException>());
         }
 
         [Test] // plusieurs ennemis sur un même palier : autorisé (le doublon est dans le pool, pas dans les poids)
         public void Constructor_SeveralEnemiesOnSameTier_IsAccepted()
         {
-            Assert.That(() => new BiomeLayersDto(10, 3, Pool(1, 1, 2), Weights((1, 60), (2, 40))),
+            Assert.That(() => new BiomeLayersDto(10, 3, scoreValue, Pool(1, 1, 2), Weights((1, 60), (2, 40))),
                 Throws.Nothing);
         }
 
         [Test] // un ennemi dont le palier n'a pas de poids à cet étage n'est simplement jamais tiré
         public void Constructor_EnemyTierWithoutWeight_IsAccepted()
         {
-            Assert.That(() => new BiomeLayersDto(10, 3, Pool(1, 2), Weights((1, 100))),
+            Assert.That(() => new BiomeLayersDto(10, 3, scoreValue, Pool(1, 2), Weights((1, 100))),
                 Throws.Nothing);
         }
 
         [Test] // l'ordre des paliers dans la liste n'a pas d'importance
         public void Constructor_UnorderedTiers_IsAccepted()
         {
-            Assert.That(() => new BiomeLayersDto(10, 3, Pool(1, 2, 3), Weights((3, 20), (1, 50), (2, 30))),
+            Assert.That(() => new BiomeLayersDto(10, 3, scoreValue, Pool(1, 2, 3), Weights((3, 20), (1, 50), (2, 30))),
                 Throws.Nothing);
         }
     }

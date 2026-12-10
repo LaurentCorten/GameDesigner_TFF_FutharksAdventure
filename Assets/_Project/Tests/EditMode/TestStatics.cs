@@ -142,7 +142,7 @@ namespace FutharksAdventure.Tests
             string name = DEFAULT_ENEMY_NAME,
             int difficultyTier = 1)
         {
-            return new Enemy(name, difficultyTier, maxHealth, visionRange, atkDmg);
+            return new Enemy(name, difficultyTier, maxHealth, visionRange, atkDmg, scoreValue);
         }
 
         public static PlayerDto CreatePlayerDto(
@@ -165,7 +165,7 @@ namespace FutharksAdventure.Tests
             EnemyBrainSettings? brainSettings = null)
         {
             return new EnemyDto(name, difficultyTier, maxHealth, visionRange, atkDmg,
-                brainSettings ?? CreateBrainSettings());
+                scoreValue, brainSettings ?? CreateBrainSettings());
         }
 
         /// <summary>
@@ -181,7 +181,7 @@ namespace FutharksAdventure.Tests
             return new BiomeLayersDto(
                 enemyDensity,
                 entryMinSpawnDistance,
-                enemyPool ?? new List<EnemyDto> { CreateEnemyDto() },
+                scoreValue, enemyPool ?? new List<EnemyDto> { CreateEnemyDto() },
                 tiersWeight ?? new List<(int difficultyTier, int weight)> { (1, 100) });
         }
 

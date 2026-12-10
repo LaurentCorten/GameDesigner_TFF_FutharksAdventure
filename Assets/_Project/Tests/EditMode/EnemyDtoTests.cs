@@ -12,7 +12,7 @@ namespace FutharksAdventure.Tests
         {
             var settings = TestFactory.CreateBrainSettings(strollForward: 40, chaseCloser: 70);
 
-            var dto = new EnemyDto("Draugr", 2, 12, 4, 5, settings);
+            var dto = new EnemyDto("Draugr", 2, 12, 4, 5, scoreValue, settings);
 
             Assert.That(dto.Name, Is.EqualTo("Draugr"));
             Assert.That(dto.DifficultyTier, Is.EqualTo(2));

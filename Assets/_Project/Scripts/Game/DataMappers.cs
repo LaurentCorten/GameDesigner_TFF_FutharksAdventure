@@ -45,6 +45,7 @@ namespace FutharksAdventure.Game
                     enemyConfig.MaxHealth,
                     enemyConfig.VisionRange,
                     enemyConfig.AttackDamage,
+                    enemyConfig.ScoreValue,
                     new EnemyBrainSettings
                     (
                         enemyConfig.StrollForwardProbability,
@@ -108,6 +109,7 @@ namespace FutharksAdventure.Game
             return new BiomeLayersDto(
                 biomeLayersConfig.EnemyDensity,
                 biomeLayersConfig.EntryMinSpawnDistance,
+                biomeLayersConfig.FloorCompletionPoints,
                 enemyPool,
                 tiersWeight
                 );
