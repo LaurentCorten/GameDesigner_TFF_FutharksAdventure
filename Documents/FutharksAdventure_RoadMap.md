@@ -328,12 +328,10 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 - [ ] ScoreKeeper : abonne a EnemyDied et FloorCompleted, publie ScoreChanged
 - [ ] RunManager : publie FloorCompleted, cree le ScoreKeeper dans StartRun
 - [ ] (T) Score : kills, etages passes, etage de la mort non compte, ScoreChanged publie
-
-### 7.4 Affichage du score (Game) - feature/score-display
 - [ ] ScoreDisplay dans le HUD : Init (bus de run, valeur initiale), reagit a ScoreChanged
 - [ ] (V) Le score monte en tuant un monstre et en prenant la sortie
 
-### 7.5 Etats et UI (Game) - feature/game-states
+### 7.4 Etats et UI (Game) - feature/game-states
 - [ ] RunResult (readonly struct) + RunResultHolder ; contenu exact tranche en codant
 - [ ] MenuState : panneau opaque, boutons Nouvelle run (Fire NewRun) et Quitter (Fire Quit)
 - [ ] RunState : fabrique de run fournie au boot, methodes creer / clore la run, abonnement a RunEnded => Fire PlayerDied, input Gameplay on / off
