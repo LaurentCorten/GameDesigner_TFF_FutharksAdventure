@@ -321,15 +321,15 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 - [x] (T) Trigger inconnu pour l'etat courant => exception
 - [x] (T) Fire pendant OnExit / action / OnEnter => exception
 
-### 7.3 Score (Core) - feature/score
+### 7.3 Score (Core) - feature/score [termine]
 - [x] ScoreValue : EnemyConfig -> EnemyDto -> Enemy (gardes et OnValidate comme le reste)
 - [x] Points d'etage : BiomeLayersConfig -> DTO
 - [x] Evenements FloorCompleted et ScoreChanged
 - [x] ScoreKeeper : abonne a EnemyDied et FloorCompleted, publie ScoreChanged
 - [x] ScoreDisplay dans le HUD : Init (bus de run, valeur initiale), reagit a ScoreChanged
 - [x] RunManager : publie FloorCompleted, cree le ScoreKeeper et Init le ScoreDisplay dans StartRun
-- [ ] (T) Score : kills, etages passes, etage de la mort non compte, ScoreChanged publie
-- [ ] (V) Le score monte en tuant un monstre et en prenant la sortie
+- [x] (T) Score : kills, etages passes, etage de la mort non compte, ScoreChanged publie
+- [x] (V) Le score monte en tuant un monstre et en prenant la sortie
 
 ### 7.4 Etats et UI (Game) - feature/game-states
 - [ ] RunResult (readonly struct) + RunResultHolder ; contenu exact tranche en codant

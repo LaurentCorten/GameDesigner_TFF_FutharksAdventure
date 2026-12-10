@@ -345,7 +345,7 @@ namespace FutharksAdventure.Tests
         public void CreateAndPlaceEnemies_EnemyStatsComeFromDto()
         {
             var world = CreateSmallWorld();
-            var dto = TestFactory.CreateEnemyDto(name: "Draugr", difficultyTier: 2, maxHealth: 12, visionRange: 4, atkDmg: 5);
+            var dto = TestFactory.CreateEnemyDto(name: "Draugr", difficultyTier: 2, maxHealth: 12, visionRange: 4, atkDmg: 5, scoreValue: 25);
             var biome = TestFactory.CreateBiomeLayersDto(
                 enemyPool: new List<EnemyDto> { dto },
                 tiersWeight: new List<(int difficultyTier, int weight)> { (2, 100) },
@@ -362,6 +362,7 @@ namespace FutharksAdventure.Tests
                 Assert.That(enemy.CurrentHealth, Is.EqualTo(12));
                 Assert.That(enemy.VisionRange, Is.EqualTo(4));
                 Assert.That(enemy.AttackDamage, Is.EqualTo(5));
+                Assert.That(enemy.ScoreValue, Is.EqualTo(25));
             }
         }
 
