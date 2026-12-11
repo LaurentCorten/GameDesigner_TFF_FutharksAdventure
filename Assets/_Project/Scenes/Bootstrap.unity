@@ -1639,8 +1639,6 @@ MonoBehaviour:
   _biomeLayersConfig: {fileID: 11400000, guid: 70576ed9df40ecc4e9565849327b7339, type: 2}
   _runSeed: 0
   _startingFloor: 1
-  _currentFloor: 0
-  _floorSeed: 0
 --- !u!4 &431645110
 Transform:
   m_ObjectHideFlags: 0
@@ -2223,7 +2221,7 @@ GameObject:
   - component: {fileID: 700611638}
   - component: {fileID: 700611637}
   m_Layer: 5
-  m_Name: Value
+  m_Name: ScoreValue
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4115,7 +4113,7 @@ GameObject:
   - component: {fileID: 1283004290}
   - component: {fileID: 1283004289}
   m_Layer: 5
-  m_Name: Value
+  m_Name: FloorValue
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5045,9 +5043,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b49688122aff38a4298cf387e08af996, type: 3}
   m_Name: 
   m_EditorClassIdentifier: FutharksAdventure.Game::FutharksAdventure.Game.DeathPanel
-  _endScoreValue: {fileID: 0}
-  _floorReachedValue: {fileID: 0}
-  _seedValue: {fileID: 0}
+  _endScoreValue: {fileID: 700611637}
+  _floorReachedValue: {fileID: 1283004289}
+  _seedValue: {fileID: 1813547045}
 --- !u!1001 &1787447701
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5303,7 +5301,7 @@ GameObject:
   - component: {fileID: 1813547046}
   - component: {fileID: 1813547045}
   m_Layer: 5
-  m_Name: Value
+  m_Name: SeedValue
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

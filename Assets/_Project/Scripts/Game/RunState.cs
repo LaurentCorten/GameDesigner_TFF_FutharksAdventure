@@ -6,16 +6,10 @@ namespace FutharksAdventure.Game
     public class RunState : IState
     {
         // --- Private Fields ---
-
-            // --- Received ---
         private readonly HudPanel _hudPanel;
         private readonly InputController _inputController;
         private readonly Action<GameTrigger> _fireTrigger;
         private readonly Func<RunManager> _instantiateRunManager;
-
-
-        // --- Generated ---
-        private RunManager _runManager;
 
 
         // --- Ctor ---
@@ -47,14 +41,13 @@ namespace FutharksAdventure.Game
 
         public void CreateRun() 
         {
-            _runManager = _instantiateRunManager();
-            _runManager.RunEnded += OnRunEnded;
-            _runManager.StartRun();
+            RunManager runManager = _instantiateRunManager();
+            runManager.RunEnded += OnRunEnded;
+            runManager.StartRun();
         }
 
         private void OnRunEnded()
         {
-            _runManager.RunEnded -= OnRunEnded;
             _fireTrigger(GameTrigger.PlayerDied);
         }
     }

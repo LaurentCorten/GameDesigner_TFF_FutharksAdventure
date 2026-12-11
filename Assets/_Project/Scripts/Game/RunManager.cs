@@ -22,12 +22,13 @@ namespace FutharksAdventure.Game
         private readonly BiomeLayersConfig _biomeLayersConfig;
         private readonly InputController _inputController;
         private readonly RunResultHolder _runResultHolder;
-        private readonly int _runSeed;
+        private readonly int _forcedRunSeed;
         private readonly int _startingFloor;
 
             // --- Generated ---
         private int _floorNumber;
         private int _floorSeed;
+        private int _runSeed;
         private EventBus _eventBus;
         private Player _player;
         private EntityView _playerPrefab;
@@ -130,6 +131,15 @@ namespace FutharksAdventure.Game
         private void SubscribeToRunEvents()
         {
             _eventBus.Subscribe<TurnResolved>(OnTurnResolved);
+        }
+
+        private void PickRunSeedIfNeeded()
+        {
+            if (_forcedRunSeed == 0)
+            {
+                System.Random random = new System.Random();
+                _runSeed = random.Next(1, int.MaxValue);
+            }
         }
 
             // --- CallBacks ---

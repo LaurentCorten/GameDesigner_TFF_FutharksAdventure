@@ -36,8 +36,8 @@ namespace FutharksAdventure.Game
         [SerializeField] private BiomeLayersConfig _biomeLayersConfig;
 
         [Header("TEMPORARY DEBUG")]
-        [SerializeField] private int _runSeed;
-        [SerializeField, Min(1)] private int _startingFloor = 1;
+        [SerializeField] private int _forcedRunSeed = 0;
+        [SerializeField, Min(0)] private int _startingFloor = 0;
 
 
         private void ValidateSerializedFields()
@@ -61,12 +61,6 @@ namespace FutharksAdventure.Game
 
         private FutharksInputMap _inputMap;
         private InputController _inputController;
-        private RunManager _runManager;
-        private RunState _runState;
-        private MenuState _menuState;
-        private DeathState _deathState;
-        private StateMachine<IState, GameTrigger> _stateMachine;
-        private RunResultHolder _runResultHolder;
 
 
         // --- LifeCycle ---
@@ -79,8 +73,8 @@ namespace FutharksAdventure.Game
         {
             _inputMap = new FutharksInputMap();
             _inputController = new InputController(_inputMap);
-            _runResultHolder = new();
-            _stateMachine = new();
+            RunResultHolder runResultHolder = new();
+            StateMachine<IState, GameTrigger> stateMachine = new();
 
             PickRunSeedIfNeeded();
 
@@ -93,7 +87,7 @@ namespace FutharksAdventure.Game
             };
 
             Action<GameTrigger> fireTrigger = 
-                gameTrigger => _stateMachine.Fire(gameTrigger);
+                gameTrigger => stateMachine.Fire(gameTrigger);
 
             Func<RunManager> instantiateRunManager = () => 
                 new RunManager(
@@ -105,26 +99,26 @@ namespace FutharksAdventure.Game
                     _baseLayerConfig,
                     _biomeLayersConfig, 
                     _inputController, 
-                    _runResultHolder, 
-                    _runSeed, 
+                    runResultHolder, 
+                    _forcedRunSeed, 
                     _startingFloor
                     );
 
-            _runState = new RunState(_hudPanel, _inputController, fireTrigger, instantiateRunManager);
-            _menuState = new MenuState(_menuPanel, quitGame, fireTrigger);
-            _deathState = new DeathState(_deathPanel, _runResultHolder, fireTrigger);
+            RunState runState = new RunState(_hudPanel, _inputController, fireTrigger, instantiateRunManager);
+            MenuState menuState = new MenuState(_menuPanel, quitGame, fireTrigger);
+            DeathState deathState = new DeathState(_deathPanel, runResultHolder, fireTrigger);
 
-            _stateMachine.In(_menuState)
+            stateMachine.In(menuState)
                 .On(GameTrigger.NewRun)
-                .Goto(_runState)
-                .Execute(_runState.CreateRun);
-            _stateMachine.In(_runState)
+                .Goto(runState)
+                .Execute(runState.CreateRun);
+            stateMachine.In(runState)
                 .On(GameTrigger.PlayerDied)
-                .Goto(_deathState);
-            _stateMachine.In(_deathState)
+                .Goto(deathState);
+            stateMachine.In(deathState)
                 .On(GameTrigger.BackToMenu)
-                .Goto(_menuState);
-            _stateMachine.Start(_menuState);
+                .Goto(menuState);
+            stateMachine.Start(menuState);
         }
 
         private void OnDestroy()
@@ -137,10 +131,10 @@ namespace FutharksAdventure.Game
         // --- Private Methods ---
         private void PickRunSeedIfNeeded()
         {
-            if (_runSeed == 0)
+            if (_forcedRunSeed == 0)
             {
                 System.Random random = new System.Random();
-                _runSeed = random.Next(1, int.MaxValue); 
+                _forcedRunSeed = random.Next(1, int.MaxValue); 
             }
         }
     }
