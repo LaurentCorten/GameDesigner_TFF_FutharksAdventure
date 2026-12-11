@@ -85,7 +85,6 @@ namespace FutharksAdventure.Game
         {
             _eventBus = new EventBus();
             _scoreKeeper = new ScoreKeeper(_eventBus);
-            _floorNumber = _startingFloor;
             _player = EntityGenerator.CreatePlayer(_playerConfig.ToPlayerDto(out _playerPrefab));
             _scoreDisplay.Init(_eventBus, _scoreKeeper);
             _playerStatsDisplay.Init(_eventBus, _player);
@@ -148,7 +147,7 @@ namespace FutharksAdventure.Game
 
         private void SetFloorNumber()
         {
-            if (_forcedRunSeed == 0)
+            if (_startingFloor == 0)
             {
                 _floorNumber = 1;
             } else {

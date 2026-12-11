@@ -3,7 +3,7 @@
 
 **[English](#en) | [Français](#fr)**
 
-> **Branch notice:** `main` holds the latest stable version. Active development happens on the [`dev`](https://github.com/LaurentCorten/FutharksAdventure/tree/dev) branch, where progress is updated after each feature.
+> **Branch notice:** `main` holds the latest stable version. Active development happens on the [`dev`](https://github.com/LaurentCorten/GameDesigner_TFF_FutharksAdventure/tree/dev) branch, where progress is updated after each feature.
 
 ---
 
@@ -33,7 +33,7 @@ The deliverable is twofold:
 | Current stable (`main`) | None yet: the first stable release will be the prototype |
 | Next milestone | Prototype, Tier 0 (MVP), December 2026 (see [Roadmap](Documents/FutharksAdventure_RoadMap.md)) |
 
-**Progress on `dev`** *(last update: 2026-12-09)*
+**Progress on `dev`** *(last update: 2026-12-11)*
 
 | Phase | Content | Status |
 |---|---|---|
@@ -46,8 +46,8 @@ The deliverable is twofold:
 | 4 | Enemies | ✅ Done |
 | 5 | Procedural generation | ✅ Done |
 | 6 | Run Manager and Floor progression | ✅ Done |
-| 7 | State Machine, death and score | ⏳ Next |
-| 8 | Build, debug and balancing -> Palier 0 | 🔜 |
+| 7 | State Machine, death and score | ✅ Done |
+| 8 | Build, debug and balancing -> Palier 0 | ⏳ Next |
 | + | Palier 0.5 | 🤞 |
 
 ### Tech & architecture
@@ -109,7 +109,7 @@ Le livrable est double :
 | Version stable actuelle (`main`) | Aucune pour l'instant : la première version stable sera le prototype |
 | Prochain jalon | Prototype, palier 0 (MVP), décembre 2026 (voir [Roadmap](Documents/FutharksAdventure_RoadMap.md)) |
 
-**Avancement sur `dev`** *(dernière mise à jour : 09/12/2026)*
+**Avancement sur `dev`** *(dernière mise à jour : 11/12/2026)*
 
 | Phase | Contenu | Statut |
 |---|---|---|
@@ -122,8 +122,8 @@ Le livrable est double :
 | 4 | Ennemis | ✅ Terminé |
 | 5 | Génération procédurale | ✅ Terminé |
 | 6 | Run Manager et étages successifs | ✅ Terminé |
-| 7 | State Machine, mort et score | ⏳ À suivre |
-| 8 | Build, debug et équilibrage -> Palier 0 | 🔜 |
+| 7 | State Machine, mort et score | ✅ Terminé |
+| 8 | Build, debug et équilibrage -> Palier 0 | ⏳ À suivre |
 | + | Palier 0.5 | 🤞 |
 
 ### Technique et architecture
