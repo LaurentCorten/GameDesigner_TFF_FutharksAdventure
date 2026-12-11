@@ -298,19 +298,19 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 ### 7.1 Decisions [termine]
 - [x] (D) State Machine generique en C# pur (Core), testee : StateMachine<TState, TTrigger> + interface IState (OnEnter / OnExit) ; etats = classes cote Game
 - [x] (D) Table de transitions (etat courant + trigger -> etat cible), configuree au boot par le Bootstrap avec une syntaxe fluide (In / On / Goto / Execute) ; le Bootstrap ne fait que brancher, puis Start(Menu), puis plus rien
-- [x] (D) Les etats ne se connaissent pas : ils recoivent seulement Fire (Action<TTrigger>) ; triggers nommes d'apres ce qui s'est passe (NewRun, PlayerDied, BackToMenu, Quit ; plus tard Pause, Resume, Abandon)
-- [x] (D) Actions de transition (anticipation validee pour le menu pause) : OnEnter / OnExit = ce qui est vrai quelle que soit la fleche ; ce qui depend du chemin est attache a la fleche (Menu -NewRun-> Run : creer la run ; Run -PlayerDied-> Dead : clore la run)
+- [x] (D) Les etats ne se connaissent pas : ils recoivent seulement Fire (Action<GameTrigger>) ; triggers nommes d'apres ce qui s'est passe (NewRun, PlayerDied, BackToMenu ; plus tard Pause, Resume, Abandon)
+- [x] (D) Actions de transition (anticipation validee pour le menu pause) : OnEnter / OnExit = ce qui est vrai quelle que soit la fleche ; ce qui depend du chemin est attache a la fleche (Menu -NewRun-> Run : creer la run)
 - [x] (D) Ordre d'execution d'un Fire : OnExit de l'etat quitte -> action de transition -> OnEnter de l'etat cible
 - [x] (D) Transition inconnue = exception ; Fire appele pendant une transition (OnExit, action, OnEnter) = exception
-- [x] (D) Etats : Menu, Run, Dead (option 2 du schema) ; la run appartient a RunState (creer / clore = methodes de RunState attachees aux fleches) ; transition a la mort immediate (synchrone)
-- [x] (D) RunResultHolder (duree App) : objet partage cree au boot, ecrit par Run a la cloture, lu par Dead dans OnEnter
+- [x] (D) Etats : Menu, Run, Death ; RunState cree la run via une fabrique (Func<RunManager>) fournie par le Bootstrap, sans garder le RunManager ; transition a la mort immediate (synchrone)
+- [x] (D) Quitter n'est pas un trigger : Action injectee dans le MenuState (Application.Quit + arret du Play mode dans l'editeur, #if UNITY_EDITOR)
+- [x] (D) RunResultHolder (duree App) : enveloppe creee au boot et injectee dans le RunManager, qui y ecrit le RunResultDto (Score, FloorReached, Seed) a la mort ; lu par le DeathState dans OnEnter ; un abandon (futur) n'ecrit rien
 - [x] (D) Une seule scene, panneaux UI affiches / masques par les etats ; menu = panneau opaque ; ecran de mort = pop-up centrale par-dessus le dernier etage fige (les vues ne sont pas detruites, l'Init de l'OccupancyView fait le menage a la run suivante)
 - [x] (D) Input : Gameplay active dans Run.OnEnter, desactive dans Run.OnExit ; menus a la souris via l'EventSystem (pas de map UI, clavier hors scope)
-- [x] (D) Nouvelle seed a chaque run ; seed de debug du Bootstrap differente de 0 => meme seed a chaque run
-- [x] (D) Quitter : Application.Quit + arret du Play mode dans l'editeur (#if UNITY_EDITOR)
+- [x] (D) Nouvelle seed a chaque run, tiree par le RunManager ; debug du Bootstrap : seed forcee != 0 => meme seed a chaque run ; etage de depart != 0 => depart force a cet etage
 - [x] (D) Score : ScoreValue propre a chaque ennemi (EnemyConfig -> EnemyDto -> Enemy) ; points par etage passe propres au biome (BiomeLayersConfig) ; l'etage de la mort ne rapporte rien
 - [x] (D) Classes : RunManager (coordinateur, n'additionne rien) + ScoreKeeper (Core, duree run, abonne au bus a EnemyDied et FloorCompleted, publie ScoreChanged) + ScoreDisplay (Game, ecoute ScoreChanged) ; StatsTracker plus tard, separe (SRP)
-- [x] (D) FloorCompleted publie sur le bus par le RunManager quand le joueur atteint la sortie ; points d'etage donnes au ScoreKeeper a sa construction (option b)
+- [x] (D) FloorCompleted publie sur le bus par le RunManager quand le joueur atteint la sortie ; points d'etage transmis au ScoreKeeper par le RunManager a chaque BuildFloor (SetFloorCompletionPointsValue)
 
 ### 7.2 State Machine (Core) - feature/state-machine [termine]
 - [x] IState (OnEnter / OnExit)
@@ -331,15 +331,18 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 - [x] (T) Score : kills, etages passes, etage de la mort non compte, ScoreChanged publie
 - [x] (V) Le score monte en tuant un monstre et en prenant la sortie
 
-### 7.4 Etats et UI (Game) - feature/game-states
-- [ ] RunResult (readonly struct) + RunResultHolder ; contenu exact tranche en codant
-- [ ] MenuState : panneau opaque, boutons Nouvelle run (Fire NewRun) et Quitter (Fire Quit)
-- [ ] RunState : fabrique de run fournie au boot, methodes creer / clore la run, abonnement a RunEnded => Fire PlayerDied, input Gameplay on / off
-- [ ] DeadState : pop-up centrale, score lu dans le RunResultHolder, bouton Retour au menu (Fire BackToMenu)
-- [ ] Bootstrap : creation des etats, table de transitions, Start(Menu) ; suppression du lancement TEMPORARY de la Phase 6 (log + Disable sur RunEnded) ; panneau de debug conserve
-- [ ] (V) Menu -> Run -> mort -> pop-up -> Menu -> nouvelle run : tout est remis a zero (stats, score, etage, seed)
-- [ ] (V) Plusieurs runs enchainees sans relancer le jeu
-- [ ] (V) Quitter fonctionne dans l'editeur et en build
+### 7.4 Etats et UI (Game) - feature/game-states [termine]
+- [x] RunResultDto (readonly struct : Score, FloorReached, Seed) + RunResultHolder (Core)
+- [x] GameTrigger (Game) : NewRun, PlayerDied, BackToMenu
+- [x] Panneaux (MonoBehaviour) : MenuPanel et DeathPanel (Show / Hide, events C# des boutons), HudPanel (Show / Hide)
+- [x] MenuState : panneau opaque, boutons Nouvelle run (Fire NewRun) et Quitter (Action injectee)
+- [x] RunState : fabrique de run fournie au boot, CreateRun attache a la fleche NewRun, abonnement a RunEnded => Fire PlayerDied, HUD et input Gameplay on / off
+- [x] DeathState : pop-up centrale, resultat lu dans le RunResultHolder, bouton Retour au menu (Fire BackToMenu)
+- [x] RunManager : ecrit le RunResultDto dans le holder a la mort, tire la seed de run a chaque StartRun ; ChangingFloor supprime
+- [x] Bootstrap : creation des etats, table de transitions, Start(Menu) ; suppression du lancement TEMPORARY de la Phase 6 et du panneau de debug
+- [x] (V) Menu -> Run -> mort -> pop-up -> Menu -> nouvelle run : tout est remis a zero (stats, score, etage, seed)
+- [x] (V) Plusieurs runs enchainees sans relancer le jeu
+- [x] (V) Quitter fonctionne dans l'editeur
 
 ---
 
@@ -368,8 +371,7 @@ Priorites (a classer) :
 
 Hors priorites (palier 0.5 jusqu'a nouvel ordre) :
 - Leaderboard local JSON, top 10
-- Menu pause : etat Pause ; Run -Pause-> Pause et Pause -Resume-> Run sans action sur la run ; Pause -Abandon-> Menu avec l'action "clore la run" (meme chemin que la sortie de Dead)
-- StatsTracker : nombre de monstres par type, etages, biomes, boss... pour un recap detaille dans l'ecran de mort
+- Menu pause : etat Pause ; Run -Pause-> Pause et Pause -Resume-> Run sans action sur la run ; Pause -Abandon-> Menu = annulation (aucun resultat ecrit, pas de passage par le DeathState) ; nettoyage de la run a concevoir a ce moment-la
 - Attaque a distance des monstres
 - Mapper : les paliers a poids 0 ne sont pas transmis au BiomeLayersDto
 - (+) Repasse de proprete : un fichier par type, langue des commentaires, noms des tests, migration des gardes vers Guard
