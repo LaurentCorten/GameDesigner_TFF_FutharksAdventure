@@ -5,17 +5,17 @@ namespace FutharksAdventure.Game
 {
     public class MenuPanel : MonoBehaviour
     {
-        public event Action NewRunRequired;
-        public event Action QuitRequired;
+        public event Action NewRunRequested;
+        public event Action QuitRequested;
 
 
         public void Show() => gameObject.SetActive(true);
 
         public void Hide() => gameObject.SetActive(false);
 
-        public void OnNewRunPressed() => NewRunRequired?.Invoke();
+        public void OnNewRunPressed() => NewRunRequested?.Invoke();
 
-        public void OnQuitPressed() => QuitRequired?.Invoke();
+        public void OnQuitPressed() => QuitRequested?.Invoke();
 
     }
 }

@@ -1256,6 +1256,7 @@ GameObject:
   m_Component:
   - component: {fileID: 349279420}
   - component: {fileID: 349279422}
+  - component: {fileID: 349279423}
   m_Layer: 5
   m_Name: HUD
   m_TagString: Untagged
@@ -1291,6 +1292,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 349279419}
   m_CullTransparentMesh: 1
+--- !u!114 &349279423
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 349279419}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a6379726481b754aa2bcd425e066ad7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FutharksAdventure.Game::FutharksAdventure.Game.HudPanel
 --- !u!1 &359374885
 GameObject:
   m_ObjectHideFlags: 0
@@ -1617,6 +1630,9 @@ MonoBehaviour:
   _playerStatsDisplay: {fileID: 2045187338}
   _scoreDisplay: {fileID: 727631363}
   _throwDisplay: {fileID: 857119415}
+  _menuPanel: {fileID: 96285383}
+  _deathPanel: {fileID: 1695751657}
+  _hudPanel: {fileID: 349279423}
   _projectilePrefab: {fileID: 2476535271954818805, guid: 56f8ae1e8c3c6b54fb267d645d48dc43, type: 3}
   _playerConfig: {fileID: 11400000, guid: 871bff2addb61b54eb0f6668663e3930, type: 2}
   _baseLayerConfig: {fileID: 11400000, guid: d884d9d9d95727447bc5286bc096022c, type: 2}

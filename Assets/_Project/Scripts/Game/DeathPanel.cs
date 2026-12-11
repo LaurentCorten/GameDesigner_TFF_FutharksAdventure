@@ -11,15 +11,15 @@ namespace FutharksAdventure.Game
         [SerializeField] private TextMeshProUGUI _floorReachedValue;
         [SerializeField] private TextMeshProUGUI _seedValue;
 
-        public event Action BackToMenuRequired;
+        public event Action BackToMenuRequested;
 
         public void Show() => gameObject.SetActive(true);
 
         public void Hide() => gameObject.SetActive(false);
 
-        public void OnNextPressed() => BackToMenuRequired?.Invoke();
+        public void OnNextPressed() => BackToMenuRequested?.Invoke();
 
-        public void DisplayResult(RunResultDto result)
+        public void FillResultsIn(RunResultDto result)
         {
             _endScoreValue.text = result.Score.ToString();
             _floorReachedValue.text = result.FloorReached.ToString();
