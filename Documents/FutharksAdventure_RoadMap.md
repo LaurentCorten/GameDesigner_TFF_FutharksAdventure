@@ -34,9 +34,10 @@ Legende :
 | 4 | Ennemis | ~15 h | 26/11 - 30/11 [termine] |
 | 5 | Generation | ~12 h | 01/12 - 07/12 [termine] |
 | 6 | RunManager et etages successifs | ~10 h | 08/12 - 09/12  [termine] |
-| 7 | State Machine, mort et score | ~12 h | 10/12 - 11/12 |
-| 8 | Build, debug et equilibrage approximatif | ~10 h | 12/12 |
-| 0.5 | Polish selon priorites | reste (~30 h) | 13/12 - 15/12 |
+| 7 | State Machine, mort et score | ~10 h | 10/12 - 11/12  [termine] |
+| 8 | Build test, debug et equilibrage approximatif | ~2 h | 11/12 [termine] |
+| 9 | Petit polish et première release | ~10 h | 12/12 |
+| 0.5 | Rescope selon priorites | reste (~30 h) | 13/12 - 15/12 |
 
 ---
 
@@ -48,7 +49,7 @@ Legende :
 
 ---
 
-## Phase 2 - Grille, affichage et tour par tour (S1) -> J1
+## Phase 2 - Grille, affichage et tour par tour (S1) -> J1 [termine]
 
 Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui le suit.
 
@@ -97,7 +98,7 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 
 ---
 
-## Phase 3 - Le joueur (S2)
+## Phase 3 - Le joueur (S2) [termine]
 
 ### 3.1 Stats et ressources [termine]
 - [x] Creature : Entity (Core) : PV, PV max, VisionRange, TakeDamage, IsDead (deduit des PV)
@@ -132,9 +133,9 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 
 ---
 
-## Phase 4 - Ennemis
+## Phase 4 - Ennemis [termine]
 
-### 4.1 Decisions
+### 4.1 Decisions [termine]
 - [x] (D) Ordre du tour : action du joueur (couts preleves a l'usage) -> cout du tour -> ennemis dans l'ordre de la liste -> TurnResolved
 - [x] (D) Deroule sequentiel garde pour le proto : un joueur qui fuit n'est plus adjacent quand le monstre joue (resolution simultanee reportee, voir paliers)
 - [x] (D) Les ennemis utilisent les memes GameAction que le joueur (MoveAction, AttackAction, StayAction)
@@ -293,7 +294,7 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 
 ---
 
-## Phase 7 - State Machine, mort et score
+## Phase 7 - State Machine, mort et score [termine]
 
 ### 7.1 Decisions [termine]
 - [x] (D) State Machine generique en C# pur (Core), testee : StateMachine<TState, TTrigger> + interface IState (OnEnter / OnExit) ; etats = classes cote Game
@@ -346,16 +347,22 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 
 ---
 
-## Phase 8 - Build, debug et equilibrage -> PROTO (fin du palier 0)
+## Phase 8 - Build test, debug et equilibrage [termine]
 
-- [ ] Build PC teste (pas seulement l'editeur)
-- [ ] Debug des bloquants
-- [ ] Equilibrage approximatif via les SO (sans items : nourriture et hachettes de depart, PV, VisionRange, densites, stats des monstres)
-- [ ] (V) Criteres du GDD 10.4 valides, hors leaderboard, boss et items
+- [x] Build PC teste (pas seulement l'editeur)
+- [x] Debug des bloquants
+- [x] Equilibrage approximatif via les SO (sans items : nourriture et hachettes de depart, PV, VisionRange, densites, stats des monstres)
+- [x] (V) Criteres du GDD 10.4 valides, hors leaderboard, boss et items
 
 ---
 
-## Palier 0.5 - Polish
+## Phase 9 - Petit polish et première release -> PROTO (fin du palier 0)
+
+- [ ] Repasse de proprete : un fichier par type, langue des commentaires, noms des tests, migration des gardes vers Guard, accentuation des documents, MàJ GDD, ...
+- [ ] Release Proto anticipé
+---
+
+## Palier 0.5 - Descoped features
 
 Etape 1 : evaluer le temps restant, puis classer et implanter les priorites suivantes.
 
@@ -374,7 +381,6 @@ Hors priorites (palier 0.5 jusqu'a nouvel ordre) :
 - Menu pause : etat Pause ; Run -Pause-> Pause et Pause -Resume-> Run sans action sur la run ; Pause -Abandon-> Menu = annulation (aucun resultat ecrit, pas de passage par le DeathState) ; nettoyage de la run a concevoir a ce moment-la
 - Attaque a distance des monstres
 - Mapper : les paliers a poids 0 ne sont pas transmis au BiomeLayersDto
-- (+) Repasse de proprete : un fichier par type, langue des commentaires, noms des tests, migration des gardes vers Guard
 
 ---
 

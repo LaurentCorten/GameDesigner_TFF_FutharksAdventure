@@ -98,6 +98,14 @@ PrefabInstance:
 
 '
       objectReference: {fileID: 0}
+    - target: {fileID: 8614745946570985841, guid: d87b61779d35f494a926a6b843c13016, type: 3}
+      propertyPath: m_Colors.m_NormalColor.a
+      value: 0.019607844
+      objectReference: {fileID: 0}
+    - target: {fileID: 8614745946570985841, guid: d87b61779d35f494a926a6b843c13016, type: 3}
+      propertyPath: m_Colors.m_SelectedColor.a
+      value: 0.019607844
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

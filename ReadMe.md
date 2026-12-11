@@ -47,7 +47,8 @@ The deliverable is twofold:
 | 5 | Procedural generation | ✅ Done |
 | 6 | Run Manager and Floor progression | ✅ Done |
 | 7 | State Machine, death and score | ✅ Done |
-| 8 | Build, debug and balancing -> Palier 0 | ⏳ Next |
+| 8 | Build test, debug and balancing | ✅ Done |
+| 9 | Small polish et first release -> Palier 0 | ⏳ Next |
 | + | Palier 0.5 | 🤞 |
 
 ### Tech & architecture
@@ -123,7 +124,8 @@ Le livrable est double :
 | 5 | Génération procédurale | ✅ Terminé |
 | 6 | Run Manager et étages successifs | ✅ Terminé |
 | 7 | State Machine, mort et score | ✅ Terminé |
-| 8 | Build, debug et équilibrage -> Palier 0 | ⏳ À suivre |
+| 8 | Build test, debug et équilibrage | ✅ Terminé |
+| 9 | Petit polish et première release -> Palier 0 | ⏳ Next |
 | + | Palier 0.5 | 🤞 |
 
 ### Technique et architecture
@@ -151,6 +153,6 @@ Le livrable est double :
 
 ### Crédits et licence
 - Design et code : **Laurent Corten** — [LinkedIn](https://www.linkedin.com/in/laurentcorten/)
-- Assets externes : <nom du pack, auteur, licence> *(à compléter)*
+- Assets externes : <nom du pack, auteur, licence> *(à venir)*
 
 © 2026 Laurent Corten. Tous droits réservés.
