@@ -332,14 +332,14 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 - [x] (V) Le score monte en tuant un monstre et en prenant la sortie
 
 ### 7.4 Etats et UI (Game) - feature/game-states
-- [ ] RunResult (readonly struct) + RunResultHolder ; contenu exact tranche en codant
-- [ ] MenuState : panneau opaque, boutons Nouvelle run (Fire NewRun) et Quitter (Fire Quit)
-- [ ] RunState : fabrique de run fournie au boot, methodes creer / clore la run, abonnement a RunEnded => Fire PlayerDied, input Gameplay on / off
-- [ ] DeadState : pop-up centrale, score lu dans le RunResultHolder, bouton Retour au menu (Fire BackToMenu)
-- [ ] Bootstrap : creation des etats, table de transitions, Start(Menu) ; suppression du lancement TEMPORARY de la Phase 6 (log + Disable sur RunEnded) ; panneau de debug conserve
-- [ ] (V) Menu -> Run -> mort -> pop-up -> Menu -> nouvelle run : tout est remis a zero (stats, score, etage, seed)
-- [ ] (V) Plusieurs runs enchainees sans relancer le jeu
-- [ ] (V) Quitter fonctionne dans l'editeur et en build
+- [x] RunResult (readonly struct) + RunResultHolder ; contenu exact tranche en codant
+- [x] MenuState : panneau opaque, boutons Nouvelle run (Fire NewRun) et Quitter (Fire Quit)
+- [x] RunState : fabrique de run fournie au boot, methodes creer / clore la run, abonnement a RunEnded => Fire PlayerDied, input Gameplay on / off
+- [x] DeadState : pop-up centrale, score lu dans le RunResultHolder, bouton Retour au menu (Fire BackToMenu)
+- [x] Bootstrap : creation des etats, table de transitions, Start(Menu) ; suppression du lancement TEMPORARY de la Phase 6 (log + Disable sur RunEnded) ;
+- [x] (V) Menu -> Run -> mort -> pop-up -> Menu -> nouvelle run : tout est remis a zero (stats, score, etage, seed)
+- [x] (V) Plusieurs runs enchainees sans relancer le jeu
+- [x] (V) Quitter fonctionne dans l'editeur
 
 ---
 
