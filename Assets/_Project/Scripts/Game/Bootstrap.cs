@@ -76,8 +76,6 @@ namespace FutharksAdventure.Game
             RunResultHolder runResultHolder = new();
             StateMachine<IState, GameTrigger> stateMachine = new();
 
-            PickRunSeedIfNeeded();
-
             Action quitGame = () =>
             {
                 #if UNITY_EDITOR
@@ -104,8 +102,8 @@ namespace FutharksAdventure.Game
                     _startingFloor
                     );
 
-            RunState runState = new RunState(_hudPanel, _inputController, fireTrigger, instantiateRunManager);
             MenuState menuState = new MenuState(_menuPanel, quitGame, fireTrigger);
+            RunState runState = new RunState(_hudPanel, _inputController, fireTrigger, instantiateRunManager);
             DeathState deathState = new DeathState(_deathPanel, runResultHolder, fireTrigger);
 
             stateMachine.In(menuState)
@@ -125,17 +123,6 @@ namespace FutharksAdventure.Game
         {
             _inputController?.Disable();
             _inputMap?.Dispose();
-        }
-
-
-        // --- Private Methods ---
-        private void PickRunSeedIfNeeded()
-        {
-            if (_forcedRunSeed == 0)
-            {
-                System.Random random = new System.Random();
-                _forcedRunSeed = random.Next(1, int.MaxValue); 
-            }
         }
     }
 }

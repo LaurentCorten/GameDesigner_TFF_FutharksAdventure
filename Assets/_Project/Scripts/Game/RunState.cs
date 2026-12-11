@@ -9,7 +9,7 @@ namespace FutharksAdventure.Game
         private readonly HudPanel _hudPanel;
         private readonly InputController _inputController;
         private readonly Action<GameTrigger> _fireTrigger;
-        private readonly Func<RunManager> _instantiateRunManager;
+        private readonly Func<RunManager> InstantiateRunManager;
 
 
         // --- Ctor ---
@@ -23,7 +23,7 @@ namespace FutharksAdventure.Game
             _hudPanel = hudPanel;
             _inputController = inputController;
             _fireTrigger = fireTrigger;
-            _instantiateRunManager = instantiateRunManager;
+            InstantiateRunManager = instantiateRunManager;
         }
 
         // --- public Methods ---
@@ -41,7 +41,7 @@ namespace FutharksAdventure.Game
 
         public void CreateRun() 
         {
-            RunManager runManager = _instantiateRunManager();
+            RunManager runManager = InstantiateRunManager();
             runManager.RunEnded += OnRunEnded;
             runManager.StartRun();
         }

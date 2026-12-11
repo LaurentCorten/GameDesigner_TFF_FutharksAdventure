@@ -47,7 +47,7 @@ namespace FutharksAdventure.Game
 
 
         // --- Ctor ---
-        public RunManager(CinemachineCamera cinemachineCamera, GridView gridView, OccupancyView occupancyView, PlayerStatsDisplay playerStatsDisplay, ScoreDisplay scoreDisplay, ThrowDisplay throwDisplay, Projectile projectilePrefab, PlayerConfig playerConfig, BaseLayerConfig baseLayerConfig, BiomeLayersConfig biomeLayersConfig, InputController inputController, RunResultHolder runResultHolder, int runSeed, int startingFloor = 1)
+        public RunManager(CinemachineCamera cinemachineCamera, GridView gridView, OccupancyView occupancyView, PlayerStatsDisplay playerStatsDisplay, ScoreDisplay scoreDisplay, ThrowDisplay throwDisplay, Projectile projectilePrefab, PlayerConfig playerConfig, BaseLayerConfig baseLayerConfig, BiomeLayersConfig biomeLayersConfig, InputController inputController, RunResultHolder runResultHolder, int forcedRunSeed, int startingFloor)
         {
             GameGuard.NotNull(cinemachineCamera, nameof(cinemachineCamera));
             GameGuard.NotNull(gridView, nameof(gridView));
@@ -61,7 +61,7 @@ namespace FutharksAdventure.Game
             GameGuard.NotNull(biomeLayersConfig, nameof(biomeLayersConfig));
             GameGuard.NotNull(inputController, nameof(inputController));
             GameGuard.NotNull(runResultHolder, nameof(runResultHolder));
-            if (1 > startingFloor) throw new ArgumentOutOfRangeException(nameof(startingFloor), "L'étage de départ, si fourni, doit être strictement plus grand que 0 !");
+            if (0 > startingFloor) throw new ArgumentOutOfRangeException(nameof(startingFloor), "L'étage de départ doit être plus grand ou égal à 0 !");
 
             _cinemachineCamera = cinemachineCamera;
             _gridView = gridView;
@@ -75,7 +75,7 @@ namespace FutharksAdventure.Game
             _biomeLayersConfig = biomeLayersConfig;
             _inputController = inputController;
             _runResultHolder = runResultHolder;
-            _runSeed = runSeed;
+            _forcedRunSeed = forcedRunSeed;
             _startingFloor = startingFloor;
         }
 
@@ -91,6 +91,8 @@ namespace FutharksAdventure.Game
             _playerStatsDisplay.Init(_eventBus, _player);
             _throwDisplay.Init(_projectilePrefab, _eventBus, _gridView);
 
+            SetRunSeed();
+            SetFloorNumber();
             SubscribeToRunEvents();
             BuildFloor();
         }
@@ -133,12 +135,24 @@ namespace FutharksAdventure.Game
             _eventBus.Subscribe<TurnResolved>(OnTurnResolved);
         }
 
-        private void PickRunSeedIfNeeded()
+        private void SetRunSeed()
         {
             if (_forcedRunSeed == 0)
             {
                 System.Random random = new System.Random();
                 _runSeed = random.Next(1, int.MaxValue);
+            } else {
+                _runSeed = _forcedRunSeed;
+            }
+        }
+
+        private void SetFloorNumber()
+        {
+            if (_forcedRunSeed == 0)
+            {
+                _floorNumber = 1;
+            } else {
+                _floorNumber = _startingFloor;
             }
         }
 
