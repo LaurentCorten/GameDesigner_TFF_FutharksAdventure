@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace FutharksAdventure.Game
 {
-    public class ThrowDisplay : MonoBehaviour
+    public class ThrowView : MonoBehaviour
     {
         private Projectile _projectilePrefab;
         private EventBus _eventBus;

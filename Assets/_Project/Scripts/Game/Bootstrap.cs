@@ -22,7 +22,7 @@ namespace FutharksAdventure.Game
         [SerializeField] private OccupancyView _occupancyView;
         [SerializeField] private PlayerStatsDisplay _playerStatsDisplay;
         [SerializeField] private ScoreDisplay _scoreDisplay;
-        [SerializeField] private ThrowDisplay _throwDisplay;
+        [SerializeField] private ThrowView _throwDisplay;
         [SerializeField] private MenuPanel _menuPanel;
         [SerializeField] private DeathPanel _deathPanel;
         [SerializeField] private HudPanel _hudPanel;

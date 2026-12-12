@@ -15,7 +15,7 @@ namespace FutharksAdventure.Game
         private readonly OccupancyView _occupancyView;
         private readonly PlayerStatsDisplay _playerStatsDisplay;
         private readonly ScoreDisplay _scoreDisplay;
-        private readonly ThrowDisplay _throwDisplay;
+        private readonly ThrowView _throwDisplay;
         private readonly Projectile _projectilePrefab;
         private readonly PlayerConfig _playerConfig;
         private readonly BaseLayerConfig _baseLayerConfig;
@@ -47,7 +47,7 @@ namespace FutharksAdventure.Game
 
 
         // --- Ctor ---
-        public RunManager(CinemachineCamera cinemachineCamera, GridView gridView, OccupancyView occupancyView, PlayerStatsDisplay playerStatsDisplay, ScoreDisplay scoreDisplay, ThrowDisplay throwDisplay, Projectile projectilePrefab, PlayerConfig playerConfig, BaseLayerConfig baseLayerConfig, BiomeLayersConfig biomeLayersConfig, InputController inputController, RunResultHolder runResultHolder, int forcedRunSeed, int startingFloor)
+        public RunManager(CinemachineCamera cinemachineCamera, GridView gridView, OccupancyView occupancyView, PlayerStatsDisplay playerStatsDisplay, ScoreDisplay scoreDisplay, ThrowView throwDisplay, Projectile projectilePrefab, PlayerConfig playerConfig, BaseLayerConfig baseLayerConfig, BiomeLayersConfig biomeLayersConfig, InputController inputController, RunResultHolder runResultHolder, int forcedRunSeed, int startingFloor)
         {
             GameGuard.NotNull(cinemachineCamera, nameof(cinemachineCamera));
             GameGuard.NotNull(gridView, nameof(gridView));
