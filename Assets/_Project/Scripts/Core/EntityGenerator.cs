@@ -51,7 +51,7 @@ namespace FutharksAdventure.Core
             Guard.NotNull(player, nameof(player));
 
             List<EnemyBrain> enemyBrains = new();
-            
+
             // 1 - Extraire et traiter les données
             ComputeData(out List<GridPosition> validPositions, out int nbEnemies, out Dictionary<int, List<EnemyDto>> enemyTierList);
             validPositions.Shuffle(_random);
@@ -127,16 +127,16 @@ namespace FutharksAdventure.Core
                 nbEnemies = 1;
 
             // 1.4 - Faire un dictionnaire des ennemis par tier pour cet étage
-            foreach( (int tier, int weight) kvp in _biomeLayersDto.TiersWeight)
+            foreach ((int tier, int weight) kvp in _biomeLayersDto.TiersWeight)
             {
                 enemyTierList.Add(kvp.tier, new List<EnemyDto>());
             }
-            
+
             foreach (EnemyDto enemyType in _biomeLayersDto.EnemyPool)
             {
                 if (enemyTierList.ContainsKey(enemyType.DifficultyTier))
                 {
-                    enemyTierList[enemyType.DifficultyTier].Add(enemyType); 
+                    enemyTierList[enemyType.DifficultyTier].Add(enemyType);
                 }
             }
         }

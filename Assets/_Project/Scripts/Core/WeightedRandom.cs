@@ -17,8 +17,8 @@ namespace FutharksAdventure.Core
         /// <exception cref="ArgumentOutOfRangeException">Si un poids est négatif.</exception>
         public static bool TryPick<T>(IReadOnlyList<(T Item, int Weight)> options, Random random, out T result)
         {
-            if (options is null) throw new ArgumentNullException(nameof(options));
-            if (random is null) throw new ArgumentNullException(nameof(random));
+            Guard.NotNull(options, nameof(options));
+            Guard.NotNull(random, nameof(random));
 
             // 1. Vérifier les poids et calculer le total
             int total = 0;

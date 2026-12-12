@@ -1,8 +1,3 @@
-
-
-
-using System;
-
 namespace FutharksAdventure.Core
 {
     public class IntentResolver
@@ -33,7 +28,7 @@ namespace FutharksAdventure.Core
             GridPosition targetPosition = creature.Position + direction.ToGridOffset();
             Entity occupant = _occupancyMap.GetEntity(targetPosition);
 
-            if(occupant is null)
+            if (occupant is null)
                 return new MoveAction(creature, creature.Position, targetPosition, _grid, _occupancyMap);
 
             if (occupant is Creature target)

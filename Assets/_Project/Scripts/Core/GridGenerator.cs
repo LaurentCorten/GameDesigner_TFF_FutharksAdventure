@@ -22,17 +22,17 @@ namespace FutharksAdventure.Core
 
             do
             {
-            floorGrid = new FloorGrid(gridGeneratorData.FloorGridLength, gridGeneratorData.FloorGridLength);
+                floorGrid = new FloorGrid(gridGeneratorData.FloorGridLength, gridGeneratorData.FloorGridLength);
 
-            SetBaseLayer(floorGrid, gridGeneratorData);
+                SetBaseLayer(floorGrid, gridGeneratorData);
 
-            roomsData = PickRoomSizes(baseLayerDto, random, gridGeneratorData.RoomCentres);
+                roomsData = PickRoomSizes(baseLayerDto, random, gridGeneratorData.RoomCentres);
 
-            floorData = new FloorData(floorGrid, roomsData);
+                floorData = new FloorData(floorGrid, roomsData);
 
-            CarveRooms(floorData);
+                CarveRooms(floorData);
 
-            SetWalls(floorGrid);
+                SetWalls(floorGrid);
                 hasEntryExitBeenFound = TryPickEntryAndExitTiles(floorGrid, roomsData, baseLayerDto.DistanceMinEntryExit, random);
                 generationAttempt++;
 
@@ -47,7 +47,7 @@ namespace FutharksAdventure.Core
         internal static GridGeneratorData ComputeData(BaseLayerDto baseLayerDto)
         {
             int gridLength = baseLayerDto.MaxRoomSize * baseLayerDto.NbRoomsInLength + 2;
-            List<GridPosition> roomCentres = new(baseLayerDto.NbRoomsInLength*baseLayerDto.NbRoomsInLength);
+            List<GridPosition> roomCentres = new(baseLayerDto.NbRoomsInLength * baseLayerDto.NbRoomsInLength);
             GridPosition roomCentresMinMax = new GridPosition(
                 1 + baseLayerDto.MaxRoomSize / 2,
                 1 + baseLayerDto.MaxRoomSize / 2 + (baseLayerDto.NbRoomsInLength - 1) * baseLayerDto.MaxRoomSize
@@ -98,9 +98,9 @@ namespace FutharksAdventure.Core
 
                 if (baseLayerDto.MaxNb1x1 > nb1x1)
                 {
-                    WeightedRandom.TryPick(new List<(bool, int)> { (true, baseLayerDto.ChancesOf1x1), (false, 100 - baseLayerDto.ChancesOf1x1) }, random, out is1x1); 
+                    WeightedRandom.TryPick(new List<(bool, int)> { (true, baseLayerDto.ChancesOf1x1), (false, 100 - baseLayerDto.ChancesOf1x1) }, random, out is1x1);
                 }
-                
+
                 if (!is1x1)
                 {
                     int width = possibleValues[random.Next(0, possibleValues.Count)];
@@ -132,7 +132,7 @@ namespace FutharksAdventure.Core
             for (int x = 0; x < floorGrid.Width; x++)
                 for (int y = 0; y < floorGrid.Height; y++)
                 {
-                    if(TileType.Empty == floorGrid.GetTileType(new GridPosition(x,y)))
+                    if (TileType.Empty == floorGrid.GetTileType(new GridPosition(x, y)))
                     {
                         if (
                             TileType.Floor == floorGrid.GetTileType(new GridPosition(x - 1, y - 1)) ||
@@ -154,12 +154,12 @@ namespace FutharksAdventure.Core
             Guard.NotNull(random, nameof(random));
 
             List<RoomData> shuffledRooms = roomsData.ToList();
-            
+
             // 1 - Mélanger les pièces
             shuffledRooms.Shuffle(random);
 
             // 2 - Pour chaque pièce, prendre les cases éligibles et les mélanger
-            for(int i = 0; i < shuffledRooms.Count - 1; i++)
+            for (int i = 0; i < shuffledRooms.Count - 1; i++)
             {
                 RoomData entryRoom = shuffledRooms[i];
                 List<GridPosition> possibleEntries = new();
@@ -198,7 +198,7 @@ namespace FutharksAdventure.Core
                                 return true;
                             }
                         }
-                    } 
+                    }
                 }
             }
 

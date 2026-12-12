@@ -8,8 +8,8 @@ namespace FutharksAdventure.Game
     public class RunManager
     {
         // --- Private Fields ---
-           
-            // --- Recieved ---
+
+        // --- Recieved ---
         private readonly CinemachineCamera _cinemachineCamera;
         private readonly GridView _gridView;
         private readonly OccupancyView _occupancyView;
@@ -25,7 +25,7 @@ namespace FutharksAdventure.Game
         private readonly int _forcedRunSeed;
         private readonly int _startingFloor;
 
-            // --- Generated ---
+        // --- Generated ---
         private int _floorNumber;
         private int _floorSeed;
         private int _runSeed;
@@ -140,7 +140,9 @@ namespace FutharksAdventure.Game
             {
                 System.Random random = new System.Random();
                 _runSeed = random.Next(1, int.MaxValue);
-            } else {
+            }
+            else
+            {
                 _runSeed = _forcedRunSeed;
             }
         }
@@ -150,12 +152,14 @@ namespace FutharksAdventure.Game
             if (_startingFloor == 0)
             {
                 _floorNumber = 1;
-            } else {
+            }
+            else
+            {
                 _floorNumber = _startingFloor;
             }
         }
 
-            // --- CallBacks ---
+        // --- CallBacks ---
         private void OnTurnResolved(TurnResolved evt)
         {
             if (_player.IsDead)

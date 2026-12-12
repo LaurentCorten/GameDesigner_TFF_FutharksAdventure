@@ -14,10 +14,10 @@ namespace FutharksAdventure.Core
         public int Height { get; }
 
 
-        public FloorGrid (int width, int height)
+        public FloorGrid(int width, int height)
         {
-            if (width <= 0) throw new ArgumentOutOfRangeException (nameof(width));
-            if (height <= 0) throw new ArgumentOutOfRangeException (nameof(height));
+            if (width <= 0) throw new ArgumentOutOfRangeException(nameof(width));
+            if (height <= 0) throw new ArgumentOutOfRangeException(nameof(height));
 
             Width = width;
             Height = height;
@@ -43,13 +43,13 @@ namespace FutharksAdventure.Core
                 throw new ArgumentException("Entrée et sortie ne peuvent être placée via cette méthode, il faut passer SetEntryAndExit()", nameof(type));
             if (!IsInGrid(pos))
                 throw new ArgumentOutOfRangeException(nameof(pos));
-            if(TileType.Entry == GetTileType(pos) || TileType.Exit == GetTileType(pos))
+            if (TileType.Entry == GetTileType(pos) || TileType.Exit == GetTileType(pos))
                 throw new InvalidOperationException("Il est interdit de modifier le type des cases d'entrée et de sortie");
 
 
             _tiles[pos.X, pos.Y] = type;
         }
-        
+
         public TileType GetTileType(GridPosition pos)
         {
             if (!IsInGrid(pos))
@@ -57,7 +57,7 @@ namespace FutharksAdventure.Core
 
             return _tiles[pos.X, pos.Y];
         }
-        
+
         internal void SetEntryAndExit(GridPosition entryPosition, GridPosition exitPosition)
         {
             if (_entryPosition is not null && _exitPosition is not null)
@@ -82,7 +82,7 @@ namespace FutharksAdventure.Core
             _tiles[exitPosition.X, exitPosition.Y] = TileType.Exit;
             _exitPosition = exitPosition;
         }
-        
+
         public GridPosition GetEntryPosition()
         {
             if (_entryPosition is null)
@@ -90,7 +90,7 @@ namespace FutharksAdventure.Core
 
             return (GridPosition)_entryPosition;
         }
-        
+
         public GridPosition GetExitPosition()
         {
             if (_exitPosition is null)
@@ -98,10 +98,10 @@ namespace FutharksAdventure.Core
 
             return (GridPosition)_exitPosition;
         }
-        
+
         public bool IsInGrid(GridPosition pos)
         {
-            return pos.X >= 0 && pos.X < Width && pos.Y >= 0 && pos.Y < Height; 
+            return pos.X >= 0 && pos.X < Width && pos.Y >= 0 && pos.Y < Height;
         }
 
         public bool IsWalkable(GridPosition pos)

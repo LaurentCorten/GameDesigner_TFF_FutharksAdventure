@@ -1,5 +1,3 @@
-using UnityEngine;
-
 namespace FutharksAdventure.Game
 {
     public enum GameTrigger

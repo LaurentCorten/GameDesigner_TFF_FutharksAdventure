@@ -12,8 +12,8 @@ namespace FutharksAdventure.Core
 
         public Player(int maxHealth, int food, int hatchets, int visionRange, int atkDmg) : base(maxHealth, visionRange, atkDmg)
         {
-            if(food < 0) throw new ArgumentOutOfRangeException(nameof(food));
-            if(hatchets < 0) throw new ArgumentOutOfRangeException(nameof(hatchets));
+            if (food < 0) throw new ArgumentOutOfRangeException(nameof(food));
+            if (hatchets < 0) throw new ArgumentOutOfRangeException(nameof(hatchets));
 
             Food = food;
             Hatchets = hatchets;
@@ -21,8 +21,8 @@ namespace FutharksAdventure.Core
 
         public bool TryConsumeFood()
         {
-            if(Food <= 0) return false;
-            
+            if (Food <= 0) return false;
+
             Food--;
             return true;
         }

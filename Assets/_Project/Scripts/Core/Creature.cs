@@ -6,7 +6,7 @@ namespace FutharksAdventure.Core
     public abstract class Creature : Entity
     {
 
-        public int MaxHealth {  get; }
+        public int MaxHealth { get; }
         public int CurrentHealth { get; private set; }
         public int AttackDamage { get; private set; }
         public int VisionRange { get; }
@@ -14,7 +14,7 @@ namespace FutharksAdventure.Core
 
         public Creature(int maxHealth, int visionRange, int atkDmg)
         {
-            if(maxHealth <= 0) throw new ArgumentOutOfRangeException(nameof(maxHealth));
+            if (maxHealth <= 0) throw new ArgumentOutOfRangeException(nameof(maxHealth));
             if (visionRange <= 0) throw new ArgumentOutOfRangeException(nameof(visionRange));
             if (atkDmg < 0) throw new ArgumentOutOfRangeException(nameof(atkDmg));
 
@@ -27,9 +27,9 @@ namespace FutharksAdventure.Core
 
         public void TakeDamage(int amount)
         {
-            if(amount < 0) throw new ArgumentOutOfRangeException(nameof(amount));
+            if (amount < 0) throw new ArgumentOutOfRangeException(nameof(amount));
 
-            if(CurrentHealth <= amount)
+            if (CurrentHealth <= amount)
             {
                 CurrentHealth = 0;
                 IsDead = true;

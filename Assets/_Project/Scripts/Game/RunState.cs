@@ -39,7 +39,7 @@ namespace FutharksAdventure.Game
             _hudPanel.Hide();
         }
 
-        public void CreateRun() 
+        public void CreateRun()
         {
             RunManager runManager = InstantiateRunManager();
             runManager.RunEnded += OnRunEnded;

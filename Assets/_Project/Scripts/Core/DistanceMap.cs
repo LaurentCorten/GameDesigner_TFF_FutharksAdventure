@@ -14,7 +14,7 @@ namespace FutharksAdventure.Core
 
         internal DistanceMap(int[,] distances)
         {
-            if (distances is null) throw new ArgumentNullException(nameof(distances));
+            Guard.NotNull(distances, nameof(distances));
 
             _distances = distances;
             _mapWidth = _distances.GetLength(0);
@@ -28,7 +28,7 @@ namespace FutharksAdventure.Core
         /// <exception cref="ArgumentException">Si la cible n'est pas praticable.</exception>
         public static DistanceMap Bake(FloorGrid grid, GridPosition target)
         {
-            if (grid is null) throw new ArgumentNullException(nameof(grid));
+            Guard.NotNull(grid, nameof(grid));
             if (!grid.IsWalkable(target))
                 throw new ArgumentException("La cible doit être sur une case praticable", nameof(target));
 
@@ -72,7 +72,7 @@ namespace FutharksAdventure.Core
         public int GetTileValue(GridPosition fromPosition)
         {
             if (!IsInMap(fromPosition)) throw new ArgumentOutOfRangeException(nameof(fromPosition));
-            
+
             return _distances[fromPosition.X, fromPosition.Y];
         }
 
@@ -82,9 +82,9 @@ namespace FutharksAdventure.Core
             if (_distances[moverPosition.X, moverPosition.Y] <= 0) throw new ArgumentException(nameof(moverPosition));
 
             int current = _distances[moverPosition.X, moverPosition.Y];
-            List<(Direction, int)> directionsAndValues= new(5) {(Direction.None, current)};
+            List<(Direction, int)> directionsAndValues = new(5) { (Direction.None, current) };
 
-            foreach(Direction dir in DirectionExtensions.AllCardinals)
+            foreach (Direction dir in DirectionExtensions.AllCardinals)
             {
                 int neighborDistance = GetTileValue(moverPosition + dir.ToGridOffset());
 

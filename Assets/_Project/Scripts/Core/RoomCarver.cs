@@ -21,7 +21,7 @@ namespace FutharksAdventure.Core
             for (int x = minX; x <= maxX; x++)
                 for (int y = minY; y <= maxY; y++)
                 {
-                        grid.SetTileType(new GridPosition(x, y), TileType.Floor);
+                    grid.SetTileType(new GridPosition(x, y), TileType.Floor);
                 }
         }
     }

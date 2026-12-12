@@ -35,7 +35,7 @@ namespace FutharksAdventure.Game
         [SerializeField] private BaseLayerConfig _baseLayerConfig;
         [SerializeField] private BiomeLayersConfig _biomeLayersConfig;
 
-        [Header("TEMPORARY DEBUG")]
+        [Header("DEBUG")]
         [SerializeField] private int _forcedRunSeed = 0;
         [SerializeField, Min(0)] private int _startingFloor = 0;
 
@@ -53,7 +53,7 @@ namespace FutharksAdventure.Game
             GameGuard.NotNull(_hudPanel, nameof(_hudPanel));
 
             GameGuard.NotNull(_projectilePrefab, nameof(_projectilePrefab));
-            
+
             GameGuard.NotNull(_playerConfig, nameof(_playerConfig));
             GameGuard.NotNull(_baseLayerConfig, nameof(_baseLayerConfig));
             GameGuard.NotNull(_biomeLayersConfig, nameof(_biomeLayersConfig));
@@ -78,16 +78,16 @@ namespace FutharksAdventure.Game
 
             Action quitGame = () =>
             {
-                #if UNITY_EDITOR
+#if UNITY_EDITOR
                 EditorApplication.ExitPlaymode();
-                #endif
+#endif
                 Application.Quit();
             };
 
-            Action<GameTrigger> fireTrigger = 
+            Action<GameTrigger> fireTrigger =
                 gameTrigger => stateMachine.Fire(gameTrigger);
 
-            Func<RunManager> instantiateRunManager = () => 
+            Func<RunManager> instantiateRunManager = () =>
                 new RunManager(
                     _cinemachineCamera,
                     _gridView, _occupancyView,
@@ -95,10 +95,10 @@ namespace FutharksAdventure.Game
                     _scoreDisplay, _throwDisplay,
                     _projectilePrefab, _playerConfig,
                     _baseLayerConfig,
-                    _biomeLayersConfig, 
-                    _inputController, 
-                    runResultHolder, 
-                    _forcedRunSeed, 
+                    _biomeLayersConfig,
+                    _inputController,
+                    runResultHolder,
+                    _forcedRunSeed,
                     _startingFloor
                     );
 

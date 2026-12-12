@@ -48,7 +48,7 @@ The deliverable is twofold:
 | 6 | Run Manager and Floor progression | ✅ Done |
 | 7 | State Machine, death and score | ✅ Done |
 | 8 | Build test, debug and balancing | ✅ Done |
-| 9 | Small polish et first release -> Palier 0 | ⏳ Next |
+| 9 | Small polish and first release -> Palier 0 | ⏳ Next |
 | + | Palier 0.5 | 🤞 |
 
 ### Tech & architecture
@@ -125,7 +125,7 @@ Le livrable est double :
 | 6 | Run Manager et étages successifs | ✅ Terminé |
 | 7 | State Machine, mort et score | ✅ Terminé |
 | 8 | Build test, debug et équilibrage | ✅ Terminé |
-| 9 | Petit polish et première release -> Palier 0 | ⏳ Next |
+| 9 | Petit polish et première release -> Palier 0 | ⏳ À suivre |
 | + | Palier 0.5 | 🤞 |
 
 ### Technique et architecture

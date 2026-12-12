@@ -36,17 +36,17 @@ namespace FutharksAdventure.Core
             // Des potentiels on extrait celui ou ceux les plus proches
             int distance = int.MaxValue;
             List<Creature> closestTargets = new List<Creature>();
-            foreach(KeyValuePair<Creature,int> kvp in _accessibleTargets)
+            foreach (KeyValuePair<Creature, int> kvp in _accessibleTargets)
             {
                 if (kvp.Value > distance)
                     continue;
 
-                if(kvp.Value < distance)
+                if (kvp.Value < distance)
                 {
                     closestTargets.Clear();
                     distance = kvp.Value;
                 }
-                
+
                 closestTargets.Add(kvp.Key);
             }
 
@@ -93,7 +93,7 @@ namespace FutharksAdventure.Core
             GridPosition checkedPosition = thrower.Position;
             bool keepGoing = true;
 
-            while(keepGoing)
+            while (keepGoing)
             {
                 checkedPosition += direction.ToGridOffset();
                 int distance = CheckDistance(checkedPosition, thrower.Position);

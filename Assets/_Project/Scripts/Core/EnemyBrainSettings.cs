@@ -8,13 +8,13 @@ namespace FutharksAdventure.Core
         private const int MIN_PROBABILITY = 0;
         private const int MAX_PROBABILITY = 100;
 
-        public int StrollForwardProbability {get;}
-        public int StrollEachSideProbability {get;}
-        public int StrollBackwardProbability {get;}
-        public int StrollStayProbability {get;}
-        public int ChaseCloserProbability {get;}
-        public int ChaseStayProbability {get;}
-        public int ChaseFurtherProbability { get;}
+        public int StrollForwardProbability { get; }
+        public int StrollEachSideProbability { get; }
+        public int StrollBackwardProbability { get; }
+        public int StrollStayProbability { get; }
+        public int ChaseCloserProbability { get; }
+        public int ChaseStayProbability { get; }
+        public int ChaseFurtherProbability { get; }
 
         public EnemyBrainSettings(int strollForward, int strollEachSide, int strollBackward, int strollStay, int chaseCloser, int chaseStay, int chaseFurther)
         {

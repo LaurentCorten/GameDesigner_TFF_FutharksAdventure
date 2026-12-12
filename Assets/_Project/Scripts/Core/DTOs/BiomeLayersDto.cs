@@ -43,7 +43,6 @@ namespace FutharksAdventure.Core
             if (0 == tiersWeight.Count)
                 throw new ArgumentException("Il faut au moins 1 palier dans la liste", nameof(tiersWeight));
 
-            // Paliers disponibles dans le pool, rangés une seule fois.
             HashSet<int> availableTiers = new();
             foreach (EnemyDto enemy in enemyPool)
                 availableTiers.Add(enemy.DifficultyTier);

@@ -37,7 +37,7 @@ Legende :
 | 7 | State Machine, mort et score | ~10 h | 10/12 - 11/12  [termine] |
 | 8 | Build test, debug et equilibrage approximatif | ~2 h | 11/12 [termine] |
 | 9 | Petit polish et première release | ~10 h | 12/12 |
-| 0.5 | Rescope selon priorites | reste (~30 h) | 13/12 - 15/12 |
+| + | Rescope des éléments du palier 0.5 selon les priorites | reste (~30 h) | 13/12 - 15/12 |
 
 ---
 
@@ -358,8 +358,9 @@ Objectif : un carre qui se deplace sur une grille, un tour a la fois, camera qui
 
 ## Phase 9 - Petit polish et première release -> PROTO (fin du palier 0)
 
-- [ ] Repasse de proprete : un fichier par type, langue des commentaires, noms des tests, migration des gardes vers Guard, accentuation des documents, MàJ GDD, ...
-- [ ] Release Proto anticipé
+- [ ] Repasse de proprete : TEMPORARY, gardes, using, documentation du code, accents dans la roadmap, repasse du GDD, ReadMe
+- [ ] Merge dev → main et Release GitHub
+
 ---
 
 ## Palier 0.5 - Descoped features

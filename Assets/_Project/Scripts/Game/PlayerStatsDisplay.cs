@@ -30,7 +30,7 @@ namespace FutharksAdventure.Game
 
             _player = player;
             _eventBus = eventBus;
-            
+
             _eventBus.Subscribe<TurnResolved>(OnTurnResolved);
 
             UpdatePlayerStatsDisplay();

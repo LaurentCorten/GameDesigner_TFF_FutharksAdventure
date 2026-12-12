@@ -14,9 +14,9 @@ namespace FutharksAdventure.Core
 
         public AttackAction(DamageHandler damageHandler, Creature attackingCreature, Creature targetCreature, GridPosition fromPosition, GridPosition toPosition)
         {
-            if (attackingCreature is null) throw new ArgumentNullException(nameof(attackingCreature));
-            if (targetCreature is null) throw new ArgumentNullException(nameof(targetCreature));
-            if (damageHandler is null) throw new ArgumentNullException(nameof(damageHandler));
+            Guard.NotNull(attackingCreature, nameof(attackingCreature));
+            Guard.NotNull(targetCreature, nameof(targetCreature));
+            Guard.NotNull(damageHandler, nameof(damageHandler));
 
             _damageHandler = damageHandler;
             _attackingCreature = attackingCreature;
@@ -41,7 +41,7 @@ namespace FutharksAdventure.Core
         {
             if (_targetCreature.IsDead)
                 throw new InvalidOperationException("La cible est déjà morte, l'attaque n'aurait pas du pouvoir être relancée !");
-            
+
             int damage = _attackingCreature.AttackDamage; //TEMPORARY -> sera modulé par la def plus tard
             _damageHandler.ApplyDamage(_targetCreature, damage);
         }

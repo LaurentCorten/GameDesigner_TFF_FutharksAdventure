@@ -1,6 +1,6 @@
-using System;
-using NUnit.Framework;
 using FutharksAdventure.Core;
+using NUnit.Framework;
+using System;
 
 namespace FutharksAdventure.Tests
 {

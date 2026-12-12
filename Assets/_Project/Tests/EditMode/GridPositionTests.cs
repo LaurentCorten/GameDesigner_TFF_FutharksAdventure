@@ -1,5 +1,5 @@
-using NUnit.Framework;
 using FutharksAdventure.Core;
+using NUnit.Framework;
 using System.Collections.Generic;
 
 
@@ -20,10 +20,10 @@ namespace FutharksAdventure.Tests
             // Assert
             Assert.AreEqual(new GridPosition(2, 2), sumPos);
         }
-    
 
-        [TestCase(1,2,1,2,true)]
-        [TestCase(1,2,1,3,false)]
+
+        [TestCase(1, 2, 1, 2, true)]
+        [TestCase(1, 2, 1, 3, false)]
         public void Compare_TwoEqualPosition_ReturnsEqualsTrue(int x1, int y1, int x2, int y2, bool expected)
         {
             // Arrange

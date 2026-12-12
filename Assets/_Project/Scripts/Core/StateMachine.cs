@@ -50,7 +50,7 @@ namespace FutharksAdventure.Core
         public OnRoot In(TState sourceState)
         {
             Guard.NotNull(sourceState, nameof(sourceState));
-            return new OnRoot(sourceState, this); 
+            return new OnRoot(sourceState, this);
         }
 
         public class OnRoot
@@ -69,7 +69,7 @@ namespace FutharksAdventure.Core
 
             public GotoRoot On(TTrigger trigger)
             {
-                return new GotoRoot(trigger, _sourceState, _stateMachine); 
+                return new GotoRoot(trigger, _sourceState, _stateMachine);
             }
         }
 
@@ -95,7 +95,7 @@ namespace FutharksAdventure.Core
 
                 Arrival arrival = new Arrival(nextState);
                 _stateMachine._transitions.Add((_sourceState, _trigger), arrival);
-                return new ExecuteRoot(arrival); 
+                return new ExecuteRoot(arrival);
             }
         }
 
@@ -123,7 +123,7 @@ namespace FutharksAdventure.Core
             public TState ArrivalState => _arrivalState;
             public Action ArrivalAction { get; private set; }
 
-            public Arrival (TState arrivalState)
+            public Arrival(TState arrivalState)
             {
                 Guard.NotNull(arrivalState, nameof(arrivalState));
                 _arrivalState = arrivalState;

@@ -1,5 +1,5 @@
-﻿using System;
-using FutharksAdventure.Core;
+﻿using FutharksAdventure.Core;
+using System;
 using System.Collections.Generic;
 
 
@@ -7,11 +7,11 @@ namespace FutharksAdventure.Game
 {
     internal static class DataMappers
     {
-        public static PlayerDto ToPlayerDto (this PlayerConfig playerConfig, out EntityView playerPrefab)
+        public static PlayerDto ToPlayerDto(this PlayerConfig playerConfig, out EntityView playerPrefab)
         {
             GameGuard.NotNull(playerConfig, nameof(playerConfig));
             GameGuard.NotNull(playerConfig.PlayerPrefab, nameof(playerConfig.PlayerPrefab));
-            
+
             playerPrefab = playerConfig.PlayerPrefab;
 
             return new PlayerDto(
@@ -23,9 +23,9 @@ namespace FutharksAdventure.Game
                 );
         }
 
-        public static EnemyDto ToEnemyDto (this EnemyConfig enemyConfig, out EntityView enemyPrefab)
+        public static EnemyDto ToEnemyDto(this EnemyConfig enemyConfig, out EntityView enemyPrefab)
         {
-            GameGuard.NotNull(enemyConfig,nameof(enemyConfig));
+            GameGuard.NotNull(enemyConfig, nameof(enemyConfig));
             GameGuard.NotNull(enemyConfig.Prefab, nameof(enemyConfig.Prefab));
 
             enemyPrefab = enemyConfig.Prefab;
@@ -58,7 +58,7 @@ namespace FutharksAdventure.Game
                     )
                 );
         }
-        
+
         public static BaseLayerDto ToBaseLayerDto(this BaseLayerConfig baseLayerConfig)
         {
             GameGuard.NotNull(baseLayerConfig, nameof(baseLayerConfig));
@@ -101,11 +101,11 @@ namespace FutharksAdventure.Game
             WeightsByTier weightsByTier = biomeLayersConfig.WeightsByTierLists[floorIndex];
             for (int i = 0; i < weightsByTier.WeightsByTierList.Count; i++)
             {
-                tiersWeight.Add((i+1, weightsByTier.WeightsByTierList[i]));
+                tiersWeight.Add((i + 1, weightsByTier.WeightsByTierList[i]));
             }
 
             enemyPrefabs = enemyPrefabsByName;
-            
+
             return new BiomeLayersDto(
                 biomeLayersConfig.EnemyDensity,
                 biomeLayersConfig.EntryMinSpawnDistance,

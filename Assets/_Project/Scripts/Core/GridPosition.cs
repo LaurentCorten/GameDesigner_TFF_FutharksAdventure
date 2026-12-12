@@ -15,7 +15,7 @@ namespace FutharksAdventure.Core
             Y = y;
         }
 
-        public static GridPosition operator + (GridPosition pos1, GridPosition pos2)
+        public static GridPosition operator +(GridPosition pos1, GridPosition pos2)
         {
             return new GridPosition(pos1.X + pos2.X, pos1.Y + pos2.Y);
         }
@@ -39,12 +39,12 @@ namespace FutharksAdventure.Core
         {
             return HashCode.Combine(X, Y);
         }
-        public static bool operator == (GridPosition pos1, GridPosition pos2)
+        public static bool operator ==(GridPosition pos1, GridPosition pos2)
         {
             return pos1.Equals(pos2);
         }
 
-        public static bool operator != (GridPosition pos1, GridPosition pos2)
+        public static bool operator !=(GridPosition pos1, GridPosition pos2)
         {
             return !pos1.Equals(pos2);
         }

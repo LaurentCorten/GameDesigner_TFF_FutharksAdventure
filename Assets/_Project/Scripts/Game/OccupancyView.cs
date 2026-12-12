@@ -31,7 +31,7 @@ namespace FutharksAdventure.Game
 
             SubscribeToAllEvents();
         }
-        
+
 
         // --- LifeCycle ---
         private void OnDestroy()

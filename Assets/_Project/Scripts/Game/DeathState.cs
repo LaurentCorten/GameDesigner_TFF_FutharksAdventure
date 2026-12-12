@@ -1,6 +1,5 @@
 using FutharksAdventure.Core;
 using System;
-using UnityEngine;
 
 namespace FutharksAdventure.Game
 {

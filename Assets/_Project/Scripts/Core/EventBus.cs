@@ -16,10 +16,9 @@ namespace FutharksAdventure.Core
         /// <summary>Abonne une methode aux evenements de type T.</summary>
         public void Subscribe<T>(Action<T> handler) where T : struct
         {
-            if (handler is null)
-                throw new ArgumentNullException(nameof(handler));
+            Guard.NotNull(handler, nameof(handler));
 
-            if(!_subscribers.TryGetValue(typeof(T), out List<Delegate> handlers))
+            if (!_subscribers.TryGetValue(typeof(T), out List<Delegate> handlers))
             {
                 handlers = new List<Delegate>();
                 _subscribers.Add(typeof(T), handlers);
@@ -51,8 +50,7 @@ namespace FutharksAdventure.Core
         /// <summary>Desabonne une methode des evenements de type T.</summary>
         public void Unsubscribe<T>(Action<T> handler) where T : struct
         {
-            if (handler is null)
-                throw new ArgumentNullException(nameof(handler));
+            Guard.NotNull(handler, nameof(handler));
 
             if (_subscribers.TryGetValue(typeof(T), out List<Delegate> handlers))
             {

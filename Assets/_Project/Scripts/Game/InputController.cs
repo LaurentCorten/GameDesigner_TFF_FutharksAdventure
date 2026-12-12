@@ -1,6 +1,6 @@
+using FutharksAdventure.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using FutharksAdventure.Core;
 
 
 namespace FutharksAdventure.Game
@@ -37,7 +37,7 @@ namespace FutharksAdventure.Game
         {
             if (!context.performed)
                 return;
-            
+
             Vector2 moveDir = context.ReadValue<Vector2>();
 
             Direction? direction = (moveDir.x, moveDir.y) switch
@@ -51,7 +51,7 @@ namespace FutharksAdventure.Game
 
             if (direction == null)
                 return;
-            _turnManager.SubmitMove(direction.Value); 
+            _turnManager.SubmitMove(direction.Value);
         }
 
         public void OnRangedAttack(InputAction.CallbackContext context)

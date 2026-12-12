@@ -48,7 +48,7 @@ namespace FutharksAdventure.Core
         public int Current { get; }
 
         public FoodChanged(int current)
-        {  Current = current; }
+        { Current = current; }
     }
 
     public readonly struct HatchetsChanged

@@ -1,7 +1,3 @@
-using System;
-
-
-
 namespace FutharksAdventure.Core
 {
     public enum TileType

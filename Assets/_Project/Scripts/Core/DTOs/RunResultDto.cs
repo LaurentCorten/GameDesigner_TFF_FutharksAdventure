@@ -1,5 +1,3 @@
-using System;
-
 namespace FutharksAdventure.Core
 {
     public readonly struct RunResultDto

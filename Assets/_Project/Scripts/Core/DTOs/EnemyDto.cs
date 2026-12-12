@@ -7,10 +7,10 @@ namespace FutharksAdventure.Core
     public readonly struct EnemyDto
     {
         // --- Enemy ---
-        public string Name {get;}
-        public int DifficultyTier {get;}
-        public int MaxHealth {get;}
-        public int VisionRange {get;}
+        public string Name { get; }
+        public int DifficultyTier { get; }
+        public int MaxHealth { get; }
+        public int VisionRange { get; }
         public int AttackDamage { get; }
         public int ScoreValue { get; }
 

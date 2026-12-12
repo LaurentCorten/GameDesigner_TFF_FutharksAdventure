@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 
 
 
@@ -47,15 +46,15 @@ namespace FutharksAdventure.Core
                 }).Add(kvp.direction);
             }
 
-            foreach(Direction dir in stay)
+            foreach (Direction dir in stay)
             {
                 result.Add((dir, _enemyBrainSettings.ChaseStayProbability * (closer.Count == 0 ? 1 : closer.Count) * (further.Count == 0 ? 1 : further.Count)));
             }
-            foreach(Direction dir in further)
+            foreach (Direction dir in further)
             {
                 result.Add((dir, _enemyBrainSettings.ChaseFurtherProbability * (closer.Count == 0 ? 1 : closer.Count) * (stay.Count == 0 ? 1 : stay.Count)));
             }
-            foreach(Direction dir in closer)
+            foreach (Direction dir in closer)
             {
                 result.Add((dir, _enemyBrainSettings.ChaseCloserProbability * (stay.Count == 0 ? 1 : stay.Count) * (further.Count == 0 ? 1 : further.Count)));
             }

@@ -24,7 +24,7 @@ namespace FutharksAdventure.Game
         {
             _menuPanel.NewRunRequested += OnNewRunRequested;
             _menuPanel.QuitRequested += OnQuitRequested;
-            
+
             _menuPanel.Show();
         }
 

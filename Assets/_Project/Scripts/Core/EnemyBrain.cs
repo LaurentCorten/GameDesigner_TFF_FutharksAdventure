@@ -60,7 +60,7 @@ namespace FutharksAdventure.Core
         private bool IsPlayerInVisionRange()
         {
             int chebyshevDistance = Math.Max(Math.Abs(_player.Position.X - _self.Position.X), Math.Abs(_player.Position.Y - _self.Position.Y));
-            
+
             if (chebyshevDistance <= _self.VisionRange)
                 return true;
 
@@ -72,7 +72,7 @@ namespace FutharksAdventure.Core
             bool isPlayerNext = false;
             List<Direction> result = new List<Direction>();
 
-            foreach(Direction dir in DirectionExtensions.AllCardinals)
+            foreach (Direction dir in DirectionExtensions.AllCardinals)
             {
                 GridPosition checkedPosition = _self.Position + dir.ToGridOffset();
 

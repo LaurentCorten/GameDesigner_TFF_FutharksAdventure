@@ -1,7 +1,6 @@
-using System;
+using FutharksAdventure.Core;
 using UnityEngine;
 using UnityEngine.Tilemaps;
-using FutharksAdventure.Core;
 
 namespace FutharksAdventure.Game
 {
@@ -19,7 +18,7 @@ namespace FutharksAdventure.Game
 
             // fill the tilemap where not empty 
             for (int x = 0; x < grid.Width; x++)
-                for (int y =0; y < grid.Height; y++)
+                for (int y = 0; y < grid.Height; y++)
                 {
                     TileType tileType = grid.GetTileType(new GridPosition(x, y));
                     TileBase tileBase = _tileSet.GetTile(tileType);

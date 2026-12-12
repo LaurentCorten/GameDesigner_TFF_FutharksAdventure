@@ -32,7 +32,7 @@ namespace FutharksAdventure.Core
                 }
             }
             else
-            {                
+            {
                 result.Add((Direction.None, _enemyBrainSettings.StrollStayProbability));
 
                 foreach (Direction dir in DirectionExtensions.AllCardinals)

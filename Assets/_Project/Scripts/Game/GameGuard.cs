@@ -11,7 +11,7 @@ namespace FutharksAdventure.Game
             if (value is UnityEngine.Object valueUnity)
                 if (valueUnity == null) throw new ArgumentNullException(paramName);
                 else return value;
-            
+
             return value ?? throw new ArgumentNullException(paramName);
         }
 

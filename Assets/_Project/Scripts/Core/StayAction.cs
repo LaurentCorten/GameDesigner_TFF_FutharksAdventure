@@ -1,7 +1,3 @@
-using System;
-
-
-
 namespace FutharksAdventure.Core
 {
     public class StayAction : GameAction
@@ -11,8 +7,8 @@ namespace FutharksAdventure.Core
 
         public StayAction(Entity entity, OccupancyMap occupancy)
         {
-            if (entity is null) throw new ArgumentNullException(nameof(entity));
-            if (occupancy is null) throw new ArgumentNullException(nameof(occupancy));
+            Guard.NotNull(entity, nameof(entity));
+            Guard.NotNull(occupancy, nameof(occupancy));
 
             _entity = entity;
             _occupancy = occupancy;

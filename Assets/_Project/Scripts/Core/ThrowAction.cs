@@ -23,7 +23,7 @@ namespace FutharksAdventure.Core
         public override bool CanExecute()
         {
             if (_player.Hatchets <= 0) return false;
-            
+
             _target = _targetSelector.FindTarget(_player);
             if (_target is null) return false;
 
@@ -39,7 +39,7 @@ namespace FutharksAdventure.Core
             _damageHandler.ApplyDamage(_target, _player.AttackDamage);
             _targetSelector.RememberTarget(_target);
             _eventBus.Publish(new HatchetsChanged(_player.Hatchets));
-            
+
         }
     }
 }
