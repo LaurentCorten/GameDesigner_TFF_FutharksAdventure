@@ -5,6 +5,9 @@ using System.Collections.Generic;
 
 namespace FutharksAdventure.Core
 {
+    /// <summary>
+    /// Stroll: weights each direction relative to the enemy's heading (forward, sides, backward, stay).
+    /// </summary>
     internal class StrollBehaviour : IBrainBehaviour
     {
         private readonly EnemyBrainSettings _enemyBrainSettings;
@@ -21,6 +24,7 @@ namespace FutharksAdventure.Core
             List<(Direction direction, int weight)> result = new();
             GridPosition capVector = _self.Position - _self.LastPosition;
 
+            // No heading (just placed or stayed): valid directions all equal, never stay twice in a row
             if (capVector == Direction.None.ToGridOffset())
             {
                 result.Add((Direction.None, 0));
@@ -31,6 +35,8 @@ namespace FutharksAdventure.Core
                         result.Add((dir, 1));
                 }
             }
+
+            // Heading: weights from the settings
             else
             {
                 result.Add((Direction.None, _enemyBrainSettings.StrollStayProbability));
@@ -42,6 +48,8 @@ namespace FutharksAdventure.Core
 
                     if (dir.ToGridOffset() == capVector)
                         result.Add((dir, _enemyBrainSettings.StrollForwardProbability));
+
+                    // Same axis as the heading but not forward: backward
                     else if (new GridPosition(Math.Abs(capVector.X), Math.Abs(capVector.Y)) - new GridPosition(Math.Abs(dir.ToGridOffset().X), Math.Abs(dir.ToGridOffset().Y)) == Direction.None.ToGridOffset())
                         result.Add((dir, _enemyBrainSettings.StrollBackwardProbability));
                     else

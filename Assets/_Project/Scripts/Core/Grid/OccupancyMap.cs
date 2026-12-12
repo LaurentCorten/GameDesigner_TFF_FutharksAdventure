@@ -2,14 +2,19 @@ using System;
 using System.Collections.Generic;
 
 
-
-
 namespace FutharksAdventure.Core
 {
+    /// <summary>
+    /// Entity layer of a floor: which entity is on which tile.
+    /// The only class allowed to change an entity's position; publishes EntityPlaced, EntityMoved and EntityRemoved.
+    /// </summary>
     public class OccupancyMap
     {
+        // --- Private Fields ---
         private EventBus _eventBus;
         private readonly Dictionary<GridPosition, Entity> _occupancyDico = new Dictionary<GridPosition, Entity>();
+
+        // --- Ctor ---
 
         public OccupancyMap(EventBus eventBus)
         {
@@ -18,21 +23,15 @@ namespace FutharksAdventure.Core
             _eventBus = eventBus;
         }
 
-        // Méthode de modification
-        /// <summary>
-        /// Permet de positionner une nouvelle entité dans la collection de référence.
-        /// </summary>
-        /// <param name="entity"></param>
-        /// <param name="position"></param>
-        /// <exception cref="ArgumentNullException"></exception>
-        /// <exception cref="InvalidOperationException"></exception>
+        // --- Public Methods ---
+        // -- Modification --
         public void Place(Entity entity, GridPosition position)
         {
             Guard.NotNull(entity, nameof(entity));
             if (IsOccupied(position))
-                throw new InvalidOperationException("La position visée est déjà occupée");
+                throw new InvalidOperationException("The target tile is already occupied");
             if (IsPlaced(entity))
-                throw new InvalidOperationException("L'entité est déjà placée");
+                throw new InvalidOperationException("The entity is already placed");
 
             _occupancyDico[position] = entity;
             entity.Position = position;
@@ -41,20 +40,14 @@ namespace FutharksAdventure.Core
             _eventBus.Publish(new EntityPlaced(entity, position));
         }
 
-        /// <summary>
-        /// Permet de déplacer une entité déjà présente dans la collection.
-        /// </summary>
-        /// <param name="entity"></param>
-        /// <param name="position"></param>
-        /// <exception cref="ArgumentNullException"></exception>
-        /// <exception cref="InvalidOperationException"></exception>
+        /// <exception cref="InvalidOperationException">The tile is occupied or the entity is not placed.</exception>
         public void Move(Entity entity, GridPosition position)
         {
             Guard.NotNull(entity, nameof(entity));
             if (IsOccupied(position))
-                throw new InvalidOperationException("La position visée est déjà occupée");
+                throw new InvalidOperationException("The target tile is already occupied");
             if (!IsPlaced(entity))
-                throw new InvalidOperationException("L'entité doit être placée avant d'être déplacée");
+                throw new InvalidOperationException("The entity must be placed before being moved");
 
             _occupancyDico.Remove(entity.Position);
             _occupancyDico[position] = entity;
@@ -65,6 +58,7 @@ namespace FutharksAdventure.Core
             _eventBus.Publish(new EntityMoved(entity, entity.LastPosition, position));
         }
 
+        /// <exception cref="InvalidOperationException">The entity is not on its recorded tile.</exception>
         public void Remove(Entity entity)
         {
             Guard.NotNull(entity, nameof(entity));
@@ -74,34 +68,33 @@ namespace FutharksAdventure.Core
                 _eventBus.Publish(new EntityRemoved(entity));
             }
             else if (IsOccupied(entity.Position))
-                throw new InvalidOperationException("l'entité fournie ne correspond pas à celle enregistrée sur cette position");
-            else throw new InvalidOperationException("Il n'y a rien a enlever à cette position");
+                throw new InvalidOperationException("The given entity does not match the one recorded on this tile");
+            else throw new InvalidOperationException("There is nothing to remove on this tile");
         }
 
         internal void Stay(Entity entity)
         {
             Guard.NotNull(entity, nameof(entity));
-            if (GetEntity(entity.Position) != entity) throw new InvalidOperationException("l'entité fournie ne correspond pas à celle enregistrée sur cette position");
+            if (GetEntity(entity.Position) != entity) throw new InvalidOperationException("The given entity does not match the one recorded on this tile");
 
             entity.LastPosition = entity.Position;
         }
 
-        // Méthodes d'intérrogation
-        /// <summary>
-        /// Permet de vérifier si une position est répertoriée dans la collection de référence.
-        /// </summary>
-        /// <param name="position"></param>
-        /// <returns>Retourne true si la position est occupée par une entité</returns>
+        // -- Queries --
         public bool IsOccupied(GridPosition position)
         {
             return _occupancyDico.ContainsKey(position);
         }
 
+        /// <summary>
+        /// Returns null if the tile is free.
+        /// </summary>
         public Entity GetEntity(GridPosition position)
         {
             return _occupancyDico.GetValueOrDefault(position, null);
         }
 
+        // --- Private Methods ---
         private bool IsPlaced(Entity entity)
         {
             Guard.NotNull(entity, nameof(entity));

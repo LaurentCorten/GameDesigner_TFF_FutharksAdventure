@@ -4,6 +4,9 @@ using System;
 
 namespace FutharksAdventure.Core
 {
+    /// <summary>
+    /// The player throws a hatchet at the target chosen by the <see cref="TargetSelector"/>.
+    /// </summary>
     public class ThrowAction : GameAction
     {
         private readonly EventBus _eventBus;
@@ -20,6 +23,9 @@ namespace FutharksAdventure.Core
             _player = Guard.NotNull(player, nameof(player));
         }
 
+        /// <summary>
+        /// Also picks the target, which <see cref="Execute"/> then uses.
+        /// </summary>
         public override bool CanExecute()
         {
             if (_player.Hatchets <= 0) return false;
@@ -32,7 +38,7 @@ namespace FutharksAdventure.Core
 
         protected override void Execute()
         {
-            if (_target is null) throw new InvalidOperationException("Target ne devrait pas pouvoir être null à cet endroit");
+            if (_target is null) throw new InvalidOperationException("Target should never be null here");
 
             _eventBus.Publish(new HatchetThrown(_player, _target));
             _player.ConsumeHatchet();

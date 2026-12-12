@@ -4,6 +4,9 @@ using System.Linq;
 
 namespace FutharksAdventure.Core
 {
+    /// <summary>
+    /// The 4 cardinal directions, plus <see cref="None"/> for staying in place.
+    /// </summary>
     public enum Direction
     {
         None,
@@ -15,6 +18,9 @@ namespace FutharksAdventure.Core
 
     public static class DirectionExtensions
     {
+        /// <summary>
+        /// All directions except None, built from the enum so that new directions are picked up automatically.
+        /// </summary>
         public static readonly IReadOnlyList<Direction> AllCardinals =
             Array.AsReadOnly(Enum.GetValues(typeof(Direction))
                 .Cast<Direction>()

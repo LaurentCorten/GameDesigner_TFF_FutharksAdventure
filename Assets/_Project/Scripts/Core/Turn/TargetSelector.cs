@@ -5,12 +5,16 @@ using System.Collections.Generic;
 
 namespace FutharksAdventure.Core
 {
+    /// <summary>
+    /// Picks the hatchet target: the closest creature in a clear line on the 4 cardinal directions,
+    /// within the thrower's VisionRange and not adjacent. Ties: the last target, then the weakest.
+    /// </summary>
     public class TargetSelector
     {
         private readonly FloorGrid _floorGrid;
         private readonly OccupancyMap _occupancyMap;
-        private readonly Dictionary<Creature, int> _accessibleTargets = new Dictionary<Creature, int>();
         private Creature _lastTarget;
+        private readonly Dictionary<Creature, int> _accessibleTargets = new Dictionary<Creature, int>();
 
         public TargetSelector(FloorGrid floorGrid, OccupancyMap occupancyMap)
         {
@@ -18,6 +22,9 @@ namespace FutharksAdventure.Core
             _occupancyMap = Guard.NotNull(occupancyMap, nameof(occupancyMap));
         }
 
+        /// <summary>
+        /// Returns null if no creature can be targeted.
+        /// </summary>
         public Creature FindTarget(Creature thrower)
         {
             Guard.NotNull(thrower, nameof(thrower));
@@ -25,15 +32,15 @@ namespace FutharksAdventure.Core
             Creature target = null;
             _accessibleTargets.Clear();
 
-            // Vérifie les 4 directions dans l'ordre pour des candidats potentiels
+            // Check the 4 directions in order for candidates
             foreach (Direction direction in DirectionExtensions.AllCardinals)
                 CheckDirection(direction, thrower);
 
-            // S'il y en a aucun on renvoie null
+            // No candidate: return null
             if (_accessibleTargets.Count == 0)
                 return target;
 
-            // Des potentiels on extrait celui ou ceux les plus proches
+            // Keep only the closest candidate(s)
             int distance = int.MaxValue;
             List<Creature> closestTargets = new List<Creature>();
             foreach (KeyValuePair<Creature, int> kvp in _accessibleTargets)
@@ -50,13 +57,15 @@ namespace FutharksAdventure.Core
                 closestTargets.Add(kvp.Key);
             }
 
-            // S'il n'y a qu'un seul candidat on l'envoi
+            // A single candidate: take it
             if (closestTargets.Count == 1)
                 target = closestTargets[0];
-            // Sinon si la liste contient la dernière cible c'est elle qu'on envoi 
+
+            // Otherwise, the last target if it is among them
             else if (closestTargets.Contains(_lastTarget))
                 target = _lastTarget;
-            // Sinon si les cibles on un difference de PV on envoi la plus faible ou le premier des plus faibles en ordre directionnel N/E/S/O
+
+            // Otherwise, the weakest one (the first of them in N/E/S/W order on a tie)
             else
             {
                 int life = int.MaxValue;
@@ -104,32 +113,30 @@ namespace FutharksAdventure.Core
         }
 
         /// <summary>
-        /// On vérifie si la ligne de visée n'est pas interrompue et que donc on continue à explorer cette direction
+        /// Checks whether the line of sight continues past this tile, and records a creature found on it as a candidate.
         /// </summary>
-        /// <param name="checkedPosition"></param>
-        /// <param name="thrower"></param>
-        /// <param name="distance"></param>
-        /// <returns></returns>
         private bool KeepGoing(GridPosition checkedPosition, Creature thrower, int distance)
         {
-            // Si la cas n'est pas marchable ça coupe la ligne de visée
+            // A non-walkable tile blocks the line of sight
             if (!_floorGrid.IsWalkable(checkedPosition))
                 return false;
 
             Entity occupant = _occupancyMap.GetEntity(checkedPosition);
-            // S'il n'y a rien sur la case rien ne coup la ligne de visée
+
+            // Nothing on the tile: the line of sight continues
             if (occupant is null)
                 return true;
-            // S'il y a une créature sur la case elle coupe la ligne de visée
+
+            // A creature on the tile blocks the line of sight
             if (occupant is Creature creature)
             {
-                // Si cette créature n'est pas au corp à corps elle est enregistrée en cible potentielle
+                // Recorded as a candidate unless it is adjacent (melee range)
                 if (distance > 1)
                     _accessibleTargets.Add(creature, distance);
                 return false;
             }
 
-            // TEMPORARY : En attendant qu'il y ait des entités qui ne sont pas des Créatures
+            // TEMPORARY: until there are entities that are not creatures
             else return true;
         }
 

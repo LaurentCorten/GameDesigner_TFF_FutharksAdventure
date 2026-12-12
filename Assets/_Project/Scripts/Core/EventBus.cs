@@ -4,16 +4,15 @@ using System.Collections.Generic;
 namespace FutharksAdventure.Core
 {
     /// <summary>
-    /// Bus d'evenements : permet a des emetteurs et des abonnes de communiquer
-    /// sans se connaitre. Chacun ne depend que du bus.
-    /// Instancie une seule fois par le Composition Root (Bootstrap) puis injecte.
-    /// Un evenement est un struct : son TYPE sert de canal, ses CHAMPS sont les donnees.
+    /// Event bus: lets publishers and subscribers communicate without knowing each other; each one only depends on the bus.
+    /// A new bus is created for each run, then injected.
+    /// An event is a struct: its TYPE is the channel, its FIELDS are the data.
     /// </summary>
     public class EventBus
     {
         private readonly Dictionary<Type, List<Delegate>> _subscribers = new Dictionary<Type, List<Delegate>>();
 
-        /// <summary>Abonne une methode aux evenements de type T.</summary>
+        /// <summary>Subscribes a method to the events of type T. Subscribing the same method twice has no effect.</summary>
         public void Subscribe<T>(Action<T> handler) where T : struct
         {
             Guard.NotNull(handler, nameof(handler));
@@ -30,16 +29,14 @@ namespace FutharksAdventure.Core
             handlers.Add(handler);
         }
 
-        /// <summary>Diffuse l'evenement a tous les abonnes de son type.</summary>
+        /// <summary>Sends the event to every subscriber of its type.</summary>
         public void Publish<T>(T evt) where T : struct
         {
             if (_subscribers.TryGetValue(typeof(T), out List<Delegate> handlers))
             {
-                // ToArray() : on parcourt une copie, pour qu'un abonne puisse
-                // s'abonner ou se desabonner pendant la diffusion sans casser la boucle.
-                // Le type explicite Action<T> dans le foreach caste chaque element.
-                // Ce cast est sur : seul Subscribe<T> remplit le tiroir typeof(T),
-                // et il n'y range que des Action<T>.
+                // ToArray(): iterate over a copy, so that a subscriber can subscribe or unsubscribe during the publish without breaking the loop.
+                // The explicit Action<T> type in the foreach casts each element.
+                // This cast is safe: only Subscribe<T> fills the typeof(T) slot, and it only stores Action<T> in it.
                 foreach (Action<T> handler in handlers.ToArray())
                 {
                     handler(evt);
@@ -47,7 +44,7 @@ namespace FutharksAdventure.Core
             }
         }
 
-        /// <summary>Desabonne une methode des evenements de type T.</summary>
+        /// <summary>Unsubscribes a method from the events of type T.</summary>
         public void Unsubscribe<T>(Action<T> handler) where T : struct
         {
             Guard.NotNull(handler, nameof(handler));

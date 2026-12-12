@@ -6,6 +6,9 @@ using System.Linq;
 
 namespace FutharksAdventure.Core
 {
+    /// <summary>
+    /// Validated biome settings for one floor: enemy density, enemy pool and difficulty tier weights.
+    /// </summary>
     public readonly struct BiomeLayersDto
     {
         private const int MIN_DENSITY = 0;
@@ -34,34 +37,35 @@ namespace FutharksAdventure.Core
         }
 
         /// <summary>
-        /// Chaque palier listé : poids >= 0 et au moins un ennemi dans le pool.
-        /// Le total des poids doit être > 0.
-        /// L'unicité des paliers est garantie par le mapper (palier = index + 1).
+        /// Each listed tier must have a weight >= 0 and at least one enemy in the pool, and the total weight must be > 0.
+        /// Tier uniqueness is guaranteed by the mapper (tier = index + 1).
         /// </summary>
         private static void CheckTiersWeightContentValidity(List<(int difficultyTier, int weight)> tiersWeight, List<EnemyDto> enemyPool)
         {
             if (0 == tiersWeight.Count)
-                throw new ArgumentException("Il faut au moins 1 palier dans la liste", nameof(tiersWeight));
+                throw new ArgumentException("At least one tier is required", nameof(tiersWeight));
 
+            // Tiers that have at least one enemy
             HashSet<int> availableTiers = new();
             foreach (EnemyDto enemy in enemyPool)
                 availableTiers.Add(enemy.DifficultyTier);
 
             int totalWeight = 0;
 
+            // Check each tier and sum the weights
             foreach ((int difficultyTier, int weight) in tiersWeight)
             {
                 if (0 > weight)
-                    throw new ArgumentOutOfRangeException(nameof(tiersWeight), weight, $"Le palier {difficultyTier} a un poids négatif");
+                    throw new ArgumentOutOfRangeException(nameof(tiersWeight), weight, $"Tier {difficultyTier} has a negative weight");
 
                 if (!availableTiers.Contains(difficultyTier))
-                    throw new ArgumentException($"Le palier {difficultyTier} n'a pas d'ennemi associé", nameof(tiersWeight));
+                    throw new ArgumentException($"Tier {difficultyTier} has no enemy in the pool", nameof(tiersWeight));
 
                 totalWeight += weight;
             }
 
             if (0 >= totalWeight)
-                throw new ArgumentException("Au moins 1 palier doit avoir un poids > 0", nameof(tiersWeight));
+                throw new ArgumentException("At least one tier must have a weight > 0", nameof(tiersWeight));
         }
     }
 }

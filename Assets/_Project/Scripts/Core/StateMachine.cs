@@ -5,23 +5,31 @@ using System.Collections.Generic;
 
 namespace FutharksAdventure.Core
 {
+    /// <summary>
+    /// Generic state machine driven by a transition table, configured with a fluent syntax:
+    /// <c>In(stateA).On(trigger).Goto(stateB).Execute(action);</c> (Execute is optional).
+    /// A transition runs: OnExit of the current state, then the transition action, then OnEnter of the next state.
+    /// </summary>
     public class StateMachine<TState, TTrigger> where TTrigger : struct, Enum where TState : class, IState
     {
-        // --- Private fields ---
-        private TState _current = null;
+        // --- Private Fields ---
         private bool _isTransitioning = false;
+        private TState _current = null;
         private readonly Dictionary<(TState sourceState, TTrigger trigger), Arrival> _transitions = new();
 
         // --- Properties ---
         public TState Current => _current;
 
 
-        // --- LifeCycle ---
+        // --- Life Cycle ---
+        /// <summary>
+        /// Enters the initial state. Can only be called once.
+        /// </summary>
         public void Start(TState initialState)
         {
             Guard.NotNull(initialState, nameof(initialState));
             if (_current is not null)
-                throw new InvalidOperationException("La machine a déjà un état et ne peut être démarrée 2 fois");
+                throw new InvalidOperationException("The machine already has a state and cannot be started twice");
 
             _current = initialState;
 
@@ -30,12 +38,16 @@ namespace FutharksAdventure.Core
             _isTransitioning = false;
         }
 
+        /// <summary>
+        /// Runs the transition registered for the current state and this trigger.
+        /// </summary>
+        /// <exception cref="InvalidOperationException">Called before Start, during another transition (from OnExit, an action or OnEnter), or with no matching transition.</exception>
         public void Fire(TTrigger trigger)
         {
-            if (_current is null) throw new InvalidOperationException("On ne peut pas fire avant de Start !");
-            if (_isTransitioning) throw new InvalidOperationException("Une autre transition est déjà en cours");
+            if (_current is null) throw new InvalidOperationException("Cannot fire before Start!");
+            if (_isTransitioning) throw new InvalidOperationException("Another transition is already in progress");
             if (!_transitions.TryGetValue((_current, trigger), out Arrival arrival))
-                throw new InvalidOperationException("Il n'existe pas de transition depuis cet état pour ce trigger");
+                throw new InvalidOperationException("There is no transition from this state for this trigger");
 
             _isTransitioning = true;
             _current.OnExit();
@@ -47,12 +59,17 @@ namespace FutharksAdventure.Core
 
 
         // --- Public Methods ---
+        /// <summary>
+        /// First step of a transition declaration: the source state.
+        /// </summary>
         public OnRoot In(TState sourceState)
         {
             Guard.NotNull(sourceState, nameof(sourceState));
             return new OnRoot(sourceState, this);
         }
 
+        // --- Fluent Steps ---
+        /// <summary>Second step: the trigger.</summary>
         public class OnRoot
         {
             private readonly TState _sourceState;
@@ -73,6 +90,7 @@ namespace FutharksAdventure.Core
             }
         }
 
+        /// <summary>Third step: the target state. Registers the transition (a duplicate throws).</summary>
         public class GotoRoot
         {
             private readonly TTrigger _trigger;
@@ -99,6 +117,7 @@ namespace FutharksAdventure.Core
             }
         }
 
+        /// <summary>Optional last step: the action run during the transition (one at most).</summary>
         public class ExecuteRoot
         {
             private readonly Arrival _arrival;
@@ -116,6 +135,7 @@ namespace FutharksAdventure.Core
             }
         }
 
+        /// <summary>Target state of a transition and its optional action.</summary>
         internal class Arrival
         {
             private readonly TState _arrivalState;
@@ -134,7 +154,7 @@ namespace FutharksAdventure.Core
             {
                 Guard.NotNull(action, nameof(action));
                 if (ArrivalAction is not null)
-                    throw new InvalidOperationException("Une action a déjà été assignée à cette transition !");
+                    throw new InvalidOperationException("An action has already been assigned to this transition!");
 
                 ArrivalAction = action;
             }

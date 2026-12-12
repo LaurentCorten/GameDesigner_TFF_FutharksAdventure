@@ -4,6 +4,9 @@ using System;
 
 namespace FutharksAdventure.Core
 {
+    /// <summary>
+    /// Tile layer of a floor: the type of each tile, plus the entry and exit positions.
+    /// </summary>
     public class FloorGrid
     {
         private GridPosition? _entryPosition = null;
@@ -26,30 +29,28 @@ namespace FutharksAdventure.Core
         }
 
         /// <summary>
-        /// Attribue le type <see cref="TileType.Empty"/>, <see cref="TileType.Floor"/>
-        /// ou <see cref="TileType.Wall"/> à une case de la grille.
+        /// Sets a tile to <see cref="TileType.Empty"/>, <see cref="TileType.Floor"/> or <see cref="TileType.Wall"/>.
+        /// Entry and exit are set through <see cref="SetEntryAndExit(GridPosition, GridPosition)"/> only.
         /// </summary>
-        /// <param name="pos">Case à modifier.</param>
-        /// <param name="type">
-        /// Nouveau type. N'accepte pas <see cref="TileType.Entry"/> ni <see cref="TileType.Exit"/> :
-        /// voir <see cref="SetEntryAndExit(GridPosition, GridPosition)"/>.
-        /// </param>
-        /// <exception cref="ArgumentOutOfRangeException"><paramref name="pos"/> est hors de la grille.</exception>
-        /// <exception cref="ArgumentException"><paramref name="type"/> vaut Entry ou Exit.</exception>
-        /// <exception cref="InvalidOperationException">La case est déjà l'entrée ou la sortie.</exception>
+        /// <exception cref="ArgumentOutOfRangeException"><paramref name="pos"/> is out of the grid.</exception>
+        /// <exception cref="ArgumentException"><paramref name="type"/> is Entry or Exit.</exception>
+        /// <exception cref="InvalidOperationException">The tile is already the entry or the exit.</exception>
         public void SetTileType(GridPosition pos, TileType type)
         {
             if (TileType.Entry == type || TileType.Exit == type)
-                throw new ArgumentException("Entrée et sortie ne peuvent être placée via cette méthode, il faut passer SetEntryAndExit()", nameof(type));
+                throw new ArgumentException("Entry and exit cannot be set through this method, use SetEntryAndExit()", nameof(type));
             if (!IsInGrid(pos))
                 throw new ArgumentOutOfRangeException(nameof(pos));
             if (TileType.Entry == GetTileType(pos) || TileType.Exit == GetTileType(pos))
-                throw new InvalidOperationException("Il est interdit de modifier le type des cases d'entrée et de sortie");
+                throw new InvalidOperationException("The type of the entry and exit tiles cannot be changed");
 
 
             _tiles[pos.X, pos.Y] = type;
         }
 
+        /// <summary>
+        /// Out of the grid returns <see cref="TileType.Empty"/>, like the void between rooms.
+        /// </summary>
         public TileType GetTileType(GridPosition pos)
         {
             if (!IsInGrid(pos))
@@ -58,10 +59,14 @@ namespace FutharksAdventure.Core
             return _tiles[pos.X, pos.Y];
         }
 
+        /// <summary>
+        /// Places the entry and the exit, once per floor, on two different Floor tiles.
+        /// </summary>
+        /// <exception cref="InvalidOperationException">Entry and exit have already been placed.</exception>
         internal void SetEntryAndExit(GridPosition entryPosition, GridPosition exitPosition)
         {
             if (_entryPosition is not null && _exitPosition is not null)
-                throw new InvalidOperationException("L'entrée et la sortie ont déjà été (à priori) correctement placées sur cet étage.");
+                throw new InvalidOperationException("Entry and exit have already been placed on this floor");
 
             if (!IsInGrid(entryPosition))
                 throw new ArgumentOutOfRangeException(nameof(entryPosition));
@@ -69,12 +74,12 @@ namespace FutharksAdventure.Core
                 throw new ArgumentOutOfRangeException(nameof(exitPosition));
 
             if (entryPosition == exitPosition)
-                throw new ArgumentException("L'entrée et la sortie ne peuvent être attribuées à la même case");
+                throw new ArgumentException("Entry and exit cannot be on the same tile");
 
             if (GetTileType(entryPosition) != TileType.Floor)
-                throw new ArgumentException("L'entrée et la sortie doivent être placées sur des cases de type Floor !", nameof(entryPosition));
+                throw new ArgumentException("Entry and exit must be placed on Floor tiles", nameof(entryPosition));
             if (GetTileType(exitPosition) != TileType.Floor)
-                throw new ArgumentException("L'entrée et la sortie doivent être placées sur des cases de type Floor !", nameof(exitPosition));
+                throw new ArgumentException("Entry and exit must be placed on Floor tiles", nameof(exitPosition));
 
             _tiles[entryPosition.X, entryPosition.Y] = TileType.Entry;
             _entryPosition = entryPosition;
@@ -86,7 +91,7 @@ namespace FutharksAdventure.Core
         public GridPosition GetEntryPosition()
         {
             if (_entryPosition is null)
-                throw new InvalidOperationException("Les entrée et sortie n'ont pas encore été placées");
+                throw new InvalidOperationException("Entry and exit have not been placed yet");
 
             return (GridPosition)_entryPosition;
         }
@@ -94,7 +99,7 @@ namespace FutharksAdventure.Core
         public GridPosition GetExitPosition()
         {
             if (_exitPosition is null)
-                throw new InvalidOperationException("Les entrée et sortie n'ont pas encore été placées");
+                throw new InvalidOperationException("Entry and exit have not been placed yet");
 
             return (GridPosition)_exitPosition;
         }

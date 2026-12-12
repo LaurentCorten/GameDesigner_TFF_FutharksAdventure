@@ -2,6 +2,9 @@ using System.Collections.Generic;
 
 namespace FutharksAdventure.Core
 {
+    /// <summary>
+    /// Result of the grid generation: the tile layer and the rooms it contains (1x1 crossings are not rooms).
+    /// </summary>
     public readonly struct FloorData
     {
         public FloorGrid FloorGrid { get; }

@@ -2,6 +2,9 @@ using System;
 
 namespace FutharksAdventure.Core
 {
+    /// <summary>
+    /// Validated settings for generating the base layer of a floor: rooms, crossings, entry and exit.
+    /// </summary>
     public readonly struct BaseLayerDto
     {
         public int MinRoomSize { get; }
@@ -17,13 +20,13 @@ namespace FutharksAdventure.Core
             if (1 > minRoomSize)
                 throw new ArgumentOutOfRangeException(nameof(minRoomSize));
             if (minRoomSize % 2 == 0)
-                throw new ArgumentException("Nombre impair attendu", nameof(minRoomSize));
+                throw new ArgumentException("Odd number expected", nameof(minRoomSize));
             if (1 > maxRoomSize)
                 throw new ArgumentOutOfRangeException(nameof(maxRoomSize));
             if (maxRoomSize % 2 == 0)
-                throw new ArgumentException("Nombre impair attendu", nameof(maxRoomSize));
+                throw new ArgumentException("Odd number expected", nameof(maxRoomSize));
             if (minRoomSize > maxRoomSize)
-                throw new ArgumentException("minRoomSize doit être plus petit ou égal à maxRoomSize");
+                throw new ArgumentException("minRoomSize must be less than or equal to maxRoomSize");
             if (2 > nbRoomsInLength)
                 throw new ArgumentOutOfRangeException(nameof(nbRoomsInLength));
             if (1 > distanceMinEntryExit)
@@ -32,7 +35,7 @@ namespace FutharksAdventure.Core
             if (0 > maxNb1x1)
                 throw new ArgumentOutOfRangeException(nameof(maxNb1x1));
             if (2 > (nbRoomsInLength * nbRoomsInLength) - maxNb1x1)
-                throw new ArgumentException($"Il doit toujours rester min 2 pièces si on retire {nameof(maxNb1x1)} au nombre max de pièces !");
+                throw new ArgumentException($"At least 2 rooms must remain when {nameof(maxNb1x1)} is subtracted from the maximum number of rooms");
             if (1 > maxGenerationAttempts)
                 throw new ArgumentOutOfRangeException(nameof(maxGenerationAttempts));
 

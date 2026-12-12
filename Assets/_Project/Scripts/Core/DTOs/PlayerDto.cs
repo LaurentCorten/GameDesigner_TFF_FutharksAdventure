@@ -4,6 +4,9 @@ using System;
 
 namespace FutharksAdventure.Core
 {
+    /// <summary>
+    /// Validated starting stats of the <see cref="Player"/>.
+    /// </summary>
     public readonly struct PlayerDto
     {
         public int MaxHealth { get; }

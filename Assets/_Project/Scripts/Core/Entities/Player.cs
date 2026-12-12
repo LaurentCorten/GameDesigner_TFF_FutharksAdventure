@@ -4,6 +4,9 @@ using System;
 
 namespace FutharksAdventure.Core
 {
+    /// <summary>
+    /// The creature controlled by the player, with the food and hatchet resources.
+    /// </summary>
     public class Player : Creature
     {
 
@@ -27,9 +30,10 @@ namespace FutharksAdventure.Core
             return true;
         }
 
+        /// <exception cref="InvalidOperationException">No hatchet left: a throw should never have been accepted.</exception>
         public void ConsumeHatchet()
         {
-            if (Hatchets <= 0) throw new InvalidOperationException("Il n'y a pas de hachette à consommer");
+            if (Hatchets <= 0) throw new InvalidOperationException("No hatchet left to consume");
 
             Hatchets--;
         }

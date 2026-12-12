@@ -6,14 +6,18 @@ using System.Linq;
 
 namespace FutharksAdventure.Core
 {
+    /// <summary>
+    /// Generates the tile layer of a floor: corridors between fixed room centres, rooms of random sizes, walls around them, then the entry and the exit. The whole floor is regenerated if no valid entry-exit pair is found.
+    /// </summary>
     public static class GridGenerator
     {
+        /// <exception cref="InvalidOperationException">No valid entry-exit pair after MaxGenerationAttempts.</exception>
         public static FloorData GenerateFloor(BaseLayerDto baseLayerDto, Random random)
         {
             Guard.NotNull(random, nameof(random));
 
-            bool hasEntryExitBeenFound = false;
             int generationAttempt = 0;
+            bool hasEntryExitBeenFound = false;
             FloorData floorData;
             FloorGrid floorGrid;
             List<RoomData> roomsData;
@@ -41,9 +45,12 @@ namespace FutharksAdventure.Core
             if (hasEntryExitBeenFound)
                 return floorData;
             else
-                throw new InvalidOperationException("Aucune combinaison entrée-sortie trouvée !");
+                throw new InvalidOperationException("No entry-exit pair found!");
         }
 
+        /// <summary>
+        /// Grid size (rooms side by side plus a 1-tile border) and the fixed room centres.
+        /// </summary>
         internal static GridGeneratorData ComputeData(BaseLayerDto baseLayerDto)
         {
             int gridLength = baseLayerDto.MaxRoomSize * baseLayerDto.NbRoomsInLength + 2;
@@ -65,6 +72,9 @@ namespace FutharksAdventure.Core
             return new GridGeneratorData(gridLength, roomCentresMinMax, baseLayerDto.MaxRoomSize, roomCentres);
         }
 
+        /// <summary>
+        /// Corridors: straight Floor lines joining all room centres, vertically then horizontally.
+        /// </summary>
         internal static void SetBaseLayer(FloorGrid floorGrid, GridGeneratorData gridGeneratorData)
         {
             Guard.NotNull(floorGrid, nameof(floorGrid));
@@ -78,6 +88,9 @@ namespace FutharksAdventure.Core
                     floorGrid.SetTileType(new GridPosition(x, y), TileType.Floor);
         }
 
+        /// <summary>
+        /// For each centre, draws width and height separately among the odd sizes, or turns the slot into a 1x1 crossing (no room, at most MaxNb1x1 per floor).
+        /// </summary>
         internal static List<RoomData> PickRoomSizes(BaseLayerDto baseLayerDto, Random random, IReadOnlyList<GridPosition> roomCentres)
         {
             Guard.NotNull(random, nameof(random));
@@ -125,6 +138,10 @@ namespace FutharksAdventure.Core
             }
         }
 
+        /// <summary>
+        /// Every Empty tile diagonal to a Floor tile becomes a Wall.
+        /// Checking the diagonals only is enough as long as rooms are at least 3 tiles wide.
+        /// </summary>
         internal static void SetWalls(FloorGrid floorGrid)
         {
             Guard.NotNull(floorGrid, nameof(floorGrid));
@@ -145,20 +162,25 @@ namespace FutharksAdventure.Core
                 }
         }
 
+        /// <summary>
+        /// Shuffled search, without retry loop, for an entry and an exit in two different rooms,
+        /// not on a door, at least distanceMinEntryExit apart. Returns false if no pair fits.
+        /// </summary>
+        /// <exception cref="ArgumentOutOfRangeException">Fewer than 2 rooms: reveals a bug upstream.</exception>
         internal static bool TryPickEntryAndExitTiles(FloorGrid floorGrid, List<RoomData> roomsData, int distanceMinEntryExit, Random random)
         {
             Guard.NotNull(floorGrid, nameof(floorGrid));
             Guard.NotNull(roomsData, nameof(roomsData));
-            if (2 > roomsData.Count) throw new ArgumentOutOfRangeException(nameof(roomsData), "Il faut au moins 2 pièces distinctes pour pouvoir tirer une entrée et une sortie");
+            if (2 > roomsData.Count) throw new ArgumentOutOfRangeException(nameof(roomsData), "At least 2 distinct rooms are needed to pick an entry and an exit");
             if (1 > distanceMinEntryExit) throw new ArgumentOutOfRangeException(nameof(distanceMinEntryExit));
             Guard.NotNull(random, nameof(random));
 
             List<RoomData> shuffledRooms = roomsData.ToList();
 
-            // 1 - Mélanger les pièces
+            // 1 - Shuffle the rooms
             shuffledRooms.Shuffle(random);
 
-            // 2 - Pour chaque pièce, prendre les cases éligibles et les mélanger
+            // 2 - For each room, take its eligible tiles and shuffle them
             for (int i = 0; i < shuffledRooms.Count - 1; i++)
             {
                 RoomData entryRoom = shuffledRooms[i];
@@ -171,14 +193,14 @@ namespace FutharksAdventure.Core
                     }
                 possibleEntries.Shuffle(random);
 
-                // 3 - Pour chaque potentielle entrée, faire une distanceMap et parcourir les pièces suivante une à une
+                // 3 - For each possible entry, bake a DistanceMap and go through the following rooms one by one
                 foreach (GridPosition testedEntry in possibleEntries)
                 {
                     DistanceMap distanceMap = DistanceMap.Bake(floorGrid, testedEntry);
 
                     for (int j = i + 1; j < shuffledRooms.Count; j++)
                     {
-                        // 4 - Pour chacune, prendre les cases éligibles et les mélanger
+                        // 4 - For each of them, take its eligible tiles and shuffle them
                         RoomData exitRoom = shuffledRooms[j];
                         List<GridPosition> possibleExits = new();
                         for (int x = exitRoom.MinX; x <= exitRoom.MaxX; x++)
@@ -189,7 +211,7 @@ namespace FutharksAdventure.Core
                             }
                         possibleExits.Shuffle(random);
 
-                        // 5 - Pour chaque potentielle sortie, vérifier si d >= MinDistance et en fonction selectionner ou passer à l'option suivante
+                        // 5 - Take the first possible exit that is far enough
                         foreach (GridPosition testedExit in possibleExits)
                         {
                             if (distanceMinEntryExit <= distanceMap.GetTileValue(testedExit))
@@ -202,7 +224,7 @@ namespace FutharksAdventure.Core
                 }
             }
 
-            // 6 - return false si tout est parcouru sans trouver de match
+            // 6 - Everything checked without a match
             return false;
         }
     }

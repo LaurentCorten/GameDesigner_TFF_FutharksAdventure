@@ -4,13 +4,16 @@ using System;
 
 namespace FutharksAdventure.Core
 {
+    /// <summary>
+    /// Melee attack of a creature on an adjacent creature.
+    /// </summary>
     public class AttackAction : GameAction
     {
+        private readonly GridPosition _fromPosition;
+        private readonly GridPosition _toPosition;
         private readonly DamageHandler _damageHandler;
         private readonly Creature _attackingCreature;
         private readonly Creature _targetCreature;
-        private readonly GridPosition _fromPosition;
-        private readonly GridPosition _toPosition;
 
         public AttackAction(DamageHandler damageHandler, Creature attackingCreature, Creature targetCreature, GridPosition fromPosition, GridPosition toPosition)
         {
@@ -25,12 +28,16 @@ namespace FutharksAdventure.Core
             _toPosition = toPosition;
         }
 
+        /// <summary>
+        /// Refused (false) if the target is already dead.
+        /// </summary>
+        /// <exception cref="InvalidOperationException">A creature has moved since the action was created: outdated action.</exception>
         public override bool CanExecute()
         {
             if (_attackingCreature.Position != _fromPosition)
-                throw new InvalidOperationException("La position initiale n'est plus valide");
+                throw new InvalidOperationException("The starting position is no longer valid");
             if (_targetCreature.Position != _toPosition)
-                throw new InvalidOperationException("La position target n'est plus valide");
+                throw new InvalidOperationException("The target position is no longer valid");
             if (_targetCreature.IsDead)
                 return false;
 
@@ -40,9 +47,9 @@ namespace FutharksAdventure.Core
         protected override void Execute()
         {
             if (_targetCreature.IsDead)
-                throw new InvalidOperationException("La cible est déjà morte, l'attaque n'aurait pas du pouvoir être relancée !");
+                throw new InvalidOperationException("The target is already dead, the attack should not have been run again");
 
-            int damage = _attackingCreature.AttackDamage; //TEMPORARY -> sera modulé par la def plus tard
+            int damage = _attackingCreature.AttackDamage; //TEMPORARY -> will be reduced by the target's defense later
             _damageHandler.ApplyDamage(_targetCreature, damage);
         }
     }

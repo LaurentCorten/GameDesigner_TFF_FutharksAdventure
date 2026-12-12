@@ -2,14 +2,19 @@
 using System.Collections.Generic;
 
 
-
 namespace FutharksAdventure.Core
 {
+    /// <summary>
+    /// Fixed layout of a floor, computed once from the <see cref="BaseLayerDto"/>.
+    /// </summary>
     internal readonly struct GridGeneratorData
     {
         public int FloorGridLength { get; }
-        public GridPosition RoomCentresMinMax { get; }
         public int MaxRoomSize { get; }
+        /// <summary>
+        /// X = first and Y = last room centre coordinate, identical on both axes.
+        /// </summary>
+        public GridPosition RoomCentresMinMax { get; }
         public IReadOnlyList<GridPosition> RoomCentres { get; }
 
         public GridGeneratorData(int floorGridLength, GridPosition roomCentresMinMax, int maxRoomSize, IReadOnlyList<GridPosition> roomCentres)

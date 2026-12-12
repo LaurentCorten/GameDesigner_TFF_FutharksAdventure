@@ -4,6 +4,9 @@
 
 namespace FutharksAdventure.Core
 {
+    /// <summary>
+    /// Derives each floor's seed from the run seed, so that a run is reproducible without consecutive floors getting consecutive seeds.
+    /// </summary>
     public static class FloorSeed
     {
         private const uint SPLIT_CONSTANTE = 0x9E3779B9U;

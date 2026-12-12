@@ -6,6 +6,10 @@ using System.Linq;
 
 namespace FutharksAdventure.Core
 {
+    /// <summary>
+    /// Runs a full turn: player action, then turn cost (1 food, or 1 HP when starving),
+    /// then each enemy in list order, then <see cref="TurnResolved"/>.
+    /// </summary>
     public class TurnManager
     {
         private readonly Player _player;
@@ -24,6 +28,9 @@ namespace FutharksAdventure.Core
             _inMapNpcs = Guard.NotNull(enemyBrains, nameof(enemyBrains)).ToList();
         }
 
+        /// <summary>
+        /// Moves or attacks in that direction. Returns false if refused: no turn is spent.
+        /// </summary>
         public bool SubmitMove(Direction direction)
         {
             if (_player.IsDead)
@@ -39,6 +46,9 @@ namespace FutharksAdventure.Core
             return true;
         }
 
+        /// <summary>
+        /// Throws a hatchet. Returns false if refused: no turn is spent.
+        /// </summary>
         public bool SubmitThrow()
         {
             if (_player.IsDead)
@@ -69,7 +79,7 @@ namespace FutharksAdventure.Core
 
             _inMapNpcs.RemoveAll(brain => brain.Self.IsDead);
 
-            //! Note de dev: Attention à bien garder ce publish en toute dernière action du tour !
+            //! Dev note: keep this publish as the very last action of the turn!
             _eventBus.Publish(new TurnResolved());
         }
 
@@ -80,7 +90,7 @@ namespace FutharksAdventure.Core
             GameAction action = enemyBrain.Decide();
 
             if (!action.TryExecute())
-                throw new InvalidOperationException($"Le TryExecute Enemy a échoué, ça ne devrait pas être possible. Position : ({enemyBrain.Self.Position.X},{enemyBrain.Self.Position.Y})");
+                throw new InvalidOperationException($"An enemy action failed, which should not be possible. Position: ({enemyBrain.Self.Position.X},{enemyBrain.Self.Position.Y})");
         }
 
         private void ConsumeTurnCost()

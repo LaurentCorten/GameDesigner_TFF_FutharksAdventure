@@ -4,38 +4,37 @@ using System.Collections.Generic;
 namespace FutharksAdventure.Core
 {
     /// <summary>
-    /// Selection aléatoire pondérée ("roulette wheel") :
-    /// plus le poids d'une option est grand, plus elle a de chances d'être tirée.
+    /// Weighted random selection ("roulette wheel"):
+    /// the higher an option's weight, the more likely it is to be picked.
     /// </summary>
     public static class WeightedRandom
     {
         /// <summary>
-        /// Tire une option selon son poids.
-        /// Renvoie false (result = default) si la liste est vide ou si tous les poids valent 0.
+        /// Picks one option according to its weight.
+        /// Returns false (result = default) if the list is empty or all weights are 0.
         /// </summary>
-        /// <exception cref="ArgumentNullException"></exception>
-        /// <exception cref="ArgumentOutOfRangeException">Si un poids est négatif.</exception>
+        /// <exception cref="ArgumentOutOfRangeException">A weight is negative.</exception>
         public static bool TryPick<T>(IReadOnlyList<(T Item, int Weight)> options, Random random, out T result)
         {
             Guard.NotNull(options, nameof(options));
             Guard.NotNull(random, nameof(random));
 
-            // 1. Vérifier les poids et calculer le total
+            // 1. Check the weights and compute the total
             int total = 0;
             foreach (var option in options)
             {
                 if (option.Weight < 0)
-                    throw new ArgumentOutOfRangeException(nameof(options), "Un poids ne peut pas être négatif");
+                    throw new ArgumentOutOfRangeException(nameof(options), "A weight cannot be negative");
                 total += option.Weight;
             }
 
             result = default;
             if (total == 0) return false;
 
-            // 2. Tirer un nombre entre 0 et total - 1
+            // 2. Roll a number between 0 and total - 1
             int roll = random.Next(total);
 
-            // 3. Parcourir les options : chacune "consomme" sa part du tirage
+            // 3. Walk the options: each one "consumes" its share of the roll
             foreach (var option in options)
             {
                 if (roll < option.Weight)
@@ -46,8 +45,8 @@ namespace FutharksAdventure.Core
                 roll -= option.Weight;
             }
 
-            // Impossible si le total est juste : signale un bug
-            throw new InvalidOperationException("Le tirage a dépassé le total des poids");
+            // Impossible if the total is right: reveals a bug
+            throw new InvalidOperationException("The roll exceeded the total weight");
         }
     }
 }

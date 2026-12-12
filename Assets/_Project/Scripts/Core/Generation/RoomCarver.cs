@@ -5,7 +5,9 @@ namespace FutharksAdventure.Core
 {
     public static class RoomCarver
     {
-
+        /// <summary>
+        /// Carves a room as Floor tiles only. Walls are added afterwards by <see cref="GridGenerator"/>.
+        /// </summary>
         public static void CarveRoom(FloorGrid grid, RoomData roomData)
         {
             Guard.NotNull(grid, nameof(grid));

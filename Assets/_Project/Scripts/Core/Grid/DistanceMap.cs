@@ -5,12 +5,17 @@ using System.Collections.Generic;
 
 namespace FutharksAdventure.Core
 {
+    /// <summary>
+    /// Walking distance from every tile to a target, computed once by <see cref="Bake"/> (BFS).
+    /// Walls are the only obstacles: other entities are ignored.
+    /// </summary>
     public class DistanceMap
     {
         public const int UNREACHABLE = -1;
-        private readonly int[,] _distances;
+
         private readonly int _mapHeight;
         private readonly int _mapWidth;
+        private readonly int[,] _distances;
 
         internal DistanceMap(int[,] distances)
         {
@@ -22,28 +27,27 @@ namespace FutharksAdventure.Core
         }
 
         /// <summary>
-        /// Calcule la distance (BFS) de chaque case praticable jusqu'à la cible.
+        /// Computes the distance (BFS) from every walkable tile to the target.
         /// </summary>
-        /// <exception cref="ArgumentNullException"></exception>
-        /// <exception cref="ArgumentException">Si la cible n'est pas praticable.</exception>
+        /// <exception cref="ArgumentException">The target is not walkable.</exception>
         public static DistanceMap Bake(FloorGrid grid, GridPosition target)
         {
             Guard.NotNull(grid, nameof(grid));
             if (!grid.IsWalkable(target))
-                throw new ArgumentException("La cible doit être sur une case praticable", nameof(target));
+                throw new ArgumentException("The target must be on a walkable tile", nameof(target));
 
-            // 1. Toutes les cases commencent "non atteintes"
+            // 1. Every tile starts "unreachable"
             int[,] distances = new int[grid.Width, grid.Height];
             for (int x = 0; x < grid.Width; x++)
                 for (int y = 0; y < grid.Height; y++)
                     distances[x, y] = DistanceMap.UNREACHABLE;
 
-            // 2. On part de la cible (distance 0) : c'est la premiere case de la file
+            // 2. Start from the target (distance 0): first tile in the queue
             var queue = new Queue<GridPosition>();
             distances[target.X, target.Y] = 0;
             queue.Enqueue(target);
 
-            // 3. On sort les cases dans l'ordre d'arrivee (premier entre, premier sorti) :
+            // 3. Process the tiles in arrival order (first in, first out)
             while (queue.Count > 0)
             {
                 GridPosition current = queue.Dequeue();
@@ -55,10 +59,10 @@ namespace FutharksAdventure.Core
 
                     GridPosition neighbor = current + direction.ToGridOffset();
 
-                    // Mur, vide ou hors grille : IsWalkable renvoie false
+                    // Wall, empty or out of grid: IsWalkable returns false
                     if (!grid.IsWalkable(neighbor)) continue;
 
-                    // Deja atteinte : on l'a forcement atteinte par un chemin aussi court ou plus court
+                    // Already reached: necessarily through a path as short or shorter
                     if (distances[neighbor.X, neighbor.Y] != DistanceMap.UNREACHABLE) continue;
 
                     distances[neighbor.X, neighbor.Y] = nextDistance;
@@ -76,6 +80,11 @@ namespace FutharksAdventure.Core
             return _distances[fromPosition.X, fromPosition.Y];
         }
 
+        /// <summary>
+        /// Value of the mover's tile (as <see cref="Direction.None"/>) followed by the value of each cardinal neighbor.
+        /// </summary>
+        /// <exception cref="ArgumentOutOfRangeException">The mover or one of its neighbors is out of the map: reveals a design error.</exception>
+        /// <exception cref="ArgumentException">The mover is on the target or on an unreachable tile: reveals a bug.</exception>
         public IReadOnlyList<(Direction, int)> GetDirectionsValues(GridPosition moverPosition)
         {
             if (!IsInMap(moverPosition)) throw new ArgumentOutOfRangeException(nameof(moverPosition));

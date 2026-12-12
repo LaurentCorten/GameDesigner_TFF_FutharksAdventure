@@ -5,6 +5,9 @@ using System.Collections.Generic;
 
 namespace FutharksAdventure.Core
 {
+    /// <summary>
+    /// Chase: weights each direction by whether it brings the enemy closer to the player, keeps the distance, or moves away.
+    /// </summary>
     internal class ChaseBehaviour : IBrainBehaviour
     {
         private readonly EnemyBrainSettings _enemyBrainSettings;
@@ -30,6 +33,7 @@ namespace FutharksAdventure.Core
             List<Direction> stay = new();
             int currentDistance = _distanceMap.GetTileValue(_self.Position);
 
+            // Sort the valid directions into closer / stay / further
             foreach ((Direction direction, int distance) kvp in directionsValue)
             {
                 if (!validDirections.Contains(kvp.direction))
@@ -42,10 +46,12 @@ namespace FutharksAdventure.Core
                     -1 => closer,
                     0 => stay,
                     1 => further,
-                    _ => throw new InvalidOperationException($"Écart de distance impossible : {delta}")
+                    _ => throw new InvalidOperationException($"Impossible distance gap: {delta}")
                 }).Add(kvp.direction);
             }
 
+            // Each weight is multiplied by the size of the other groups,
+            // so that each group's total follows its probability, shared equally between its directions
             foreach (Direction dir in stay)
             {
                 result.Add((dir, _enemyBrainSettings.ChaseStayProbability * (closer.Count == 0 ? 1 : closer.Count) * (further.Count == 0 ? 1 : further.Count)));

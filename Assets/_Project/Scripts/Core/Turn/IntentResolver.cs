@@ -1,5 +1,8 @@
 namespace FutharksAdventure.Core
 {
+    /// <summary>
+    /// Turns an intent (a direction, a throw) into the matching <see cref="GameAction"/>.
+    /// </summary>
     public class IntentResolver
     {
         private readonly FloorGrid _grid;
@@ -18,6 +21,9 @@ namespace FutharksAdventure.Core
             _targetSelector = Guard.NotNull(targetSelector, nameof(targetSelector));
         }
 
+        /// <summary>
+        /// None = stay, free tile = move, creature = attack, anything else = refused.
+        /// </summary>
         public GameAction ResolveMove(Creature creature, Direction direction)
         {
             Guard.NotNull(creature, nameof(creature));
@@ -37,6 +43,9 @@ namespace FutharksAdventure.Core
             return new RefusedAction();
         }
 
+        /// <summary>
+        /// Only the player can throw for now: any other thrower gets a <see cref="RefusedAction"/>.
+        /// </summary>
         public GameAction ResolveThrow(Creature thrower)
         {
             Guard.NotNull(thrower, nameof(thrower));

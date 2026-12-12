@@ -3,6 +3,9 @@ using System;
 
 namespace FutharksAdventure.Core
 {
+    /// <summary>
+    /// Entity with health and combat stats. Dies when its health reaches 0.
+    /// </summary>
     public abstract class Creature : Entity
     {
 

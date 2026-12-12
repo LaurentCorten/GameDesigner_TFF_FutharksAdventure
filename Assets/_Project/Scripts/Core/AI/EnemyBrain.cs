@@ -5,15 +5,19 @@ using System.Collections.Generic;
 
 namespace FutharksAdventure.Core
 {
+    /// <summary>
+    /// Decides the action of one enemy each turn: chases the player when it sees and can reach them, strolls otherwise.
+    /// The behaviour is recalculated every turn (no stored state).
+    /// </summary>
     public class EnemyBrain
     {
+        private readonly EnemyBrainSettings _enemyBrainSettings;
+        private readonly Random _random;
         private readonly Enemy _self;
         private readonly Player _player;
         private readonly FloorGrid _floorGrid;
         private readonly OccupancyMap _occupancyMap;
         private readonly IntentResolver _intentResolver;
-        private readonly Random _random;
-        private readonly EnemyBrainSettings _enemyBrainSettings;
 
 
         public Enemy Self => _self;
@@ -35,6 +39,7 @@ namespace FutharksAdventure.Core
             DistanceMap distanceMap;
             Direction result;
 
+            // Pick the behaviour: chase only if the player is seen and reachable
             if (IsPlayerInVisionRange())
             {
                 distanceMap = DistanceMap.Bake(_floorGrid, _player.Position);
@@ -48,15 +53,20 @@ namespace FutharksAdventure.Core
                 behaviour = new StrollBehaviour(_enemyBrainSettings, _self);
             }
 
+            // Weight the valid directions, then draw one
             List<Direction> validDirections = SelectValidDirections();
 
             List<(Direction direction, int weight)> weights = behaviour.EstablishWeightList(validDirections);
 
+            // No valid pick: result stays None, which resolves into a StayAction
             WeightedRandom.TryPick(weights, _random, out result);
 
             return _intentResolver.ResolveMove(_self, result);
         }
 
+        /// <summary>
+        /// Square vision zone (Chebyshev distance), walls do not block the view.
+        /// </summary>
         private bool IsPlayerInVisionRange()
         {
             int chebyshevDistance = Math.Max(Math.Abs(_player.Position.X - _self.Position.X), Math.Abs(_player.Position.Y - _self.Position.Y));
@@ -67,6 +77,10 @@ namespace FutharksAdventure.Core
             return false;
         }
 
+        /// <summary>
+        /// Walkable neighbors not occupied by another enemy (the player's tile is kept: moving there attacks).
+        /// Staying (None) is only allowed when the player is not adjacent.
+        /// </summary>
         private List<Direction> SelectValidDirections()
         {
             bool isPlayerNext = false;

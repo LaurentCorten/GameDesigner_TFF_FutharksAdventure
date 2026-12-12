@@ -3,6 +3,10 @@ using System;
 
 namespace FutharksAdventure.Core
 {
+    /// <summary>
+    /// Single entry point for damage: applies it, publishes HealthChanged and handles death
+    /// (PlayerDied, or EnemyDied and removal from the map).
+    /// </summary>
     public class DamageHandler
     {
         private readonly EventBus _eventBus;
@@ -14,6 +18,7 @@ namespace FutharksAdventure.Core
             _occupancyMap = Guard.NotNull(occupancyMap, nameof(occupancyMap));
         }
 
+        /// <exception cref="InvalidOperationException">The target is already dead: reveals a bug.</exception>
         public void ApplyDamage(Creature target, int amount)
         {
             Guard.NotNull(target, nameof(target));

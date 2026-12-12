@@ -3,6 +3,10 @@
 
 namespace FutharksAdventure.Core
 {
+    /// <summary>
+    /// Movement probabilities (0-100) of an enemy. They are used as relative weights, so totals do not need to reach 100.
+    /// Stroll values are relative to the enemy's heading; chase values to its distance to the player.
+    /// </summary>
     public readonly struct EnemyBrainSettings
     {
         private const int MIN_PROBABILITY = 0;

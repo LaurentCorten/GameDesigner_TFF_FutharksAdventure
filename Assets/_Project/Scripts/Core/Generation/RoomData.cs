@@ -2,6 +2,9 @@ using System;
 
 namespace FutharksAdventure.Core
 {
+    /// <summary>
+    /// A room defined by its centre and odd dimensions (interior only, walls not included).
+    /// </summary>
     public readonly struct RoomData
     {
         public GridPosition Centre { get; }
@@ -35,6 +38,9 @@ namespace FutharksAdventure.Core
             return false;
         }
 
+        /// <summary>
+        /// The middle tile of each side, even when no corridor reaches it.
+        /// </summary>
         public bool IsDoor(GridPosition position)
         {
             if (position.X == Centre.X && (position.Y == MinY || position.Y == MaxY) ||
