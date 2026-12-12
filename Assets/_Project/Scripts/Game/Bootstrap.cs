@@ -98,8 +98,8 @@ namespace FutharksAdventure.Game
                     _biomeLayersConfig,
                     _inputController,
                     runResultHolder,
-                    _forcedRunSeed,
-                    _startingFloor
+                    Debug.isDebugBuild ? _forcedRunSeed : 0,
+                    Debug.isDebugBuild ? _startingFloor : 0
                     );
 
             MenuState menuState = new MenuState(_menuPanel, quitGame, fireTrigger);
