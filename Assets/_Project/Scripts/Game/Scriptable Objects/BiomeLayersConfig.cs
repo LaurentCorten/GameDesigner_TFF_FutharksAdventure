@@ -4,6 +4,9 @@ using UnityEngine;
 
 namespace FutharksAdventure.Game
 {
+    /// <summary>
+    /// Enemy settings of a biome, with one tier weight list per floor (the last list is reused beyond). Checked in the editor floor by floor.
+    /// </summary>
     [CreateAssetMenu(fileName = "BiomeLayersConfig", menuName = "FutharksAdventure/BiomeLayersConfig")]
     public class BiomeLayersConfig : ScriptableObject
     {
@@ -22,15 +25,17 @@ namespace FutharksAdventure.Game
 
         private void OnValidate()
         {
-            // Au moins l'étage 1 est validé : une liste d'étages vide fait échouer le mapper.
+            // Floor 1 is always checked: an empty floor list makes the mapper fail
             int floorCount = Math.Max(1, _weightsByTierLists.Count);
 
             for (int floor = 1; floor <= floorCount; floor++)
-                ConfigValidator.TryMap(this, () => this.ToBiomeLayersDto(floor, out _), $"étage {floor}");
+                ConfigValidator.TryMap(this, () => this.ToBiomeLayersDto(floor, out _), $"floor {floor}");
         }
     }
 
-
+    /// <summary>
+    /// Weight of each difficulty tier for one floor (index 0 = tier 1).
+    /// </summary>
     [Serializable]
     public struct WeightsByTier
     {

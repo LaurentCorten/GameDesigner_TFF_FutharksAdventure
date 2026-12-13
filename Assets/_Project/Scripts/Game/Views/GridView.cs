@@ -4,6 +4,9 @@ using UnityEngine.Tilemaps;
 
 namespace FutharksAdventure.Game
 {
+    /// <summary>
+    /// Draws the tile layer of a floor in a Tilemap, and converts grid positions into world positions.
+    /// </summary>
     public class GridView : MonoBehaviour
     {
         [SerializeField] private Tilemap _tilemap;
@@ -16,7 +19,7 @@ namespace FutharksAdventure.Game
             // Clear the tilemap
             _tilemap.ClearAllTiles();
 
-            // fill the tilemap where not empty 
+            // Fill the tilemap, except where the tile is Empty
             for (int x = 0; x < grid.Width; x++)
                 for (int y = 0; y < grid.Height; y++)
                 {

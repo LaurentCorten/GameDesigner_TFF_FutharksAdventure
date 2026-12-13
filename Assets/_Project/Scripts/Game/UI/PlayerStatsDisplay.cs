@@ -6,13 +6,15 @@ using UnityEngine.UI;
 
 namespace FutharksAdventure.Game
 {
+    /// <summary>
+    /// HUD of the player's stats (health, food, hatchets), refreshed at the end of each turn.
+    /// </summary>
     public class PlayerStatsDisplay : MonoBehaviour
     {
         [SerializeField] private Slider _healthBar;
         [SerializeField] private TextMeshProUGUI _healthCounter;
         [SerializeField] private TextMeshProUGUI _foodCounter;
         [SerializeField] private TextMeshProUGUI _hatchetsCounter;
-
 
         private EventBus _eventBus;
         private Player _player;
@@ -38,9 +40,6 @@ namespace FutharksAdventure.Game
 
         private void OnDestroy() => _eventBus?.Unsubscribe<TurnResolved>(OnTurnResolved);
 
-        //--- CallBacks --
-        private void OnTurnResolved(TurnResolved resolved) => UpdatePlayerStatsDisplay();
-
         private void UpdatePlayerStatsDisplay()
         {
             _healthBar.maxValue = _player.MaxHealth;
@@ -49,5 +48,7 @@ namespace FutharksAdventure.Game
             _foodCounter.text = _player.Food.ToString();
             _hatchetsCounter.text = _player.Hatchets.ToString();
         }
+
+        private void OnTurnResolved(TurnResolved resolved) => UpdatePlayerStatsDisplay();
     }
 }

@@ -5,11 +5,15 @@ using Unity.Cinemachine;
 
 namespace FutharksAdventure.Game
 {
+    /// <summary>
+    /// Runs one run: creates its services, builds floor after floor, and raises <see cref="RunEnded"/> when the player dies, once the result is written.
+    /// </summary>
     public class RunManager
     {
         // --- Private Fields ---
-
-        // --- Recieved ---
+        // -- Received --
+        private readonly int _forcedRunSeed;
+        private readonly int _startingFloor;
         private readonly CinemachineCamera _cinemachineCamera;
         private readonly GridView _gridView;
         private readonly OccupancyView _occupancyView;
@@ -22,10 +26,8 @@ namespace FutharksAdventure.Game
         private readonly BiomeLayersConfig _biomeLayersConfig;
         private readonly InputController _inputController;
         private readonly RunResultHolder _runResultHolder;
-        private readonly int _forcedRunSeed;
-        private readonly int _startingFloor;
 
-        // --- Generated ---
+        // -- Generated --
         private int _floorNumber;
         private int _floorSeed;
         private int _runSeed;
@@ -47,6 +49,9 @@ namespace FutharksAdventure.Game
 
 
         // --- Ctor ---
+
+        /// <param name="forcedRunSeed">0 = random seed.</param>
+        /// <param name="startingFloor">0 = floor 1.</param>
         public RunManager(CinemachineCamera cinemachineCamera, GridView gridView, OccupancyView occupancyView, PlayerStatsDisplay playerStatsDisplay, ScoreDisplay scoreDisplay, ThrowView throwDisplay, Projectile projectilePrefab, PlayerConfig playerConfig, BaseLayerConfig baseLayerConfig, BiomeLayersConfig biomeLayersConfig, InputController inputController, RunResultHolder runResultHolder, int forcedRunSeed, int startingFloor)
         {
             GameGuard.NotNull(cinemachineCamera, nameof(cinemachineCamera));
@@ -61,7 +66,7 @@ namespace FutharksAdventure.Game
             GameGuard.NotNull(biomeLayersConfig, nameof(biomeLayersConfig));
             GameGuard.NotNull(inputController, nameof(inputController));
             GameGuard.NotNull(runResultHolder, nameof(runResultHolder));
-            if (0 > startingFloor) throw new ArgumentOutOfRangeException(nameof(startingFloor), "L'étage de départ doit être plus grand ou égal à 0 !");
+            if (0 > startingFloor) throw new ArgumentOutOfRangeException(nameof(startingFloor), "The starting floor must be greater than or equal to 0!");
 
             _cinemachineCamera = cinemachineCamera;
             _gridView = gridView;
@@ -83,6 +88,7 @@ namespace FutharksAdventure.Game
         // --- Public Methods ---
         public void StartRun()
         {
+            // Run-wide objects: the bus, the score and the player live as long as the run
             _eventBus = new EventBus();
             _scoreKeeper = new ScoreKeeper(_eventBus);
             _player = EntityGenerator.CreatePlayer(_playerConfig.ToPlayerDto(out _playerPrefab));
@@ -96,9 +102,11 @@ namespace FutharksAdventure.Game
             BuildFloor();
         }
 
+
         // --- Private Methods ---
         private void BuildFloor()
         {
+            // Floor settings and floor-wide services
             BiomeLayersDto biomeLayersDto = _biomeLayersConfig.ToBiomeLayersDto(_floorNumber, out IReadOnlyDictionary<string, EntityView> enemyPrefabs);
             _scoreKeeper.SetFloorCompletionPointsValue(biomeLayersDto.FloorCompletionPoints);
             _floorSeed = FloorSeed.Derive(_runSeed, _floorNumber);
@@ -106,6 +114,7 @@ namespace FutharksAdventure.Game
             OccupancyMap occupancyMap = new OccupancyMap(_eventBus);
             DamageHandler damageHandler = new DamageHandler(_eventBus, occupancyMap);
 
+            // Tile layer
             FloorData floorData = GridGenerator.GenerateFloor(_baseLayerConfig.ToBaseLayerDto(), random);
             _floorGrid = floorData.FloorGrid;
 
@@ -114,13 +123,16 @@ namespace FutharksAdventure.Game
 
             EntityGenerator entityGenerator = new(floorData, occupancyMap, intentResolver, random, biomeLayersDto);
 
+            // Views must listen before the entities are placed
             _occupancyView.Init(_eventBus, _gridView, _playerPrefab, enemyPrefabs);
 
+            // Player and camera
             entityGenerator.PlacePlayer(_player);
             EntityView playerEntityView = _occupancyView.GetEntityView(_player);
             _cinemachineCamera.Target.TrackingTarget = playerEntityView.transform;
             _cinemachineCamera.PreviousStateIsValid = false;
 
+            // Enemies and turns
             IReadOnlyList<EnemyBrain> enemyBrains = entityGenerator.CreateAndPlaceEnemies(_player);
 
             TurnManager turnManager = new TurnManager(_player, intentResolver, _eventBus, damageHandler, enemyBrains);
@@ -159,26 +171,28 @@ namespace FutharksAdventure.Game
             }
         }
 
-        // --- CallBacks ---
+        private void EditRunResults()
+        {
+            RunResultDto runResult = new(_scoreKeeper.RunScore, _floorNumber, _runSeed);
+            _runResultHolder.RunResult = runResult;
+        }
+
+        // -- CallBacks --
         private void OnTurnResolved(TurnResolved evt)
         {
+            // Death first: dying on the exit does not complete the floor
             if (_player.IsDead)
             {
                 EditRunResults();
                 RunEnded?.Invoke();
             }
+
             else if (_floorGrid.GetExitPosition() == _player.Position)
             {
                 _eventBus.Publish(new FloorCompleted());
                 _floorNumber++;
                 BuildFloor();
             }
-        }
-
-        private void EditRunResults()
-        {
-            RunResultDto runResult = new(_scoreKeeper.RunScore, _floorNumber, _runSeed);
-            _runResultHolder.RunResult = runResult;
         }
     }
 }

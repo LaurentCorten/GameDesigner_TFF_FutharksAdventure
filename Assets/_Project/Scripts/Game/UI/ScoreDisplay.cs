@@ -4,17 +4,17 @@ using UnityEngine;
 
 namespace FutharksAdventure.Game
 {
+    /// <summary>
+    /// HUD of the run score, refreshed on each ScoreChanged.
+    /// </summary>
     public class ScoreDisplay : MonoBehaviour
     {
-        // --- Serialize Fields ---
         [SerializeField] private TextMeshProUGUI _scoreCounter;
 
-        // --- private Fields ---
         private EventBus _eventBus;
         private ScoreKeeper _scoreKeeper;
 
 
-        // --- Ctor ---
         public void Init(EventBus eventBus, ScoreKeeper scoreKeeper)
         {
             GameGuard.NotNull(_scoreCounter, nameof(_scoreCounter));
@@ -31,12 +31,10 @@ namespace FutharksAdventure.Game
             UpdateScoreDisplay();
         }
 
-        // --- LifeCycle ---
         private void OnDestroy() => _eventBus?.Unsubscribe<ScoreChanged>(OnScoreChanged);
 
-        // --- private Methods ---
-        private void OnScoreChanged(ScoreChanged evt) => UpdateScoreDisplay();
-
         private void UpdateScoreDisplay() => _scoreCounter.text = _scoreKeeper.RunScore.ToString();
+
+        private void OnScoreChanged(ScoreChanged evt) => UpdateScoreDisplay();
     }
 }

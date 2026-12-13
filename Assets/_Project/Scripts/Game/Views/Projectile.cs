@@ -5,21 +5,29 @@ using UnityEngine;
 
 namespace FutharksAdventure.Game
 {
+    /// <summary>
+    /// Purely visual hatchet that flies from the thrower to the target, then destroys itself.
+    /// </summary>
     public class Projectile : MonoBehaviour
     {
+        // --- Private Fields ---
+        // -- Serialized --
+        [SerializeField] private float _projectileSpeed = 2.0f;
+
+        // -- Received --
         private Creature _thrower;
         private Creature _target;
         private GridView _gridView;
 
-
+        // -- Generated --
+        private float _lerpDuration;
+        private float _elapsedTime = 0;
         private Vector3 _startPosition;
         private Vector3 _endPosition;
         private Vector3 _distance;
-        [SerializeField] private float _projectileSpeed = 2.0f;
-        private float _lerpDuration;
-        private float _elapsedTime = 0;
 
 
+        // --- Ctor ---
         public void Init(Creature thrower, Creature target, GridView gridView)
         {
             _thrower = GameGuard.NotNull(thrower, nameof(thrower));
@@ -35,7 +43,7 @@ namespace FutharksAdventure.Game
         }
 
 
-        // Update is called once per frame
+        // --- Life Cycle ---
         void Update()
         {
             _elapsedTime += Time.deltaTime;

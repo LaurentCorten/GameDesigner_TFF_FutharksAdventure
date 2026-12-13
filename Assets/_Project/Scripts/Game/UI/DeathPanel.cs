@@ -5,6 +5,9 @@ using UnityEngine;
 
 namespace FutharksAdventure.Game
 {
+    /// <summary>
+    /// Death screen shown over the frozen floor: displays the run result, its button asks to go back to the menu.
+    /// </summary>
     public class DeathPanel : MonoBehaviour
     {
         [SerializeField] private TextMeshProUGUI _endScoreValue;

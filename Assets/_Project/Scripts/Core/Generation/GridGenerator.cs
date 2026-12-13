@@ -140,12 +140,12 @@ namespace FutharksAdventure.Core
 
         /// <summary>
         /// Every Empty tile diagonal to a Floor tile becomes a Wall.
-        /// Checking the diagonals only is enough as long as rooms are at least 3 tiles wide.
         /// </summary>
         internal static void SetWalls(FloorGrid floorGrid)
         {
             Guard.NotNull(floorGrid, nameof(floorGrid));
 
+            // Checking the diagonals only is enough as long as rooms are at least 3 tiles wide
             for (int x = 0; x < floorGrid.Width; x++)
                 for (int y = 0; y < floorGrid.Height; y++)
                 {
@@ -163,10 +163,8 @@ namespace FutharksAdventure.Core
         }
 
         /// <summary>
-        /// Shuffled search, without retry loop, for an entry and an exit in two different rooms,
-        /// not on a door, at least distanceMinEntryExit apart. Returns false if no pair fits.
+        /// Picks an entry and an exit in two different rooms, not on a door, at least distanceMinEntryExit apart. Returns false if no pair fits.
         /// </summary>
-        /// <exception cref="ArgumentOutOfRangeException">Fewer than 2 rooms: reveals a bug upstream.</exception>
         internal static bool TryPickEntryAndExitTiles(FloorGrid floorGrid, List<RoomData> roomsData, int distanceMinEntryExit, Random random)
         {
             Guard.NotNull(floorGrid, nameof(floorGrid));
@@ -175,6 +173,7 @@ namespace FutharksAdventure.Core
             if (1 > distanceMinEntryExit) throw new ArgumentOutOfRangeException(nameof(distanceMinEntryExit));
             Guard.NotNull(random, nameof(random));
 
+            // Shuffled search without retry loop: each pair is tested at most once
             List<RoomData> shuffledRooms = roomsData.ToList();
 
             // 1 - Shuffle the rooms

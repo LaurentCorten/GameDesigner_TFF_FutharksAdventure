@@ -11,11 +11,12 @@ using UnityEditor;
 namespace FutharksAdventure.Game
 {
     /// <summary>
-    /// Single entry point of the game (Composition Root):
-    /// the only place that creates objects and wires them together.
+    /// Single entry point of the game (Composition Root): creates the app-wide objects, wires the game states, then hands over to the state machine.
     /// </summary>
     public class Bootstrap : MonoBehaviour
     {
+        // --- Private Fields ---
+        // -- Serialized --
         [Header("Display/Views")]
         [SerializeField] private CinemachineCamera _cinemachineCamera;
         [SerializeField] private GridView _gridView;
@@ -30,7 +31,7 @@ namespace FutharksAdventure.Game
         [Header("Prefabs")]
         [SerializeField] private Projectile _projectilePrefab;
 
-        [Header("Fichiers Config")]
+        [Header("Configs")]
         [SerializeField] private PlayerConfig _playerConfig;
         [SerializeField] private BaseLayerConfig _baseLayerConfig;
         [SerializeField] private BiomeLayersConfig _biomeLayersConfig;
@@ -39,31 +40,12 @@ namespace FutharksAdventure.Game
         [SerializeField] private int _forcedRunSeed = 0;
         [SerializeField, Min(0)] private int _startingFloor = 0;
 
-
-        private void ValidateSerializedFields()
-        {
-            GameGuard.NotNull(_cinemachineCamera, nameof(_cinemachineCamera));
-            GameGuard.NotNull(_gridView, nameof(_gridView));
-            GameGuard.NotNull(_occupancyView, nameof(_occupancyView));
-            GameGuard.NotNull(_playerStatsDisplay, nameof(_playerStatsDisplay));
-            GameGuard.NotNull(_scoreDisplay, nameof(_scoreDisplay));
-            GameGuard.NotNull(_throwDisplay, nameof(_throwDisplay));
-            GameGuard.NotNull(_menuPanel, nameof(_menuPanel));
-            GameGuard.NotNull(_deathPanel, nameof(_deathPanel));
-            GameGuard.NotNull(_hudPanel, nameof(_hudPanel));
-
-            GameGuard.NotNull(_projectilePrefab, nameof(_projectilePrefab));
-
-            GameGuard.NotNull(_playerConfig, nameof(_playerConfig));
-            GameGuard.NotNull(_baseLayerConfig, nameof(_baseLayerConfig));
-            GameGuard.NotNull(_biomeLayersConfig, nameof(_biomeLayersConfig));
-        }
-
+        // -- Generated --
         private FutharksInputMap _inputMap;
         private InputController _inputController;
 
 
-        // --- LifeCycle ---
+        // --- Life Cycle ---
         private void Awake()
         {
             ValidateSerializedFields();
@@ -71,11 +53,13 @@ namespace FutharksAdventure.Game
 
         private void Start()
         {
+            // App-wide objects
             _inputMap = new FutharksInputMap();
             _inputController = new InputController(_inputMap);
             RunResultHolder runResultHolder = new();
             StateMachine<IState, GameTrigger> stateMachine = new();
 
+            // Delegates given to the states
             Action quitGame = () =>
             {
 #if UNITY_EDITOR
@@ -87,6 +71,7 @@ namespace FutharksAdventure.Game
             Action<GameTrigger> fireTrigger =
                 gameTrigger => stateMachine.Fire(gameTrigger);
 
+            // Reads the DEBUG fields on each new run; they are ignored outside debug builds
             Func<RunManager> instantiateRunManager = () =>
                 new RunManager(
                     _cinemachineCamera,
@@ -102,6 +87,7 @@ namespace FutharksAdventure.Game
                     Debug.isDebugBuild ? _startingFloor : 0
                     );
 
+            // States and transitions
             MenuState menuState = new MenuState(_menuPanel, quitGame, fireTrigger);
             RunState runState = new RunState(_hudPanel, _inputController, fireTrigger, instantiateRunManager);
             DeathState deathState = new DeathState(_deathPanel, runResultHolder, fireTrigger);
@@ -123,6 +109,27 @@ namespace FutharksAdventure.Game
         {
             _inputController?.Disable();
             _inputMap?.Dispose();
+        }
+
+        // --- Private Methods ---
+
+        private void ValidateSerializedFields()
+        {
+            GameGuard.NotNull(_cinemachineCamera, nameof(_cinemachineCamera));
+            GameGuard.NotNull(_gridView, nameof(_gridView));
+            GameGuard.NotNull(_occupancyView, nameof(_occupancyView));
+            GameGuard.NotNull(_playerStatsDisplay, nameof(_playerStatsDisplay));
+            GameGuard.NotNull(_scoreDisplay, nameof(_scoreDisplay));
+            GameGuard.NotNull(_throwDisplay, nameof(_throwDisplay));
+            GameGuard.NotNull(_menuPanel, nameof(_menuPanel));
+            GameGuard.NotNull(_deathPanel, nameof(_deathPanel));
+            GameGuard.NotNull(_hudPanel, nameof(_hudPanel));
+
+            GameGuard.NotNull(_projectilePrefab, nameof(_projectilePrefab));
+
+            GameGuard.NotNull(_playerConfig, nameof(_playerConfig));
+            GameGuard.NotNull(_baseLayerConfig, nameof(_baseLayerConfig));
+            GameGuard.NotNull(_biomeLayersConfig, nameof(_biomeLayersConfig));
         }
     }
 }

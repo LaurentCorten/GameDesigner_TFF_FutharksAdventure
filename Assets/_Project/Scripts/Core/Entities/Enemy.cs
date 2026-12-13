@@ -3,6 +3,9 @@ using System;
 
 namespace FutharksAdventure.Core
 {
+    /// <summary>
+    /// Hostile creature controlled by an <see cref="EnemyBrain"/>.
+    /// </summary>
     public class Enemy : Creature
     {
         public string Name { get; }

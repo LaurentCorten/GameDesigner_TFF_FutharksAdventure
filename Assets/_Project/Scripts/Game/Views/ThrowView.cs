@@ -5,6 +5,9 @@ using UnityEngine;
 
 namespace FutharksAdventure.Game
 {
+    /// <summary>
+    /// Spawns a <see cref="Projectile"/> each time a hatchet is thrown.
+    /// </summary>
     public class ThrowView : MonoBehaviour
     {
         private Projectile _projectilePrefab;

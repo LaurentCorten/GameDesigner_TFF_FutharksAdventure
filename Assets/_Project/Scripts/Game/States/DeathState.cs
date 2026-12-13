@@ -3,6 +3,9 @@ using System;
 
 namespace FutharksAdventure.Game
 {
+    /// <summary>
+    /// Death state: shows the death screen filled with the result of the last run.
+    /// </summary>
     public class DeathState : IState
     {
         private readonly DeathPanel _deathPanel;

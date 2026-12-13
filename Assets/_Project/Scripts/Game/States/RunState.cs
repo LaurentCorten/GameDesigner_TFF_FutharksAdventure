@@ -3,6 +3,9 @@ using System;
 
 namespace FutharksAdventure.Game
 {
+    /// <summary>
+    /// In-run state: shows the HUD and enables the gameplay input while a run is going on.
+    /// </summary>
     public class RunState : IState
     {
         // --- Private Fields ---
@@ -26,7 +29,7 @@ namespace FutharksAdventure.Game
             InstantiateRunManager = instantiateRunManager;
         }
 
-        // --- public Methods ---
+        // --- Public Methods ---
         public void OnEnter()
         {
             _hudPanel.Show();
@@ -39,6 +42,9 @@ namespace FutharksAdventure.Game
             _hudPanel.Hide();
         }
 
+        /// <summary>
+        /// Creates and starts a new run. Meant to be the action of the transition into this state when coming from Main Menu, not part of OnEnter.
+        /// </summary>
         public void CreateRun()
         {
             RunManager runManager = InstantiateRunManager();
@@ -46,6 +52,8 @@ namespace FutharksAdventure.Game
             runManager.StartRun();
         }
 
+        // --- Private Methods ---
+        // -- CallBacks --
         private void OnRunEnded()
         {
             _fireTrigger(GameTrigger.PlayerDied);

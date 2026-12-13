@@ -5,8 +5,12 @@ using UnityEngine;
 
 namespace FutharksAdventure.Game
 {
+    /// <summary>
+    /// Creates, moves and destroys the entity views by listening to the OccupancyMap events.
+    /// </summary>
     public class OccupancyView : MonoBehaviour
     {
+        // --- Private Fields ---
         private EventBus _eventBus;
         private GridView _gridView;
         private EntityView _playerPrefab;
@@ -14,6 +18,10 @@ namespace FutharksAdventure.Game
         private Dictionary<Entity, EntityView> _entitiesAndViews = new();
 
         // --- Ctor ---
+
+        /// <summary>
+        /// Called for each floor: destroys the previous views and listens to the given bus.
+        /// </summary>
         internal void Init(EventBus eventBus, GridView gridView, EntityView playerPrefab, IReadOnlyDictionary<string, EntityView> enemyPrefabs)
         {
             GameGuard.NotNull(eventBus, nameof(eventBus));
@@ -33,7 +41,7 @@ namespace FutharksAdventure.Game
         }
 
 
-        // --- LifeCycle ---
+        // --- Life Cycle ---
         private void OnDestroy()
         {
             UnsubscribeToAllEvents();
@@ -46,7 +54,7 @@ namespace FutharksAdventure.Game
 
             EntityView entityViewGO;
             if (!_entitiesAndViews.TryGetValue(entity, out entityViewGO))
-                throw new InvalidOperationException("L'entitée fournie n'a pas de vue référencée");
+                throw new InvalidOperationException("The given entity has no registered view");
             return entityViewGO;
         }
 
@@ -75,11 +83,11 @@ namespace FutharksAdventure.Game
         }
 
 
-        // --- Callbacks ---
+        // -- CallBacks --
         private void OnEntityPlaced(EntityPlaced evt)
         {
             if (_entitiesAndViews.ContainsKey(evt.Entity))
-                throw new InvalidOperationException("L'entitée référencée est déjà associée à un GO instancié !");
+                throw new InvalidOperationException("The given entity is already linked to an instantiated view!");
 
             EntityView entityViewGO;
 
@@ -89,11 +97,11 @@ namespace FutharksAdventure.Game
             {
                 EntityView prefab;
                 if (!_enemyPrefabs.TryGetValue(enemy.Name, out prefab))
-                    throw new InvalidOperationException("L'archétype de l'entitée placée n'est pas référencé dans la liste de préfabs !");
+                    throw new InvalidOperationException("The placed enemy's archetype has no prefab in the list!");
                 entityViewGO = Instantiate(prefab);
             }
             else
-                throw new InvalidOperationException("Type de l'entité non reconnu");
+                throw new InvalidOperationException("Unknown entity type");
 
             Vector3 entityWorldPosition = _gridView.CellToWorld(evt.GridPosition);
             entityViewGO.SetPosition(entityWorldPosition);
@@ -106,7 +114,7 @@ namespace FutharksAdventure.Game
             EntityView entityViewGO;
 
             if (!_entitiesAndViews.TryGetValue(evt.Entity, out entityViewGO))
-                throw new InvalidOperationException("L'entitée référencée n'a pas de GO associé !");
+                throw new InvalidOperationException("The given entity has no linked view!");
 
             Vector3 entityWorldPosition = _gridView.CellToWorld(evt.To);
             entityViewGO.SetPosition(entityWorldPosition);
@@ -117,7 +125,7 @@ namespace FutharksAdventure.Game
             EntityView entityViewGO;
 
             if (!_entitiesAndViews.TryGetValue(evt.Entity, out entityViewGO))
-                throw new InvalidOperationException("L'entitée référencée n'a pas de GO associé !");
+                throw new InvalidOperationException("The given entity has no linked view!");
 
             Destroy(entityViewGO.gameObject);
             _entitiesAndViews.Remove(evt.Entity);

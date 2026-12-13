@@ -4,11 +4,11 @@ using UnityEngine;
 namespace FutharksAdventure.Game
 {
     /// <summary>
-    /// Validation des Config dans l'éditeur : on réutilise le mapper (donc les gardes des DTO)
-    /// au lieu de réécrire les règles. Une erreur = un message cliquable dans la console, rien n'est bloqué.
+    /// Editor-side validation of the Configs.
     /// </summary>
     internal static class ConfigValidator
     {
+        // Reuses the mappers, and so the DTO guards, instead of rewriting the rules
         public static void TryMap(ScriptableObject config, Action mapping, string context = null)
         {
             try

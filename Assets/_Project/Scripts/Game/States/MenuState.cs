@@ -3,6 +3,9 @@ using System;
 
 namespace FutharksAdventure.Game
 {
+    /// <summary>
+    /// Main menu state: shows the menu and turns its requests into a new run or quitting the app.
+    /// </summary>
     public class MenuState : IState
     {
         private readonly MenuPanel _menuPanel;

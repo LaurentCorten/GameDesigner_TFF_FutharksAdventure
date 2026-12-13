@@ -7,7 +7,6 @@ namespace FutharksAdventure.Core
 {
     /// <summary>
     /// Decides the action of one enemy each turn: chases the player when it sees and can reach them, strolls otherwise.
-    /// The behaviour is recalculated every turn (no stored state).
     /// </summary>
     public class EnemyBrain
     {
@@ -39,7 +38,7 @@ namespace FutharksAdventure.Core
             DistanceMap distanceMap;
             Direction result;
 
-            // Pick the behaviour: chase only if the player is seen and reachable
+            // Pick the behaviour, recalculated every turn: chase only if the player is seen and reachable
             if (IsPlayerInVisionRange())
             {
                 distanceMap = DistanceMap.Bake(_floorGrid, _player.Position);

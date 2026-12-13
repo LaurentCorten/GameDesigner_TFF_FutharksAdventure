@@ -3,6 +3,9 @@ using UnityEngine;
 
 namespace FutharksAdventure.Game
 {
+    /// <summary>
+    /// Layout settings of a floor (rooms, 1x1 crossings, entry and exit). Checked in the editor against the BaseLayerDto rules.
+    /// </summary>
     [CreateAssetMenu(fileName = "BaseLayerConfig", menuName = "FutharksAdventure/BaseLayerConfig")]
     public class BaseLayerConfig : ScriptableObject
     {

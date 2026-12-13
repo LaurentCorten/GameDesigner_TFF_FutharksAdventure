@@ -5,6 +5,9 @@ using System.Collections.Generic;
 
 namespace FutharksAdventure.Game
 {
+    /// <summary>
+    /// Converts the Configs (ScriptableObjects) into Core DTOs, and hands out the matching prefabs on the side.
+    /// </summary>
     internal static class DataMappers
     {
         public static PlayerDto ToPlayerDto(this PlayerConfig playerConfig, out EntityView playerPrefab)
@@ -23,6 +26,10 @@ namespace FutharksAdventure.Game
                 );
         }
 
+        /// <summary>
+        /// The asset must be named "Prefix_EnemyName": the part after the last "_" becomes the enemy name.
+        /// </summary>
+        /// <exception cref="ArgumentException">The asset name contains no "_".</exception>
         public static EnemyDto ToEnemyDto(this EnemyConfig enemyConfig, out EntityView enemyPrefab)
         {
             GameGuard.NotNull(enemyConfig, nameof(enemyConfig));
@@ -34,7 +41,7 @@ namespace FutharksAdventure.Game
             string fileName = enemyConfig.name;
             int separatorIndex = fileName.LastIndexOf(NAME_SEPARATOR);
             if (separatorIndex == -1)
-                throw new ArgumentException($"Il semble que le nom du monstre ne contienne pas le marqueur de split \"{NAME_SEPARATOR}\"", nameof(separatorIndex));
+                throw new ArgumentException($"The enemy name does not seem to contain the split marker \"{NAME_SEPARATOR}\"");
 
             string enemyName = fileName.Substring(separatorIndex + NAME_SEPARATOR.Length);
 
@@ -74,12 +81,15 @@ namespace FutharksAdventure.Game
                 );
         }
 
+        /// <summary>
+        /// Builds the DTO for the given floor. Any floor >= 1 is valid: beyond the configured lists, the last one is reused.
+        /// </summary>
         public static BiomeLayersDto ToBiomeLayersDto(this BiomeLayersConfig biomeLayersConfig, int floorNumber, out IReadOnlyDictionary<string, EntityView> enemyPrefabs)
         {
             GameGuard.NotNull(biomeLayersConfig, nameof(biomeLayersConfig));
             if (1 > floorNumber) throw new ArgumentOutOfRangeException(nameof(floorNumber));
             if (0 == biomeLayersConfig.WeightsByTierLists.Count)
-                throw new ArgumentException("Il faut au moins une liste de poids d'étage", nameof(biomeLayersConfig));
+                throw new ArgumentException("At least one floor weight list is required");
 
             List<EnemyDto> enemyPool = new();
             Dictionary<string, EntityView> enemyPrefabsByName = new();
@@ -91,7 +101,7 @@ namespace FutharksAdventure.Game
 
                 if (!enemyPrefabsByName.TryAdd(enemyDto.Name, enemyPrefab))
                     throw new ArgumentException(
-                        $"Deux ennemis portent le nom « {enemyDto.Name} » dans {biomeLayersConfig.name}",
+                        $"Two enemies share the name \"{enemyDto.Name}\" in {biomeLayersConfig.name}",
                         nameof(biomeLayersConfig));
 
                 enemyPool.Add(enemyDto);
@@ -99,6 +109,8 @@ namespace FutharksAdventure.Game
 
             int floorIndex = Math.Min(floorNumber, biomeLayersConfig.WeightsByTierLists.Count) - 1;
             WeightsByTier weightsByTier = biomeLayersConfig.WeightsByTierLists[floorIndex];
+
+            // Tier = index in the list + 1
             for (int i = 0; i < weightsByTier.WeightsByTierList.Count; i++)
             {
                 tiersWeight.Add((i + 1, weightsByTier.WeightsByTierList[i]));
