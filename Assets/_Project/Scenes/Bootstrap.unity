@@ -413,7 +413,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &96285382
 RectTransform:
   m_ObjectHideFlags: 0
@@ -807,7 +807,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6567925417411898908, guid: c7e82fc6c3f10be41b96432aadc7496e, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6567925417411898908, guid: c7e82fc6c3f10be41b96432aadc7496e, type: 3}
       propertyPath: m_AnchorMin.x
@@ -815,7 +815,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6567925417411898908, guid: c7e82fc6c3f10be41b96432aadc7496e, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6567925417411898908, guid: c7e82fc6c3f10be41b96432aadc7496e, type: 3}
       propertyPath: m_SizeDelta.x
@@ -855,11 +855,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6567925417411898908, guid: c7e82fc6c3f10be41b96432aadc7496e, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 0
+      value: 420.58582
       objectReference: {fileID: 0}
     - target: {fileID: 6567925417411898908, guid: c7e82fc6c3f10be41b96432aadc7496e, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0
+      value: -399.08374
       objectReference: {fileID: 0}
     - target: {fileID: 6567925417411898908, guid: c7e82fc6c3f10be41b96432aadc7496e, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -3051,7 +3051,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1820564748120657237, guid: 7804592ec7488054ea54b92f143b1cb5, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1820564748120657237, guid: 7804592ec7488054ea54b92f143b1cb5, type: 3}
       propertyPath: m_AnchorMin.x
@@ -3059,7 +3059,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1820564748120657237, guid: 7804592ec7488054ea54b92f143b1cb5, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1820564748120657237, guid: 7804592ec7488054ea54b92f143b1cb5, type: 3}
       propertyPath: m_SizeDelta.x
@@ -3099,11 +3099,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1820564748120657237, guid: 7804592ec7488054ea54b92f143b1cb5, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 0
+      value: 420.58582
       objectReference: {fileID: 0}
     - target: {fileID: 1820564748120657237, guid: 7804592ec7488054ea54b92f143b1cb5, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0
+      value: -249.08374
       objectReference: {fileID: 0}
     - target: {fileID: 1820564748120657237, guid: 7804592ec7488054ea54b92f143b1cb5, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -3430,8 +3430,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4278215680
-  m_fontColor: {r: 0, g: 0.3921569, b: 0, a: 1}
+    rgba: 4282884163
+  m_fontColor: {r: 0.2627451, g: 0.627451, b: 0.2784314, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -3834,7 +3834,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0.4, y: 0.6}
-  m_AnchoredPosition: {x: 36.685, y: 0}
+  m_AnchoredPosition: {x: 36.684937, y: 0}
   m_SizeDelta: {x: 73.3699, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1089694159
@@ -6430,8 +6430,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4278215680
-  m_fontColor: {r: 0, g: 0.3921569, b: 0, a: 1}
+    rgba: 4281893171
+  m_fontColor: {r: 0.20000002, g: 0.5058824, b: 0.21960786, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -6448,7 +6448,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 203.05
+  m_fontSize: 202.95
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1
