@@ -12,7 +12,7 @@ namespace FutharksAdventure.Core
         private const uint SPLIT_CONSTANTE = 0x9E3779B9U;
         public static int Derive(int runSeed, int floorNumber)
         {
-            if (floorNumber <= 0) throw new ArgumentOutOfRangeException();
+            if (floorNumber <= 0) throw new ArgumentOutOfRangeException(nameof(floorNumber),"Floor number can't be lesser than 1");
 
             return (int)Mix((uint)runSeed + (uint)floorNumber * SPLIT_CONSTANTE);
         }

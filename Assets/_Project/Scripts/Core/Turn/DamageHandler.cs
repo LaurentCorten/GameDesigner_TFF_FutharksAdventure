@@ -22,7 +22,7 @@ namespace FutharksAdventure.Core
         public void ApplyDamage(Creature target, int amount)
         {
             Guard.NotNull(target, nameof(target));
-            if (target.IsDead) throw new InvalidOperationException();
+            if (target.IsDead) throw new InvalidOperationException("Target is already dead!");
 
             target.TakeDamage(amount);
             _eventBus.Publish(new HealthChanged(target, -amount));
