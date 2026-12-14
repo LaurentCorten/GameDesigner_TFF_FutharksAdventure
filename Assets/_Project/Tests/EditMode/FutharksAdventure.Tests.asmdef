@@ -1,6 +1,6 @@
 {
-    "name": "EditMode",
-    "rootNamespace": "",
+    "name": "FutharksAdventure.Tests",
+    "rootNamespace": "FutharksAdventure.Tests",
     "references": [
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",

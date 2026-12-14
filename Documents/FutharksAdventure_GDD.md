@@ -1,31 +1,39 @@
 # FUTHARK'S ADVENTURE - *A Motion Twin Tribute*
 
-Octobre 2026
+**Auteur :** Laurent Corten
 
-**Auteur :** [A COMPLETER]
+**Version :** 0.1.0 · **Créé le :** 15/10/2026 · **Dernière mise à jour :** 13/12/2026
 
 **Engine :** Unity 6 (C#)
 
-**Support :** PC (vertical slice) - expansion possible sur console et/ou telephone
+**Support :** PC (prototype) - expansion possible sur console et/ou téléphone
 
 **Genre :** Roguelike - Tour par tour - Grid based
 
-**USP :** [TBA]
+**USP :**
+- "Un pas, un tour, une bouchée. Jusqu'où irez-vous avant de tomber ?"
+- "Le roguelike à l'état pur : Simple à prendre en main, impitoyable à maîtriser !"
+- "Neuf royaumes, neuf ambiances, une seule place au sommet. Gravez-y votre nom avant que vos ami.es ne vous la volent !"
+
+*Ce document décrit le jeu visé. Ce que contient réellement le prototype (v0.1.0) est précisé au [chapitre 10](#10-prototype).*
+
+*Futhark's Adventure est un projet personnel, sans lien avec Motion Twin.*
 
 ---
 
-## Table des matieres
+## Table des matières
 
-1. Profil du jeu
-2. Univers et recit
-3. Gameplay
-4. Personnage et controles
-5. Items et inventaire
-6. Ennemis et obstacles
-7. Niveaux et generation
-8. Interface
-9. Direction artistique et audio
-10. Vertical slice
+1. [Profil du jeu](#1-profil-du-jeu)
+2. [Univers et récit](#2-univers-et-récit)
+3. [Gameplay](#3-gameplay)
+4. [Personnage et contrôles](#4-personnage-et-contrôles)
+5. [Items et inventaire](#5-items-et-inventaire)
+6. [Ennemis et obstacles](#6-ennemis-et-obstacles)
+7. [Niveaux et génération](#7-niveaux-et-génération)
+8. [Interface](#8-interface)
+9. [Direction artistique et audio](#9-direction-artistique-et-audio)
+10. [Prototype](#10-prototype)
+11. [Historique des versions](#historique-des-versions)
 
 ---
 
@@ -33,138 +41,135 @@ Octobre 2026
 
 ### 1.1 Introduction
 
-Futhark's Adventure est un roguelike en 2D vue du dessus, au tour par tour, dans l'univers de la mythologie nordique. Le joueur incarne Futhark, un.e guerrier.e mort.e au combat et accueilli.e au Valhalla, qui doit relever un defi lance par Odin : traverser les autres royaumes, y vaincre des figures notoires, puis affronter Odin lui-meme.
+Futhark's Adventure est un roguelike en 2D vue du dessus, au tour par tour, dans l'univers de la mythologie nordique. Le joueur incarne Futhark, un.e guerrier.e mort.e au combat et accueilli.e au Valhalla, qui doit relever un défi lancé par Odin : traverser les autres royaumes, y vaincre des figures notoires, puis affronter Odin lui-même.
 
-L'experience visee est celle d'une tension permanente de gestion de ressources. Dans la lignee de Rogue, le temps ne s'arrete jamais : chaque action du joueur declenche un tour de jeu, les ennemis jouent en meme temps que lui, et chaque tour consomme une unite de nourriture. Le joueur doit en permanence arbitrer entre explorer pour looter et avancer vers la sortie avant d'etre a court de ressources.
+L'expérience visée est celle d'une tension permanente de gestion de ressources. Dans la lignée de Rogue, le temps ne s'arrête jamais : chaque action du joueur déclenche un tour de jeu, les ennemis jouent en même temps que lui, et chaque tour consomme une unité de nourriture. Le joueur doit en permanence arbitrer entre explorer pour looter et avancer vers la sortie avant d'être à court de ressources.
 
-Le jeu se veut lisible, rejouable et competitif : chaque run repart de zero, et l'objectif ultime est de faire le meilleur score possible pour grimper au leaderboard.
+Le jeu se veut lisible, rejouable et compétitif : chaque run repart de zéro, et l'objectif ultime est de faire le meilleur score possible pour grimper au leaderboard.
 
-### 1.2 Resume du flux de jeu
+### 1.2 Résumé du flux de jeu
 
-Le joueur demarre une run au Valhalla, puis descend d'etage en etage. Les etages, generes procedurellement, sont regroupes en biomes (un par royaume), chacun termine par un boss. Apres le dernier royaume, le joueur retourne en Asgard pour affronter Odin. La run se termine par la mort du personnage ou par la victoire contre Odin ; le score est alors enregistre au leaderboard et une nouvelle run peut commencer.
+Le joueur démarre une run au Valhalla, puis descend d'étage en étage. Les étages, générés procéduralement, sont regroupés en biomes (un par royaume), chacun terminé par un boss. Après le dernier royaume, le joueur retourne en Asgard pour affronter Odin. La run se termine par la mort du personnage ou par la victoire contre Odin ; le score est alors enregistre au leaderboard et une nouvelle run peut commencer.
 
-Le detail des boucles de jeu est au chapitre 3.
+Le détail des boucles de jeu est au chapitre 3.
 
-### 1.3 Parametres generaux
+### 1.3 Paramètres généraux
 
-| Element | Choix |
+| Élément | Choix |
 |---|---|
-| Perspective / camera | 2D, vue du dessus, grid based |
-| Direction artistique | Pixel art, ambiance nordique, une tonalite adaptee a chaque biome |
-| Controles | Clavier/souris (vertical slice) ; manette et tactile ensuite selon le support |
+| Perspective / caméra | 2D, vue du dessus, grid based |
+| Direction artistique | Pixel art, ambiance nordique, une tonalité adaptée à chaque biome |
+| Contrôles | Clavier/souris (proto) ; manette et tactile ensuite selon le support |
 | Rythme | Tour par tour : 1 action du joueur = 1 tour de jeu = 1 action de chaque ennemi |
-| Duree d'une run | [A DEFINIR] |
-| Format d'ecran | 16:9 (paysage), variante portrait envisagee pour le telephone |
+| Durée d'une run | [À définir] |
+| Format d'écran | 16:9 (paysage), variante portrait envisagée pour le téléphone |
 
-### 1.4 Jeux de reference
+### 1.4 Jeux de référence
 
 - **Rogue** - A.I. Design
 - **Kanji's Adventure** - Motion Twin
 - **OneBit Adventure** - Galactic Slice
 
-## 2. Univers et recit
+## 2. Univers et récit
 
 ### 2.1 Contexte narratif
 
-Futhark est un.e guerrier.e mort.e au combat. Son genre n'est volontairement pas defini : le texte du jeu utilise une ecriture epicene afin que chaque joueur puisse s'identifier au personnage. Digne d'un trepas glorieux, iel est accueilli.e au Valhalla, le grand hall d'Asgard, ou reposent les heros.
+Futhark est un.e guerrier.e mort.e au combat. Son genre n'est volontairement pas défini : le texte du jeu utilise une écriture épicène afin que chaque joueur puisse s'identifier au personnage. Digne d'un trépas glorieux, iel est accueilli.e au Valhalla, le grand hall d'Asgard, où reposent les héros.
 
-Futhark etant deja mort, la mort n'est pas une fin definitive : c'est ce qui justifie, dans l'univers, qu'une nouvelle run puisse recommencer apres chaque defaite. Chaque run est une nouvelle tentative de relever le defi.
+Futhark étant déjà mort.e, la mort n'est pas une fin définitive : c'est ce qui justifie, dans l'univers, qu'une nouvelle run puisse recommencer après chaque défaite. Chaque run est une nouvelle tentative de relever le défi.
 
-### 2.2 Le defi d'Odin
+### 2.2 Le défi d'Odin
 
-Odin lance a Futhark un defi dont la forme exacte reste [A DEFINIR] (concours, epreuve initiatique, ou autre). Son principe est fixe :
+Odin lance à Futhark un défi dont la forme exacte reste [À définir] (concours, épreuve initiatique, ou autre). Son principe est fixe :
 
 - aller dans chacun des **8 autres royaumes** ;
-- y vaincre une **personne notoire**, qui joue le role de boss du royaume ;
-- y recuperer un **objet unique** (artefact) ;
-- puis revenir en **Asgard** et affronter **Odin** lui-meme, boss final du jeu.
+- y vaincre une **personne notoire**, qui joue le rôle de boss du royaume ;
+- y récupérer un **objet unique** (artefact) ;
+- puis revenir en **Asgard** et affronter **Odin** lui-même, boss final du jeu.
 
 ### 2.3 Structure de la progression
 
-Les neuf royaumes de la mythologie nordique, relies par l'arbre-monde Yggdrasil, structurent le jeu. Chaque royaume correspond a un **groupe d'etages** et possede :
+Les neuf royaumes de la mythologie nordique, reliés par l'arbre-monde Yggdrasil, structurent le jeu. Chaque royaume correspond à un **biome** et possède :
 
-- un **biome propre** (decor, ambiance, mecaniques de biome eventuelles : [A DEFINIR]) ;
-- un **set de monstres endemiques** (chapitre 6) ;
-- un **boss**, la personne notoire du royaume, affronte au dernier etage du biome ;
-- un **artefact** a recuperer (chapitre 5) ;
+- un **set de monstres endémiques** (chapitre 6) ;
+- un **boss**, la personne notoire du royaume, affronté au dernier étage du biome ;
+- un **artefact** à récupérer (chapitre 5) ;
 
-L'ordre dans lequel les royaumes sont traverses est [A DEFINIR]. Asgard est a la fois le point de depart (Valhalla) et le point d'arrivee (combat contre Odin).
+L'ordre dans lequel les royaumes sont traversés est [À définir]. Asgard est à la fois le point de départ (Valhalla) et le point d'arrivée (combat contre Odin).
 
 ### 2.4 Les neuf royaumes
 
-Ce tableau est la reference unique pour les royaumes, leurs boss et leurs artefacts.
-
-| Royaume | Ambiance | Pistes de decor | Boss | Artefact |
+| Royaume | Ambiance | Pistes de décor | Boss | Artefact |
 |---|---|---|---|---|
-| Asgard | Royaume des dieux Ases : grandeur, splendeur | Valhalla (hall des heros), Bifrost (pont arc-en-ciel garde par Heimdall) [A DEFINIR] | **Odin** (dieu Ase), boss final | - |
-| Alfheim | Royaume des Elfes, associe a la lumiere : douceur, cosmos, sagesse, beaute, magie | [A DEFINIR] | **Freyr** (dieu Vane) | [A DEFINIR] |
-| Vanaheim | Royaume des dieux Vanes : fertile, paisible, nature, magie | [A DEFINIR] | **Njord** | [A DEFINIR] |
-| Muspelheim | Monde primordial du feu | [A DEFINIR] | **Surtur** ("geant") | [A DEFINIR] |
-| Midgard | Royaume des humains, entoure d'un ocean infini | Mer, rivages, terres humaines [A DEFINIR] | **Jormungandr** (le serpent) | [A DEFINIR] |
-| Niflheim | Monde primordial de glace, de froid extreme et de brumes : force primordiale, purete, danger, "epreuves" et "metamorphoses" | Glace, neige, brumes, rivieres Elivagar, source Hvergelmir, obscurite [A DEFINIR] | **Nidhogg** (dragon) | [A DEFINIR] |
-| Jotunheim | Royaume des "geants" : sauvage, rocheux | Forets, montagnes [A DEFINIR] | [A DEFINIR] - candidats : Thrym, Hrungnir, Utgarda-Loki, Thjazi | [A DEFINIR] |
-| Helheim | Royaume souterrain des morts de causes naturelles ou de vieillesse | [A DEFINIR] | **Hel** (deesse) | [A DEFINIR] |
-| Svartalfheim (Nidavellir / Myrkheim) | Royaume souterrain des Nains et des elfes noirs : artisanal, obscur, forge, magie, armes puissantes | Souterrains, forges [A DEFINIR] | **Andvari** (roi sorcier) | Associes : Mjolnir, Brisingamen |
+| Asgard | Royaume des dieux Ases : grandeur, splendeur | Valhalla (hall des héros), Bifrost (pont arc-en-ciel gardé par Heimdall) | **Odin** (dieu Ase), boss final | N/A |
+| Alfheim | Royaume des Elfes, associé à la lumière : douceur, cosmos, sagesse, beauté, magie | [À définir] | **Freyr** (dieu Vane) | [À définir] |
+| Vanaheim | Royaume des dieux Vanes : fertile, paisible, nature, magie | [À définir] | **Njord** | [À définir] |
+| Muspelheim | Monde primordial du feu | [À définir] | **Surtur** ("géant") | [À définir] |
+| Midgard | Royaume des humains, entouré d'un océan infini | Mer, rivages, terres humaines | **Jormungandr** (le serpent) | [À définir] |
+| Niflheim | Monde primordial de glace, de froid extrême et de brumes : force primordiale, pureté, danger, "épreuves" et "métamorphoses" | Glace, neige, brumes, rivières Elivagar, source Hvergelmir, obscurité | **Nidhogg** (dragon) | [À définir] |
+| Jotunheim | Royaume des "géants" : sauvage, rocheux | Forêts, montagnes | Candidats : Thrym, Hrungnir, Utgarda-Loki, Thjazi [À définir] | [À définir] |
+| Helheim | Royaume souterrain des morts de causes naturelles ou de vieillesse | [À définir] | **Hel** (déesse) | [À définir] |
+| Svartalfheim (Nidavellir / Myrkheim) | Royaume souterrain des Nains et des elfes noirs : artisanal, obscur, forge, magie, armes puissantes | Souterrains, forges | **Andvari** (roi sorcier) | Associés : Mjolnir, Brisingamen |
 
 Notes :
-- Svartalfheim : [TODO: A approfondir quel nom, quelles differences ?]
+- Svartalfheim, Nidavellir et Myrkheim : nom à retenir, et distinction éventuelle entre ces royaumes [À définir].
 
-### 2.5 Mythes et artefacts [WIP - TODO: approfondire le lore pour en tirer un arc narratif]
+### 2.5 Mythes et artefacts
 
-**Ymir et la creation de Midgard.** Ymir est l'ancetre des geants, ne de la rencontre des glaces de Niflheim et des flammes de Muspelheim. Son corps a servi a creer Midgard (tue par Odin et ses adelphes). Sa chair est devenue la terre, son sang les mers, et ses sourcils une barriere protectrice. Cette barriere protege les humains des "geants" et explique la relation conflictuelle entre les deux peuples.
+*Section en cours d'écriture : le lore sera approfondi pour en tirer un arc narratif.*
 
-**Artefacts et reliques envisages** (leur attribution aux royaumes est [A DEFINIR]) :
+**Ymir et la création de Midgard.** Ymir est l'ancêtre des géants, né de la rencontre des glaces de Niflheim et des flammes de Muspelheim. Son corps a servi à créer Midgard (tué par Odin et ses adelphes). Sa chair est devenue la terre, son sang les mers, et ses sourcils une barrière protectrice. Cette barrière protège les humains des "géants" et explique la relation conflictuelle entre les deux peuples.
 
-| Artefact | Origine / effet envisage |
+**Artefacts et reliques envisagés** (leur attribution aux royaumes est [À définir]) :
+
+| Artefact | Origine / effet envisagé |
 |---|---|
 | Mjolnir | Marteau magique de Thor |
-| Brisingamen | Collier de Freyja : charme et soutien d'armee |
-| Ceinture de force | [A DEFINIR] |
+| Brisingamen | Collier de Freyja : charme et soutien d'armée |
+| Ceinture de force | [À définir] |
 
-L'effet en jeu des artefacts est traite au chapitre 5.
+L'effet en jeu des artefacts est traité au chapitre 5.
 
 ## 3. Gameplay
 
-Le jeu repose sur trois boucles imbriquees : le **tour de jeu** (quelques secondes), l'**etage** (quelques minutes) et la **run** (session complete).
+Le jeu repose sur trois boucles imbriquées : le **tour de jeu** (quelques secondes), l'**étage** (quelques minutes) et la **run** (session complète).
 
 ### 3.1 Boucle du tour (boucle principale)
 
 Le jeu est un roguelike au sens de *Rogue* : le temps ne progresse que lorsque le joueur agit.
 
-1. Le joueur choisit une action (se deplacer, attaquer, utiliser un item...). La liste des verbes et leur cout sont au chapitre 4.
-2. L'action est executee : c'est le **tour de jeu**.
-3. Chaque ennemi actif accomplit alors **un tour** : un deplacement **ou** une attaque (chapitre 6).
-4. Le cout du tour est preleve sur les ressources du joueur (voir 3.2).
+1. Le joueur choisit une action (se déplacer, attaquer, utiliser un item...). La liste des verbes et leur coût sont au chapitre 4.
+2. L'action est exécutée : c'est le **tour de jeu**.
+3. Le coût du tour est prélevé sur les ressources du joueur (voir 3.2).
+4. Chaque ennemi actif accomplit alors **un tour** : un déplacement **ou** une attaque (chapitre 6).
 5. Le jeu attend la prochaine action du joueur.
 
-Dans l'univers du jeu, tout le monde agit **en meme temps**. Pour le calcul, les actions sont resolues dans un ordre etabli (voir chapitre 6).
+### 3.2 Économie du tour : la nourriture
 
-### 3.2 Economie du tour : la nourriture
+Chaque tour de jeu coûte **1 unité de nourriture**. La nourriture est la ressource qui limite le temps d'exploration : elle empêche le joueur de fouiller indéfiniment.
 
-Chaque tour de jeu coute **1 unite de nourriture**. La nourriture est la ressource qui limite le temps d'exploration : elle empeche le joueur de fouiller indefiniment.
-
-- Si le joueur n'a plus de nourriture, chaque tour coute **1 point de vie (PV)** a la place : c'est la **famine**.
-- La nourriture se recupere en la trouvant (loot, marchands). Le stock de depart est donne au chapitre 4.
+- Si le joueur n'a plus de nourriture, chaque tour coûte **1 point de vie (PV)** à la place : c'est la **famine**.
+- La nourriture se récupère en la trouvant (loot, marchands). Le stock de départ est donné au chapitre 4.
 - Un item peut convertir de la nourriture en PV (chapitre 5).
 
-### 3.3 Boucle de l'etage
+### 3.3 Boucle de l'étage
 
 ```
-Entree -> Visite (loot) -> Rencontres -> Sortie
+Entrée -> Visite (loot) -> Rencontres -> Sortie
 ```
 
-1. **Entree** : le joueur arrive par une case d'une piece.
-2. **Visite** : il fouille l'etage pour trouver du loot (nourriture, items, equipement, monnaie).
+1. **Entrée** : le joueur arrive par une case d'une pièce.
+2. **Visite** : il fouille l'étage pour trouver du loot (nourriture, items, équipement, monnaie).
 3. **Rencontres** : il croise des **monstres** (combat) ou des **marchands** (achat d'items contre de la monnaie).
-4. **Sortie** : il localise la sortie de l'etage et la prend pour passer a l'etage suivant.
+4. **Sortie** : il localise la sortie de l'étage et la prend pour passer à l'étage suivant.
 
-La tension centrale est un arbitrage permanent : fouiller plus (plus de loot, donc plus de score et de survie) coute de la nourriture et expose a plus de combats, alors qu'avancer vite economise des ressources mais laisse du loot derriere.
+La tension centrale est un arbitrage permanent : fouiller plus (plus de loot, donc plus de score et de survie) coûte de la nourriture et expose à plus de combats, alors qu'avancer vite économise des ressources mais laisse du loot derrière.
 
-La structure d'un etage et sa generation sont decrites au chapitre 7.
+La structure d'un étage et sa génération sont décrites au chapitre 7.
 
 ### 3.4 Boucle du biome
 
-Le joueur enchaine les etages du biome, puis affronte le **boss** du royaume au dernier etage. Vaincre le boss permet de recuperer l'**artefact** du royaume et d'ouvrir l'acces au biome suivant. Un biome compte **3 a 5 etages normaux + 1 etage de boss** [A Confirmer].
+Le joueur enchaîne les étages du biome, puis affronte le **boss** du royaume au dernier étage. Vaincre le boss permet de récupérer l'**artefact** du royaume et d'ouvrir l'accès au biome suivant. Un biome compte **3 à 5 étages normaux + 1 étage de boss**.
 
 ### 3.5 Boucle de la run
 
@@ -173,285 +178,288 @@ Valhalla -> Biome 1 -> Boss -> Biome 2 -> Boss -> ... -> Biome 8 -> Boss -> Asga
 ```
 
 - La run commence au Valhalla et se termine soit par la mort du personnage, soit par la victoire contre Odin.
-- Dans les deux cas, le **score** est calcule et soumis au **leaderboard**.
-- Tout est ensuite remis a zero : une nouvelle run recommence sans progression conservee.
+- Dans les deux cas, le **score** est calculé et soumis au **leaderboard**.
+- Tout est ensuite remis à zéro : une nouvelle run recommence sans progression conservée.
 
-### 3.6 Victoire et defaite
+### 3.6 Victoire et défaite
 
 Le jeu distingue deux niveaux de victoire :
 
-| Niveau | Definition |
+| Niveau | Définition |
 |---|---|
-| Victoire de run | Vaincre Odin en Asgard, apres avoir battu les boss des 8 autres royaumes et recupere leurs artefacts |
-| Victoire ultime | Obtenir la premiere place du leaderboard |
+| Victoire de run | Vaincre Odin en Asgard, après avoir battu les boss des 8 autres royaumes et récupéré leurs artefacts |
+| Victoire ultime | Obtenir la première place du leaderboard |
 
-Terminer le jeu n'est donc pas le but final : c'est la qualite de la run (le score) qui compte. Une run qui bat Odin avec un score faible reste "gagnee", mais ne constitue pas la victoire ultime.
+Terminer le jeu n'est donc pas le but final : c'est la qualité de la run (le score) qui compte. Une run qui bat Odin avec un score faible reste "gagnée", mais ne constitue pas la victoire ultime.
 
-**Defaite** : le joueur perd la run lorsque ses **PV tombent a 0**. Causes possibles :
+**Défaite** : le joueur perd la run lorsque ses **PV tombent à 0**. Causes possibles :
 
-- les degats infliges par un monstre ou un boss ;
-- la **famine** (3.2), qui peut mener a la mort sans qu'aucun ennemi n'intervienne ;
-- les autres sources de degats (pieges, mecaniques de biome) [A DEFINIR].
+- les dégâts infligés par un monstre ou un boss ;
+- la **famine** (3.2), qui peut mener à la mort sans qu'aucun ennemi n'intervienne ;
+- les autres sources de dégâts (pièges, mécaniques de biome) [À définir].
 
-La mort n'est pas une fin narrative (voir 2.1). Le score d'une run interrompue est enregistre comme celui d'une run reussie, s'il est suffisant.
+La mort n'est pas une fin narrative (voir 2.1). Qu'une run s'achève par la mort ou par la victoire, son score est enregistré s'il est suffisant.
 
 **Limites** :
 
-- Pas de sauvegarde en cours de run [A Confirmer].
+- Pas de sauvegarde en cours de run [À confirmer].
 - Pas de progression persistante entre les runs.
 - Pas de "mauvaise fin" ni de fin alternative : seuls comptent la mort ou la victoire sur Odin, et le score obtenu.
 
 ### 3.7 Score
 
-| Source | Detail |
+| Source | Détail |
 |---|---|
-| Etage atteint | Points fixes ou incrementaux selon l'etage [A DEFINIR] |
-| Monstres tues | Points selon le type de monstre |
+| Étages terminés | Points fixes par étage terminé, valeur propre à chaque biome |
+| Monstres tués | Points selon le type de monstre |
 | Bonus de loot | Points selon la valeur du loot (petit / moyen / gros) |
 
-La valeur brute du loot croit avec sa taille (petit < moyen < gros). Les formules et la ponderation entre ces trois sources sont [A DEFINIR].
+Le leaderboard est enregistré en **local** (fichier JSON) et comprend le **Top 10** des meilleurs scores.
 
-Le leaderboard est enregistre en **local** (fichier JSON) et comprend le **Top 10** des meilleurs scores.
+### 3.8 Écran de fin de run
 
-### 3.8 Ecran de fin de run
+À la fin de chaque run (victoire ou défaite), le jeu affiche un écran de fin avec :
 
-A la fin de chaque run (victoire ou defaite), le jeu affiche un ecran de fin avec :
-
-- le resultat (victoire / defaite) et la cause de la fin de run ;
-- le **score** detaille (etage atteint, monstres tues, bonus de loot) [A Confirmer] ;
+- le résultat (victoire / défaite) et la cause de la fin de run ;
+- le **score** détaillé (étage atteint, monstres tués, bonus de loot) ;
 - le classement au **leaderboard** ;
-- les actions disponibles : recommencer une run, quitter le jeu.
+- les actions disponibles : recommencer une run, retour à l'écran Menu et quitter le jeu.
 
-Le contenu exact de l'ecran et son ton visuel (differenciation entre victoire et defaite) sont [A DEFINIR] (voir chapitre 9).
-
-## 4. Personnage et controles
+## 4. Personnage et contrôles
 
 ### 4.1 Futhark
 
 Futhark est le personnage jouable unique (voir 2.1). Son apparence reste neutre afin que chaque joueur puisse s'y identifier.
 
-Le personnage n'a **pas de progression permanente** : tout est remis a zero a chaque run. Son evolution au cours d'une run vient uniquement de ce qu'iel trouve (items, equipement, artefacts) et non d'un systeme de niveaux ou d'experience.
+Le personnage n'a **pas de progression permanente** : tout est remis à zéro à chaque run. Son évolution au cours d'une run vient uniquement de ce qu'iel trouve (items, équipement, artefacts) et non d'un système de niveaux ou d'expérience.
 
 ### 4.2 Statistiques et ressources
 
-| Element | Role | Valeur de depart |
+| Élément | Rôle | Valeur de départ |
 |---|---|---|
-| Points de vie (PV) | Vitalite : a 0, la run est perdue. Affiches sous la forme actuel/max (ex. 17/34) | 17* |
-| Nourriture | Ressource consommee a chaque tour. A 0, chaque tour coute 1 PV | 150* |
-| Monnaie | Sert a acheter des items aupres des marchands | 0* |
-| Hachettes | Munitions de l'attaque a distance | 3* |
-| Portee de vision (VisionRange) | Rayon, en cases, de la zone de vision carree autour du joueur (chapitre 8) et portee de l'attaque a distance (4.5) | [A DEFINIR] |
-| Degats | Degats infliges par les attaques, modifies par l'arme et le bijou de Force | [A DEFINIR] |
-| Reduction de degats | Diminue les degats recus, modifiee par l'armure | 0* |
-| Dexterite (Dex) | Aptitude au touche et aux esquives | [A DEFINIR] |
+| Points de vie (PV) | Vitalité : à 0, la run est perdue. Affichés sous la forme actuel/max (ex. 17/34) | 17* |
+| Nourriture | Ressource consommée à chaque tour. À 0, chaque tour coûte 1 PV | 150* |
+| Monnaie | Sert à acheter des items auprès des marchands | 0* |
+| Hachettes | Munitions de l'attaque à distance | 3* |
+| Portée de vision (VisionRange) | Rayon, en cases, de la zone de vision carrée autour du joueur (chapitre 8) et portée de l'attaque à distance (4.5) | 6* |
+| Dégâts | Dégâts infligés par les attaques, modifiés par l'arme et le bijou de Force | 4* |
+| Réduction de dégâts | Diminue les dégâts reçus, modifiée par l'armure | 0* |
+| Dextérité (Dex) | Aptitude au touche et aux esquives | [À définir] |
 
-\*Valeurs provisoires (variables serialisees) a calibrer lors de l'equilibrage.
+\*Valeurs provisoires (variables sérialisées) à calibrer lors de l'équilibrage.
 
-Les PV maximum peuvent etre augmentes par certains items (chapitre 5).
+Les PV maximum peuvent être augmentés par certains items (chapitre 5).
 
-**Combat** : Chaque attaque passe par un test de touche (Dex) ; les degats ne sont appliques qu'en cas de touche, diminues par la reduction de degats (calcul [A DEFINIR]).
+**Combat** : Chaque attaque passe par un test de touche (Dex) ; les dégâts ne sont appliqués qu'en cas de touche, diminués par la réduction de dégâts (calcul [À définir]).
 
 ### 4.3 Verbes
 
-Les verbes sont les capacites du personnage. Il dispose d'emblee de toutes les capacites de base ; ses options s'etendent via les items, les runes et les artefacts.
+Les verbes sont les capacités du personnage. Il dispose d'emblée de toutes les capacités de base ; ses options s'étendent via les items, les runes et les artefacts.
 
-| Verbe | Description | Consomme un tour | Autre cout |
+| Verbe | Description | Consomme un tour | Autre coût |
 |---|---|---|---|
-| Se deplacer | Deplacement d'une case sur la grille, dans l'une des 4 directions cardinales | Oui | - |
-| Attaquer au corps a corps | S'obtient en se deplacant vers une case occupee par un ennemi | Oui | - |
-| Attaquer a distance | Lance une hachette sur une cible choisie automatiquement (voir 4.5) | Oui | 1 hachette |
+| Se déplacer | Déplacement d'une case sur la grille, dans l'une des 4 directions cardinales | Oui | - |
+| Attaquer au corps à corps | S'obtient en se déplaçant vers une case occupée par un ennemi | Oui | - |
+| Attaquer à distance | Lance une hachette sur une cible choisie automatiquement (voir 4.5) | Oui | 1 hachette |
 | Interagir (marchand, coffre, sortie) | Automatique en marchant sur la case | Non | - |
-| Acheter un item | Achete un item dans la bulle du marchand | Oui | Monnaie |
+| Acheter un item | Achète un item dans la bulle du marchand | Oui | Monnaie |
 | Utiliser un item | Utilise un item de l'inventaire | Selon l'item | Selon l'item |
-| Ouvrir le menu pause | Accede au menu pause | Non | - |
-| Confirmer / annuler | Valide ou annule dans les menus et la bulle du marchand | Non | - |
-| Passer son tour (attendre) | [A DEFINIR : verbe non confirme] | Oui | - |
+| Ouvrir le menu pause | Accède au menu pause | Non | - |
 
-Capacites additionnelles possibles, issues des items (chapitre 5) :
+Capacités additionnelles possibles, issues des items (chapitre 5) :
 - **Soins** : potions de vie.
 - **Conversion** : transformer de la nourriture en PV.
-- **Runes** : effets elementaires (feu, glace, tonnerre, chaos...) lies a la mythologie nordique [A DEFINIR].
+- **Runes** : effets élémentaires (feu, glace, tonnerre, chaos...) liés à la mythologie nordique [À définir].
 
-### 4.4 Controles
+### 4.4 Contrôles
 
 | Verbe | Clavier / souris | Manette | Tactile |
 |---|---|---|---|
-| Se deplacer | Fleches, ZQSD, WASD, ou pave numerique (8 haut, 2 bas, 4 gauche, 6 droite) | Stick gauche ou croix directionnelle | Croix directionnelle virtuelle a l'ecran |
-| Attaquer au corps a corps | Se deplacer vers l'ennemi | Se deplacer vers l'ennemi | Se deplacer vers l'ennemi |
-| Attaquer a distance | Barre d'espace, ou 5 du pave numerique | Bouton de face droit (B) [ou Y ou RT?] | Bouton au centre de la croix virtuelle |
-| Utiliser un item | Clic gauche sur l'emplacement dans l'inventaire | Passer a la selection d'item avec le bouton de face gauche (X), naviguer a la croix directionnelle, confirmer | lache Appui sur l'emplacement  |
-| Voir la description d'un item | Survol de l'emplacement | Emplacement selectionne | Appui non lache sur l'emplacement |
-| Confirmer / annuler | NA./NA. | Bouton de face bas (A) / bouton de face droit (B) | NA. / glisser hors de l'item avant de lacher |
-| Menu pause | Echap | Bouton Start | Bouton menu a l'ecran [A DEFINIR] |
+| Se déplacer | Flèches, ZQSD, WASD, ou pavé numérique (8 haut, 2 bas, 4 gauche, 6 droite) | Stick gauche ou croix directionnelle | Croix directionnelle virtuelle à l'écran |
+| Attaquer au corps à corps | Se déplacer vers l'ennemi | Se déplacer vers l'ennemi | Se déplacer vers l'ennemi |
+| Attaquer à distance | Barre d'espace, ou 5 du pavé numérique | Bouton de face haut ou gâchette droite [À définir] | Bouton au centre de la croix virtuelle |
+| Sélectionner un item (et voir sa description) | Survol de l'emplacement | Bouton de face gauche, puis croix directionnelle | Appui maintenu sur l'emplacement |
+| Confirmer / annuler | Relâcher sur l'item / hors de l'item | Bouton de face bas / bouton de face droit | Relâcher sur l'item / hors de l'item |
+| Menu pause | Échap | Bouton Start | Bouton menu à l'écran [À définir] |
 
-La selection d'une proposition dans la bulle du marchand fonctionne comme la selection dans l'inventaire.
+La sélection d'une proposition dans la bulle du marchand fonctionne comme la sélection dans l'inventaire.
 
-### 4.5 Regles de l'attaque a distance
+### 4.5 Règles de l'attaque à distance
 
-L'attaque a distance (hachette) utilise une **visee automatique** : le joueur ne choisit pas sa cible.
+L'attaque à distance (hachette) utilise une **visée automatique** : le joueur ne choisit pas sa cible.
 
-| Regle | Detail |
+| Règle | Détail |
 |---|---|
-| Condition de tir | Au moins un monstre **aligne** sur l'une des 4 directions cardinales |
-| Portee | Les cases de la zone de vision (rayon **VisionRange**) avec une ligne de visee **non interrompue** par un mur |
-| Case adjacente | Impossible de lancer une hachette sur un monstre en case adjacente (c'est du corps a corps) |
-| Cible multiple | Le monstre **le plus proche** est vise |
-| Egalite de distance | Meme cible qu'au coup precedent si elle fait partie des candidats |
-| Egalite sans coup precedent | Le monstre ayant **le moins de PV** parmi les plus proches [A DEFINIR : si egalite de PV aussi] |
-| Aucune cible valide | L'action est refusee : aucun tour consomme, aucune hachette perdue |
-| Stock vide | L'action est refusee : aucun tour consomme |
+| Condition de tir | Au moins un monstre **aligné** sur l'une des 4 directions cardinales |
+| Portée | Les cases de la zone de vision (rayon **VisionRange**) avec une ligne de visée **non interrompue** par un mur ou une créature (on ne lance pas à travers un monstre) |
+| Case adjacente | Impossible de lancer une hachette sur un monstre en case adjacente (c'est du corps à corps) |
+| Cible multiple | Le monstre **le plus proche** est visé |
+| Égalité de distance | Même cible qu'au coup précédent si elle fait partie des candidats |
+| Égalité sans coup précédent | Le monstre ayant **le moins de PV** parmi les plus proches ; en cas d'égalité de PV aussi, le choix est arbitraire (ordre Nord, Est, Sud, Ouest) |
+| Aucune cible valide | L'action est refusée : aucun tour consommé, aucune hachette perdue |
+| Stock vide | L'action est refusée : aucun tour consommé |
 
 ## 5. Items et inventaire
 
-### 5.1 Principe general
+### 5.1 Principe général
 
-Tout ce que le joueur trouve ou achete est un **item** ou une **ressource**. Chaque item possede trois proprietes de conception :
+Tout ce que le joueur trouve ou achète est un **item** ou une **ressource**. Chaque item possède trois propriétés de conception :
 
-- **Actif / Passif** : un item *actif* est utilise volontairement par le joueur ; un item *passif* agit en permanence tant qu'il est equipe ou possede.
+- **Actif / Passif** : un item *actif* est utilisé volontairement par le joueur ; un item *passif* agit en permanence tant qu'il est équipé ou possédé.
 - **Occupe une place** : indique si l'item prend un emplacement de l'inventaire (oui / non).
-- **Consommable** : indique si l'item est consomme a l'utilisation ou reste utilisable.
+- **Consommable** : indique si l'item est consommé à l'utilisation ou reste utilisable.
 
-Les valeurs chiffrees (soin, degats, prix, raretes) sont [A DEFINIR] : elles seront calibrees lors de l'integration.
+Les valeurs chiffrées (soin, dégâts, prix, raretés) seront calibrées lors de l'équilibrage.
 
 ### 5.2 Inventaire
 
-L'inventaire contient **3 emplacements de base**, auxquels la ceinture ajoute **2 emplacements** (une seule ceinture). Il peut donc contenir jusqu'a 5 items qui occupent une place. Il n'existe que dans le HUD (chapitre 8) : il n'y a pas d'ecran d'inventaire dedie.
+L'inventaire contient **3 emplacements de base**, auxquels la ceinture ajoute **2 emplacements** (une seule ceinture). Il peut donc contenir jusqu'à 5 items qui occupent une place. Il n'existe que dans le HUD (chapitre 8) : il n'y a pas d'écran d'inventaire dédié.
 
-L'inventaire fonctionne comme une file, rempli de **droite a gauche**, sans jamais laisser de case vide entre deux items :
+L'inventaire fonctionne comme une file, rempli de **droite à gauche**, sans jamais laisser de case vide entre deux items :
 
-- **Ramassage** : marcher sur un item le ramasse automatiquement. Il est place dans la case libre la plus a droite.
-- **Inventaire plein** : l'item le plus a droite (le plus ancien) est depose au sol sur la case du joueur, tous les autres items se decalent d'une case vers la droite, et le nouvel item prend la case la plus a gauche.
-- **Utilisation** : quand un item est consomme, les items situes a sa gauche se decalent d'une case vers la droite pour combler le vide.
+- **Ramassage** : marcher sur un item le ramasse automatiquement. Il est placé dans la case libre la plus à droite.
+- **Inventaire plein** : l'item le plus à droite (le plus ancien) est déposé au sol sur la case du joueur, tous les autres items se décalent d'une case vers la droite, et le nouvel item prend la case la plus à gauche.
+- **Utilisation** : quand un item est consommé, les items situés à sa gauche se décalent d'une case vers la droite pour combler le vide.
 
-En sus, trois **emplacements caches** existent pour l'equipement. Ils ne sont pas accessibles au joueur et ne font pas partie des 3 a 5 emplacements de l'inventaire :
+En sus, trois **emplacements cachés** existent pour l'équipement. Ils ne sont pas accessibles au joueur et ne font pas partie des 3 à 5 emplacements de l'inventaire :
 
 | Emplacement | Effet |
 |---|---|
-| Arme | Augmente les degats infliges |
-| Armure | Reduit les degats recus |
+| Arme | Augmente les dégâts infligés |
+| Armure | Réduit les dégâts reçus |
 | Ceinture | Augmente l'inventaire (+2 emplacements) |
 
 ### 5.3 Ressources
 
-Les ressources ne sont pas des items d'inventaire : elles sont stockees dans des compteurs du HUD.
+Les ressources ne sont pas des items d'inventaire : elles sont stockées dans des compteurs du HUD.
 
-| Ressource | Role | Sources | Remarques |
+| Ressource | Rôle | Sources | Remarques |
 |---|---|---|---|
-| Nourriture | Consommee a chaque tour (chapitre 3) | Loot, marchands | Plusieurs valeurs trouvables, de type petite / moyenne / grosse portion [A DEFINIR] |
-| Monnaie | Achats chez les marchands | Loot | Plusieurs valeurs trouvables, de type petite / moyenne / grosse portion (idee de valeurs : 1 / 3 / 10) [A Confirmer] |
-| Hachettes | Munitions de l'attaque a distance | Loot, marchands | Plusieurs valeurs trouvables, de type moyenne / grosse portion (idee de valeurs : 3 / 5) [A Confirmer] |
+| Nourriture | Consommée à chaque tour (chapitre 3) | Loot, marchands | Plusieurs valeurs trouvables, de type petite / moyenne / grosse portion [À définir] |
+| Monnaie | Achats chez les marchands | Loot | Plusieurs valeurs trouvables, de type petite / moyenne / grosse portion (idée de valeurs : 1 / 3 / 10) [À confirmer] |
+| Hachettes | Munitions de l'attaque à distance | Loot, marchands | Plusieurs valeurs trouvables, de type moyenne / grosse portion (idée de valeurs : 3 / 5) [À confirmer] |
 
-### 5.4 Equipements et consommables
+### 5.4 Équipements et consommables
 
 | Item | Effet | Actif / Passif | Occupe une place | Consommable |
 |---|---|---|---|---|
-| Potion de vie | Rend une quantite moyenne de PV | Actif | Oui | Oui |
+| Potion de vie | Rend une quantité moyenne de PV | Actif | Oui | Oui |
 | Grande potion de vie | Rend tous les PV et augmente un peu les PV maximum | Actif | Oui | Oui |
-| Item de transformation (nom [A DEFINIR])* | Transforme de la nourriture en PV (ratio 1 pour 1 [A Confirmer]) | Actif | Oui | Non |
-| Bijou de Dexterite | Augmente les chances de touche et d'esquive | Passif | Oui | Non |
-| Bijou de Force | Augmente les degats infliges | Passif | Oui | Non |
-| Dague | Arme de niveau 1, augmente un peu les degats infliges | Passif | Non | Non |
-| Protege bras en cuir | Armure de niveau 1, diminue un peu les degats recus | Passif | Non | Non |
+| Item de transformation (nom [À définir])* | Transforme de la nourriture en PV (ratio 1 pour 1 [À confirmer]) | Actif | Oui | Non |
+| Bijou de Dextérité | Augmente les chances de touche et d'esquive | Passif | Oui | Non |
+| Bijou de Force | Augmente les dégâts infligés | Passif | Oui | Non |
+| Dague | Arme de niveau 1, augmente un peu les dégâts infligés | Passif | Non | Non |
+| Protège-bras en cuir | Armure de niveau 1, diminue un peu les dégâts reçus | Passif | Non | Non |
 | Ceinture** | Rajoute 2 emplacements d'inventaire | Passif | Non | Non |
-| Runes | Items porteurs d'effets elementaires/magiques tels que feu, glace, tonnerre, chaos, peur... [A DEFINIR] | Actif | Oui | Oui |
+| Runes | Items porteurs d'effets élémentaires/magiques tels que feu, glace, tonnerre, chaos, peur... [À définir] | Actif | Oui | Oui |
 
-*Peut-etre, en plus de la consommation de nourriture, appliquer une penalite (comme une lenteur digestive) en cas d'utilisation excessive d'un coup ?  
-**Sera peut-etre fusionnee avec la ceinture de force.
+*Piste envisagée : une pénalité (par exemple une lenteur digestive) en cas d'utilisation excessive en une fois.  
+**Pourrait être fusionnée avec la ceinture de force (artefact, chapitre 2).
 
 ### 5.5 Runes
 
-Les runes sont des items porteurs d'effets elementaires et magiques, inspires de la mythologie nordique. Les effets doivent rester coherents avec cette mythologie (travail d'exploration mythologique a faire).
+Les runes sont des items porteurs d'effets élémentaires et magiques, inspirés de la mythologie nordique. Leurs effets doivent rester cohérents avec cette mythologie ; leur détail est [À définir].
 
 ### 5.6 Artefacts
 
-Chaque royaume vaincu donne un **artefact** unique (chapitre 2). Un artefact est un item special, non achetable. Sa nature (equipement, relique passive, capacite...) et son effet sont [A DEFINIR]. Candidats evoques : Mjolnir, Brisingamen, ceinture de force.
+Chaque royaume vaincu donne un **artefact** unique (chapitre 2). Un artefact est un item spécial, non achetable. Sa nature (équipement, relique passive, capacité...) et son effet sont [À définir]. Candidats évoqués : Mjolnir, Brisingamen, ceinture de force.
 
 ### 5.7 Sources d'items
 
 | Source | Description |
 |---|---|
-| Loot dans l'etage | Items et ressources dissemines dans les pieces de l'etage (generation procedurale) |
-| Marchands | Rencontres aleatoires dans l'etage. Proposent 4 items aleatoires contre de la monnaie |
-| Monstres | Drop eventuel a la mort |
-| Boss | Artefact du royaume + recompense eventuelle [A DEFINIR] |
+| Loot dans l'étage | Items et ressources disséminés dans les pièces de l'étage (génération procédurale) |
+| Marchands | Rencontres aléatoires dans l'étage. Proposent 4 items aléatoires contre de la monnaie |
+| Monstres | Drop éventuel à la mort |
+| Boss | Artefact du royaume + récompense éventuelle [À définir] |
 
-### 5.8 Elements a trancher
+### 5.8 Éléments à trancher
 
-- Familiers (pets) : evoques dans les notes, non confirmes [A DEFINIR].
-- Rarete des items et tables de loot par biome : [A DEFINIR].
-- Items maudits, pieges ou a risque : non prevus pour le moment [A VERIFIER].
+- Familiers (pets) : prévus dans le jeu complet, fonctionnement [À définir].
+- Rareté des items et tables de loot par biome : [À définir].
+- Items maudits, pièges ou à risque : non prévus pour le moment [À confirmer].
 
 ## 6. Ennemis et obstacles
 
-### 6.1 Principe general
+### 6.1 Principe général
 
-Les ennemis sont les principales sources d'opposition du jeu. Ils evoluent sur la meme grille que le joueur et obeissent aux regles du tour par tour (chapitre 3) : a chaque tour de jeu declenche par le joueur, **chaque ennemi actif accomplit un tour**, c'est-a-dire **soit un deplacement, soit une attaque**.
+Les ennemis sont les principales sources d'opposition du jeu. Ils évoluent sur la même grille que le joueur et obéissent aux règles du tour par tour (chapitre 3) : à chaque tour de jeu déclenché par le joueur, **chaque ennemi actif accomplit un tour**, c'est-à-dire **soit un déplacement, soit une attaque**.
 
-Les valeurs de statistiques (PV, degats, vitesse) sont [A DEFINIR] et seront calibrees lors de l'integration.
+Les statistiques (PV, dégâts, portée de vision, points de score) sont propres à chaque type de monstre et seront calibrées lors de l'équilibrage.
 
 ### 6.2 Comportement des ennemis
 
-| Element | Regle |
+| Élément | Règle |
 |---|---|
-| Tour de jeu | 1 action par tour : deplacement **ou** attaque |
-| Attaque au corps a corps | Un ennemi attaque le joueur lorsqu'il se trouve sur une case adjacente |
-| Attaque a distance | Certains ennemis peuvent attaquer de loin [A DEFINIR] |
-| Deplacement | Vers le joueur lorsqu'il est detecte [A DEFINIR : pathfinding, comportement hors detection] |
-| Ordre de resolution | Dans l'univers, tous les ennemis agissent en meme temps. Pour le calcul, leurs actions sont resolues l'une apres l'autre, dans l'ordre de la liste des ennemis ; en cas de conflit pour une case, le premier de la liste l'obtient |
-| Apparition | Placement procedural lors de la generation de l'etage (chapitre 7) |
+| Tour de jeu | 1 action par tour : déplacement **ou** attaque |
+| Attaque au corps à corps | Comme pour le joueur : se déplacer vers la case du joueur |
+| Attaque à distance | Certains ennemis peuvent attaquer de loin [À définir] |
+| Détection | Le joueur est détecté quand il entre dans la zone de vision carrée du monstre (rayon propre à chaque type). Les murs ne bloquent pas la vue |
+| Déplacement | Recalculé à chaque tour. **Errance** tant que le joueur n'est pas détecté ou pas accessible : le monstre suit son cap, avec des probabilités d'avancer, de tourner, de reculer ou de s'arrêter. **Poursuite** sinon : il se rapproche par le plus court chemin, avec une part de hasard propre à chaque type, qui permet parfois de le semer |
+| Ordre de résolution | Dans l'univers, tous les ennemis agissent en même temps. Pour le calcul, leurs actions sont résolues l'une après l'autre, dans l'ordre de la liste des ennemis ; en cas de conflit pour une case, le premier de la liste l'obtient |
+| Apparition | Placement procédural lors de la génération de l'étage (chapitre 7) |
 
 ### 6.3 Types d'ennemis
 
-Chaque biome possede un **set de monstres endemiques**, propre au royaume et coherent avec son ambiance et la mythologie nordique. D'autres monstres sont plus generaux et peuvent apparaitre dans n'importe quel biome.
+Chaque biome possède un **set de monstres endémiques**, propre au royaume et cohérent avec son ambiance et la mythologie nordique. D'autres monstres sont plus généraux et peuvent apparaître dans n'importe quel biome.
 
-Le nombre de monstres par type et par biome, ainsi que leur description detaillee, seront ajoutes dans une version ulterieure de ce document. Chaque monstre devra y etre decrit avec : nom, biome, comportement, statistiques (PV, degats, distance de detection, propension au pas aleatoire pendant la poursuite, points de score), drop, moyen d'en venir a bout.
+Chaque type de monstre a un **palier de difficulté**, commun à tout le jeu. Chaque biome pioche dans sa propre plage de paliers, avec des poids qui évoluent d'étage en étage.
 
-### 6.4 Score et recompenses
+Premiers monstres :
 
-Chaque monstre tue rapporte des points au score de la run (chapitre 3). Le montant depend du type de monstre [A DEFINIR]. Les monstres peuvent laisser du loot a leur mort [A DEFINIR].
+| Monstre | Palier | Profil |
+|---|---|---|
+| Draugr | 1 | Moyennement résistant, voit de près, erre tout droit |
+| Loup commun | 2 | Fragile, voit de loin, poursuit sans relâche |
+
+Le nombre de monstres par type et par biome, ainsi que leur description détaillée, seront ajoutés dans une version ultérieure de ce document. Chaque monstre devra y être décrit avec : nom, biome, comportement, statistiques (PV, dégâts, portée de vision, probabilités de déplacement en errance et en poursuite, palier de difficulté, points de score), drop, moyen d'en venir à bout.
+
+### 6.4 Score et récompenses
+
+Chaque monstre tué rapporte des points au score de la run (chapitre 3). Le montant dépend du type de monstre. Les monstres peuvent laisser du loot à leur mort [À définir].
 
 ### 6.5 Boss
 
 Un boss garde la sortie de chaque biome. C'est la **personne notoire** du royaume ; la liste des boss est au chapitre 2 (2.4).
 
-- Chaque boss est affronte une seule fois par run, au dernier etage de son biome.
-- Les boss suivent le meme systeme de tour par tour que les monstres, mais avec des comportements et des attaques propres [A DEFINIR].
-- Vaincre un boss permet de recuperer l'artefact du royaume et d'acceder au biome suivant.
+- Chaque boss est affronté une seule fois par run, au dernier étage de son biome.
+- Les boss suivent le même système de tour par tour que les monstres, mais avec des comportements et des attaques propres [À définir].
+- Vaincre un boss permet de récupérer l'artefact du royaume et d'accéder au biome suivant.
 - Le combat contre Odin conclut la run (chapitre 3).
-- L'ordre de rencontre des boss suit l'ordre des royaumes, [A DEFINIR] (chapitre 2).
+- L'ordre de rencontre des boss suit l'ordre des royaumes, [À définir] (chapitre 2).
 
-Fiche detaillee par boss (PV, patterns d'attaque, phases, recompense) : [A DEFINIR].
+Fiche détaillée par boss (PV, patterns d'attaque, phases, récompense) : [À définir].
 
 ### 6.6 Autres obstacles
 
-| Obstacle | Description | Moyen d'en venir a bout |
+| Obstacle | Description | Moyen d'en venir à bout |
 |---|---|---|
-| Famine | La nourriture baisse a chaque tour ; a 0, chaque tour coute 1 PV | Trouver ou acheter de la nourriture, ne pas gaspiller les tours |
-| Ressources limitees | Hachettes et items en nombre restreint, inventaire limite | Choisir quoi garder, quoi acheter, quand utiliser |
-| Murs et geometrie des pieces | Les murs bloquent le deplacement et les tirs ; le joueur doit trouver son chemin dans l'etage | Exploration, choix d'itineraire |
+| Famine | La nourriture baisse à chaque tour ; à 0, chaque tour coûte 1 PV | Trouver ou acheter de la nourriture, ne pas gaspiller les tours |
+| Ressources limitées | Hachettes et items en nombre restreint, inventaire limité | Choisir quoi garder, quoi acheter, quand utiliser |
+| Murs et géométrie des pièces | Les murs bloquent le déplacement et les tirs ; le joueur doit trouver son chemin dans l'étage | Exploration, choix d'itinéraire |
 | Brouillard | Seule la zone de vision autour du joueur est visible (chapitre 8) | Exploration |
-| Sortie a decouvrir | L'etage est genere procedurellement, la sortie n'est pas connue au depart | Exploration, qui coute de la nourriture |
-| Mecaniques de biome | Contraintes propres a chaque royaume (froid, feu, obscurite...) | [A DEFINIR] |
+| Sortie à découvrir | L'étage est généré procéduralement, la sortie n'est pas connue au départ | Exploration, qui coûte de la nourriture |
+| Mécaniques de biome | Contraintes propres à chaque royaume (froid, feu, obscurité...) | [À définir] |
 
-## 7. Niveaux et generation
+## 7. Niveaux et génération
 
-### 7.1 Principe general
+### 7.1 Principe général
 
-Le jeu ne comporte pas de niveaux dessines a la main : chaque **etage** est genere procedurellement a chaque run. Les etages sont regroupes en **biomes**, un biome par royaume (chapitre 2), chacun comptant 3 a 5 etages normaux + 1 etage de boss [A Confirmer].
+Hors étages de boss (7.5), le jeu ne comporte pas de niveaux dessinés à la main : chaque **étage** est généré procéduralement à chaque run. Les étages sont regroupés en **biomes**, un biome par royaume (chapitre 2), chacun comptant 3 à 5 étages normaux + 1 étage de boss.
 
 ```
 Run
- +-- Biome 1 (royaume) : etage 1, etage 2, ... etage n, boss
- +-- Biome 2 (royaume) : etage 1, etage 2, ... etage n, boss
+ +-- Biome 1 (royaume) : étage 1, étage 2, ... étage n, boss
+ +-- Biome 2 (royaume) : étage 1, étage 2, ... étage n, boss
  +-- ...
- +-- Asgard : etage(s), Odin
+ +-- Asgard : étage(s), Odin
 ```
 
-La progression de la difficulte d'un etage a l'autre est [A DEFINIR].
+La difficulté progresse avec les poids des paliers de monstres, définis étage par étage, et avec la densité de monstres, propre à chaque biome (chapitre 6).
 
-### 7.2 Structure d'un etage
+### 7.2 Structure d'un étage
 
-Un etage est compose de **9 pieces disposees en matrice carree 3 x 3**, reliees entre elles par des **couloirs**, comme dans *Rogue*.
+Un étage est composé de **9 pièces disposées en matrice carrée 3 x 3**, reliées entre elles par des **couloirs**, comme dans *Rogue*.
 
 ```
 [ P1 ]--[ P2 ]--[ P3 ]
@@ -461,249 +469,248 @@ Un etage est compose de **9 pieces disposees en matrice carree 3 x 3**, reliees 
 [ P7 ]--[ P8 ]--[ P9 ]
 ```
 
-| Element | Regle |
+| Élément | Règle |
 |---|---|
-| Disposition | Matrice carree de 9 pieces (3 x 3) |
-| Taille des pieces | 1 a 7 cases de cote, variable d'une piece a l'autre (forme carree ou rectangulaire, limite exacte du rapport largeur / hauteur : [A DEFINIR]) |
-| Liaison | Couloirs entre pieces voisines (1 case de large, au milieu de chaque cote) |
-| Connexite | Les 12 connexions existent toujours, mais 2 pieces peuvent fusionner le cas echeant |
-| Entree | Le joueur arrive par une case d'une piece (choix de la piece au hasard) |
-| Sortie | Une case de sortie placee dans une autre piece de l'etage (position au hasard, distance minimale avec l'entree : [A DEFINIR]) |
+| Disposition | Matrice carrée de 9 pièces (3 x 3) |
+| Taille de l'étage | Fixe, déduite de la taille maximale des pièces (23 x 23 cases pour 3 x 3 pièces de 7 au maximum) |
+| Taille des pièces | 3, 5 ou 7 cases de côté, largeur et hauteur tirées séparément ; un emplacement peut aussi n'être qu'un simple croisement de couloirs (1x1), en nombre limité par étage |
+| Liaison | Couloirs entre pièces voisines (1 case de large, au milieu de chaque côté) |
+| Connexité | Les 12 connexions existent toujours, mais 2 pièces peuvent fusionner le cas échéant |
+| Entrée | Le joueur arrive par une case d'une pièce (choix de la pièce au hasard), jamais sur une porte |
+| Sortie | Une case de sortie dans une autre pièce que l'entrée, jamais sur une porte, à une distance de marche minimale paramétrable |
 
-### 7.3 Contenu d'un etage
+### 7.3 Contenu d'un étage
 
-Le contenu est place **de maniere procedurale** lors de la generation :
+Le contenu est placé **de manière procédurale** lors de la génération :
 
-| Contenu | Description | Detail |
+| Contenu | Description | Détail |
 |---|---|---|
-| Monstres | Rencontres de combat | Selon le set endemique du biome (chapitre 6) |
-| Marchands | Rencontres d'achat | Proposent 4 items aleatoires (chapitre 5) |
+| Monstres | Rencontres de combat | Selon le set endémique du biome (chapitre 6) |
+| Marchands | Rencontres d'achat | Proposent 4 items aléatoires (chapitre 5) |
 | Loot | Items et ressources au sol | Nourriture, monnaie, hachettes, items (chapitre 5) |
-| Sortie | Passage a l'etage suivant | Toujours presente |
-| Boss | Present uniquement au dernier etage d'un biome | Chapitre 6 |
+| Sortie | Passage à l'étage suivant | Toujours présente |
+| Boss | Présent uniquement au dernier étage d'un biome | Chapitre 6 |
 
-Les regles de repartition (nombre de monstres, de marchands et de loot par etage, probabilites, tables de loot par biome) sont [A DEFINIR]. Le meme jeu de regles est applique a chaque run, avec des graines aleatoires differentes.
+Les monstres sont placés selon une densité propre au biome, uniquement dans les pièces et jamais trop près de l'entrée. La répartition des marchands et du loot est [À définir]. Le même jeu de règles est appliqué à chaque run, avec des graines aléatoires différentes.
 
-### 7.4 Generation procedurale
+### 7.4 Génération procédurale
 
-Principes a respecter par l'algorithme :
+Principes à respecter par l'algorithme :
 
-1. **Aleatoire** : la disposition, les tailles de pieces, le contenu et la position de la sortie changent a chaque run.
-2. **Jouable** : chaque etage doit etre completable (entree reliee a la sortie par un chemin praticable).
-3. **Lisible** : la grille doit rester simple a lire dans la vue 2D du dessus (chapitre 8).
-4. **Reproductible** : chaque run possede une graine (seed) ; la graine de chaque etage est derivee de la graine de la run et du numero de l'etage. Une meme graine de run regenere donc les memes etages.
+1. **Aléatoire** : la disposition, les tailles de pièces, le contenu et la position de la sortie changent à chaque run.
+2. **Jouable** : chaque étage doit être complétable (entrée reliée à la sortie par un chemin praticable) ; un étage sans paire entrée / sortie valide est entièrement régénéré.
+3. **Lisible** : la grille doit rester simple à lire dans la vue 2D du dessus (chapitre 8).
+4. **Reproductible** : chaque run possède une graine (seed) ; la graine de chaque étage est dérivée de la graine de la run et du numéro de l'étage. Une même graine de run régénère donc les mêmes étages.
 
-### 7.5 Etage de boss
+### 7.5 Étage de boss
 
-Le dernier etage d'un biome est consacre au boss de ce royaume. Sa structure (arene unique, plusieurs pieces, couloirs) est [A DEFINIR]. Le boss garde la sortie : le joueur doit le vaincre pour recuperer l'artefact et acceder au biome suivant.
+Le dernier étage d'un biome est consacré au boss de ce royaume. Sa disposition est propre à chaque boss et conçue à la main plutôt que généré.
+Le boss garde la sortie : le joueur doit le vaincre pour récupérer l'artefact et accéder au biome suivant.
 
-### 7.6 Elements a trancher
+### 7.6 Éléments à trancher
 
-- Ordre de passage des biomes : [A DEFINIR] (chapitre 2).
-- Taille de la grille d'un etage (nombre de cases total) : [A DEFINIR].
+- Ordre de passage des biomes : [À définir] (chapitre 2).
 
 ## 8. Interface
 
-Les controles associes a chaque element d'interface sont au chapitre 4.
+Les contrôles associés à chaque élément d'interface sont au chapitre 4.
 
 ### 8.1 Liste des vues
 
-| Vue | Description | Camera |
+| Vue | Description | Caméra |
 |---|---|---|
-| Menu principal | Point d'entree du jeu : lancer une run, options, leaderboard, quitter [A Confirmer] | Fixe |
-| Vue etage (vue principale) | Vue 2D du dessus, sur grille, dans laquelle le joueur se deplace, combat et loote. Le HUD, l'inventaire et la bulle du marchand en font partie | Centree sur le joueur |
-| Menu pause | Menu accessible en cours de run, superpose a la vue etage | Fixe |
-| Ecran de fin de run | Resultat, score detaille et leaderboard (chapitre 3) | Fixe |
+| Menu principal | Point d'entrée du jeu : lancer une run, options, leaderboard, quitter [À confirmer] | Fixe |
+| Vue étage (vue principale) | Vue 2D du dessus, sur grille, dans laquelle le joueur se déplace, combat et loote. Le HUD, l'inventaire et la bulle du marchand en font partie | Centrée sur le joueur |
+| Menu pause | Menu accessible en cours de run, superposé à la vue étage | Fixe |
+| Écran de fin de run | Résultat, score détaillé et leaderboard (chapitre 3), affichés en pop-up au centre de l'écran, par-dessus le dernier étage figé | Fixe |
 
-### 8.2 Enchainement des vues
+### 8.2 Enchaînement des vues
 
 ```
-Menu principal -> Vue etage <-> Menu pause
+Menu principal -> Vue étage <-> Menu pause
                      |
                      v
-              Ecran de fin de run -> Menu principal ou nouvelle run
+              Écran de fin de run -> Menu principal ou nouvelle run
 ```
 
-- Le jeu etant au tour par tour, afficher le menu pause ou la bulle du marchand ne fait pas avancer le temps.
-- Le passage d'un etage a l'autre se fait par la case de sortie, sans ecran intermediaire [A DEFINIR : ecran de chargement].
-- Le passage d'un biome a l'autre (apres un boss) peut etre marque par un ecran dedie [A DEFINIR].
+- Le jeu étant au tour par tour, afficher le menu pause ou la bulle du marchand ne fait pas avancer le temps.
+- Le passage d'un étage à l'autre se fait par la case de sortie, sans écran intermédiaire.
+- Le passage d'un biome à l'autre (après un boss) peut être marqué par un écran dédié [À définir].
 
-### 8.3 Vue etage
+### 8.3 Vue étage
 
 **Cadrage**
 
-Nombre fixe de lignes et de colonnes affichees, avec le joueur toujours au centre. Le canvas de jeu est limite par un cadre avec decorations [A DEFINIR] pour ramener a une forme carree. [A Confirmer]
+Nombre fixe de lignes et de colonnes affichées, avec le joueur toujours au centre. Le canvas de jeu est limité par un cadre avec décorations [À définir] pour ramener à une forme carrée. [À confirmer]
 
 **Brouillard**
 
-La visibilite est limitee a une **zone de vision carree** de rayon **VisionRange** (chapitre 4) centree sur le joueur. Les murs ne bloquent pas la vision. La zone est mise a jour a chaque tour. Chaque case a l'un des trois etats suivants :
+La visibilité est limitée à une **zone de vision carrée** de rayon **VisionRange** (chapitre 4) centrée sur le joueur. Les murs ne bloquent pas la vision. La zone est mise à jour à chaque tour. Chaque case a l'un des trois états suivants :
 
-| Etat | Affichage |
+| État | Affichage |
 |---|---|
 | Jamais vue | Noir |
-| Deja vue, hors zone de vision | Assombrie : le decor reste visible, les ennemis ne sont pas affiches |
+| Déjà vue, hors zone de vision | Assombrie : le décor reste visible, les ennemis ne sont pas affichés |
 | Visible (dans la zone de vision) | Normal |
 
 **Bulle du marchand**
 
-Lorsque le joueur entre en contact avec un marchand, une bulle de dialogue apparait, reliee au marchand. Elle contient **4 propositions d'achat** et disparait des que le joueur s'eloigne. Elle ne couvre qu'une petite partie de l'ecran : la vue reste celle du jeu, sans changement d'ecran ni interruption.
+Lorsque le joueur entre en contact avec un marchand, une bulle de dialogue apparaît, reliée au marchand. Elle contient **4 propositions d'achat** et disparaît dès que le joueur s'éloigne. Elle ne couvre qu'une petite partie de l'écran : la vue reste celle du jeu, sans changement d'écran ni interruption.
 
-- Definition du "contact" (case adjacente, ou deplacement vers le marchand) : [A DEFINIR].
+- Définition du "contact" (case adjacente, ou déplacement vers le marchand) : [À définir].
 - Un achat consomme un tour (chapitre 4).
 
 **Inventaire**
 
-L'inventaire est affiche dans le HUD (8.4) ; ses regles sont au chapitre 5. Les emplacements d'equipement sont caches.
+L'inventaire est affiché dans le HUD (8.4) ; ses règles sont au chapitre 5. Les emplacements d'équipement sont cachés.
 
-### 8.4 HUD de la vue etage
+### 8.4 HUD de la vue étage
 
-Le HUD affiche en permanence les informations vitales de la run. Il est concu en **16:9 (paysage)** pour le PC, avec une variante **portrait** envisagee pour le telephone. [TODO : Corriger pour correspondre aux decisions prises de vue carree et de brouillard]
+Le HUD affiche en permanence les informations vitales de la run. Il est conçu en **16:9 (paysage)** pour le PC, avec une variante **portrait** envisagée pour le téléphone.
 
-| Element | Description | Position (paysage) |
+| Élément | Description | Position (paysage) |
 |---|---|---|
-| Barre de vie | Barre de PV completee d'une valeur numerique (ex. 17/34) | Haut gauche |
-| Reserve de nourriture | Icone de nourriture avec quantite disponible en valeur numerique (ex. 320) | Sous la barre de vie |
-| Monnaie | Icone de monnaie avec quantite disponible en valeur numerique (ex. 64) | Sous la barre de vie |
-| Objets lancables | Icone de hachette avec quantite disponible en valeur numerique (ex. 5) | Sous la barre de vie |
-| Inventaire | Emplacements d'items utilisables (jusqu'a 5 affiches) | Haut droite, en ligne |
+| Barre de vie | Barre de PV complétée d'une valeur numérique (ex. 17/34) | Haut gauche |
+| Réserve de nourriture | Icône de nourriture avec quantité disponible en valeur numérique (ex. 320) | Sous la barre de vie |
+| Monnaie | Icône de monnaie avec quantité disponible en valeur numérique (ex. 64) | Sous la barre de vie |
+| Objets lançables | Icône de hachette avec quantité disponible en valeur numérique (ex. 5) | Sous la barre de vie |
+| Inventaire | Emplacements d'items utilisables (jusqu'à 5 affichés) | Haut droite, en ligne |
 | Score | Score courant de la run (ex. 1.320.000) | Bas droite |
 
-**Variante portrait (tactile)** : barre de vie et compteurs en haut, colonne d'emplacements d'inventaire sur le cote droit en burger menu, croix directionnelle virtuelle en bas au centre, score tout en bas.
+**Variante portrait (tactile)** : barre de vie et compteurs en haut, colonne d'emplacements d'inventaire sur le côté droit en burger menu, croix directionnelle virtuelle en bas au centre, score tout en bas.
 
 ### 8.5 Menu pause
 
-Le menu pause est accessible a tout moment pendant la vue etage.
+Le menu pause est accessible à tout moment pendant la vue étage.
 
-- Contenu : reprendre, options, abandonner la run, quitter le jeu [A Confirmer].
-- Presentation : plein ecran, ou pop up central avec le reste de l'ecran grise et le jeu visible par transparence [A DEFINIR].
+- Contenu : reprendre, options, abandonner la run, quitter le jeu [À confirmer].
+- Présentation : plein écran, ou pop up central avec le reste de l'écran grisé et le jeu visible par transparence [À définir].
 
 ## 9. Direction artistique et audio
 
-### 9.1 Intention generale
+### 9.1 Intention générale
 
-L'identite visuelle de Futhark's Adventure s'inspire de la culture nordique : materiaux bruts, climats rudes, ornements tribaux. Le style doit rester **lisible** : le jeu est un roguelike sur grille ou chaque case compte, le joueur doit identifier d'un coup d'oeil le terrain, les ennemis, le loot et les dangers.
+L'identité visuelle de Futhark's Adventure s'inspire de la culture nordique : matériaux bruts, climats rudes, ornements tribaux. Le style doit rester **lisible** : le jeu est un roguelike sur grille où chaque case compte, le joueur doit identifier d'un coup d'œil le terrain, les ennemis, le loot et les dangers.
 
 ### 9.2 Style visuel
 
-| Element | Choix |
+| Élément | Choix |
 |---|---|
 | Rendu | **Pixel art** |
 | Perspective | **2D, vue du dessus**, sur grille |
-| Univers visuel | [A DEFINIR] |
-| Texture / materiaux | Aspect brut |
-| Resolution de reference des sprites | **16 x 16 px** par defaut, a ajuster selon les assets trouves [A Confirmer] |
-| Palette | [A DEFINIR] : une palette generale, declinee par biome |
-| Animations | [A DEFINIR] : deplacement, attaque, degats, mort |
+| Univers visuel | [À définir] |
+| Texture / matériaux | Aspect brut |
+| Résolution de référence des sprites | **16 x 16 px** par défaut, à ajuster selon les assets trouvés [À confirmer] |
+| Palette | [À définir] : une palette générale, déclinée par biome |
+| Animations | [À définir] : déplacement, attaque, dégâts, mort |
 
-### 9.3 Identite graphique de l'interface
+### 9.3 Identité graphique de l'interface
 
-L'interface reprend les codes de la culture nordique, tout en restant sobre pour ne pas gener la lecture de la grille.
+L'interface reprend les codes de la culture nordique, tout en restant sobre pour ne pas gêner la lecture de la grille.
 
-| Element | Choix |
+| Élément | Choix |
 |---|---|
-| Police de caractere | Police d'inspiration viking de type "Viking Normal" [A Confirmer] |
-| Forme des cadres et boutons | Bords **"casses"** : rectangles dont les angles sont coupes (formes octogonales) |
-| Ornements | **Motifs tribaux** : entrelacs, noeuds, frises geometriques repetees |
+| Police de caractère | Police d'inspiration viking de type "Viking Normal" [À confirmer] |
+| Forme des cadres et boutons | Bords **"cassés"** : rectangles dont les angles sont coupés (formes octogonales) |
+| Ornements | **Motifs tribaux** : entrelacs, nœuds, frises géométriques répétées |
 | Format | 16:9 en paysage ; variante portrait pour le tactile (chapitre 8) |
 
-Les ecrans de fin de run (chapitre 3) reprendront cette identite. Leur traitement visuel est [A DEFINIR].
+Les écrans de fin de run (chapitre 3) reprendront cette identité.
 
-### 9.4 Identite visuelle par biome
+### 9.4 Identité visuelle par biome
 
-Chaque biome possede une ambiance, des couleurs et des elements de decor propres, tout en respectant le style general ci-dessus. Les pistes sont donnees au chapitre 2 (2.4).
+Chaque biome possède une ambiance, des couleurs et des éléments de décor propres, tout en respectant le style général ci-dessus. Les pistes sont données au chapitre 2 (2.4).
 
-| Element a produire par biome | Statut |
-|---|---|
-| Tuiles de sol et de murs | [A DEFINIR] |
-| Objets de decor | [A DEFINIR] |
-| Monstres endemiques | [A DEFINIR] |
-| Boss | [A DEFINIR] |
-| Effets lies aux mecaniques de biome | [A DEFINIR] |
+Éléments à produire pour chaque biome : tuiles de sol et de murs, objets de décor, monstres endémiques, boss, effets liés aux mécaniques de biome.
 
 ### 9.5 Assets importants pour le gameplay
 
-Certains assets ont un role de lisibilite directe pour le joueur et doivent etre traites en priorite :
+Certains assets ont un rôle de lisibilité directe pour le joueur et doivent être traités en priorité :
 
-- **Joueur et ennemis** : distinguables immediatement des tuiles de decor.
-- **Sortie de l'etage** : doit etre identifiable clairement.
-- **Loot et marchands** : apparence distincte (nourriture, monnaie, hachettes, items) [A DEFINIR].
-- **Indicateurs de combat** : degats subis et infliges, mort des ennemis [A DEFINIR].
-- **Brouillard** : les trois etats de case (chapitre 8) doivent se distinguer clairement.
-- **Icones du HUD** : barre de vie, nourriture, monnaie, hachettes, emplacements d'inventaire (chapitre 8).
+- **Joueur et ennemis** : distinguables immédiatement des tuiles de décor.
+- **Sortie de l'étage** : doit être identifiable clairement.
+- **Loot et marchands** : apparence distincte (nourriture, monnaie, hachettes, items).
+- **Indicateurs de combat** : dégâts subis et infligés, mort des ennemis.
+- **Brouillard** : les trois états de case (chapitre 8) doivent se distinguer clairement.
+- **Icônes du HUD** : barre de vie, nourriture, monnaie, hachettes, emplacements d'inventaire (chapitre 8).
 
 ### 9.6 Audio
 
-L'ensemble du design sonore est [A DEFINIR].
+L'ensemble du design sonore est [À définir].
 
-| Categorie | Statut |
+| Catégorie | Pistes |
 |---|---|
-| Musique | [A DEFINIR] (style, une piste par biome ou non, musique de boss, de menu et de fin de run) |
-| Effets sonores | [A DEFINIR] (deplacement, attaque, degats, mort, loot, achat, interface) |
-| Ambiances | [A DEFINIR] (ambiance propre a chaque biome) |
-| Voix | [A DEFINIR] (aucune prevue pour le moment) |
+| Musique | Style, une piste par biome ou non, musique de boss, de menu et de fin de run |
+| Effets sonores | Déplacement, attaque, dégâts, mort, loot, achat, interface |
+| Ambiances | Ambiance propre à chaque biome |
+| Voix | Aucune prévue pour le moment |
 
-Role du son dans le gameplay : les retours sonores doivent confirmer chaque action du tour (deplacement, coup porte, coup recu) afin de renforcer la lisibilite.
+Rôle du son dans le gameplay : les retours sonores doivent confirmer chaque action du tour (déplacement, coup porté, coup reçu) afin de renforcer la lisibilité.
 
-### 9.7 Elements a trancher
+### 9.7 Éléments à trancher
 
-- Assets graphiques : **externes** (achat possible si le prix reste raisonnable) ; choix du pack et verification des licences (assets et police) : [A DEFINIR].
-- Nombre d'assets a produire pour la vertical slice : voir chapitre 10.
-- Options d'accessibilite visuelle (contraste, taille du texte, daltonisme) : [A DEFINIR].
+- Assets graphiques : **externes** (achat possible si le prix reste raisonnable) ; choix du pack et vérification des licences (assets et police) : [À définir].
+- Nombre d'assets à produire pour le prototype : voir chapitre 10.
+- Options d'accessibilité visuelle (contraste, taille du texte, daltonisme) : [À définir].
 
-## 10. Vertical slice
+## 10. Prototype
 
 ### 10.1 Objectif
 
-La vertical slice est une version jouable de bout en bout qui prouve que la boucle de jeu fonctionne : demarrer une run, explorer plusieurs etages generes procedurellement, combattre des monstres, gerer ses ressources, affronter un boss, puis voir son score au leaderboard. Elle correspond grosso modo au **premier biome** du jeu complet ; la victoire de la slice consiste a vaincre le boss de ce biome.
+Le prototype est une version jouable de bout en bout qui prouve que la boucle de jeu fonctionne : démarrer une run, explorer plusieurs étages générés procéduralement, combattre des monstres, gérer ses ressources, puis voir son score. Il correspond grosso modo au **premier biome** du jeu dans sa version la plus épurée.
 
-Support cible : **PC, clavier/souris**. Les controles manette et tactile sont decrits au chapitre 4 mais ne font pas partie de la vertical slice.
+Une vraie vertical slice inclura en plus les paliers complémentaires (10.3), mais dans le cadre de mon Travail de Fin de Formation, l'objectif est de produire un proto viable correspondant au **palier 0**, livré en **v0.1.0**. Pour tenir l'échéance, le boss et le loot ont été reportés au palier 0.5 (voir 10.3).
 
-Royaume du premier biome : [A DEFINIR].
+Support cible : **PC, clavier/souris**. Les contrôles manette et tactile sont décrits au chapitre 4 mais ne font pas partie du prototype.
 
-### 10.2 Perimetre du MVP (Minimum Viable Product)
+### 10.2 Contenu de la v0.1.0 (palier 0)
 
-Le MVP est la version minimale qui doit imperativement etre livree.
-
-| Domaine | Contenu du MVP |
+| Domaine | Contenu |
 |---|---|
-| Generation | 3 a 5 etages normaux (parametrable) generes procedurellement (chapitre 7), + 1 dernier etage avec le boss |
-| Personnage joueur (PJ) | Deplacement, attaque au corps a corps, attaque a distance (hachettes), utilisation d'une potion |
-| Combat | Degats fixes, toute attaque touche (pas de test de touche) |
-| Tour par tour | Systeme de tours complet : le joueur agit, puis les monstres et le boss agissent (chapitre 3) |
-| Ressources | Nourriture consommee a chaque tour, PV, hachettes, famine (a 0 de nourriture, 1 PV par tour) |
-| Visibilite | Brouillard : zone de vision carree (VisionRange), cases jamais vues / deja vues / visibles (chapitre 8) |
-| Monstres | Plusieurs types de monstres aux caracteristiques distinctes (chapitre 6) |
-| Boss | Un boss en fin de biome |
-| Loot | Nourriture, munitions d'attaque a distance (hachettes), potion de vie |
-| HUD | Barre de vie, nourriture, hachettes, inventaire, score (chapitre 8) |
-| Ecran de demarrage | Ecran de lancement d'une run |
-| Fin de run | Ecran de victoire / defaite avec score (chapitre 3) |
-| Leaderboard | Enregistrement et affichage des scores |
+| Génération | Étages successifs sans fin, générés procéduralement (chapitre 7) |
+| Personnage joueur (PJ) | Déplacement, attaque au corps à corps, attaque à distance (hachettes) |
+| Combat | Dégâts fixes, toute attaque touche (pas de test de touche) |
+| Tour par tour | Système de tours complet : action du joueur, coût du tour, puis action des monstres (chapitre 3) |
+| Ressources | Nourriture consommée à chaque tour, PV, hachettes, famine (à 0 de nourriture, 1 PV par tour) |
+| Monstres | 2 types (Draugr, Loup commun) aux comportements distincts : errance et poursuite, paliers de difficulté, attaque au corps à corps uniquement (chapitre 6) |
+| Score | Étages terminés et monstres tués (chapitre 3) |
+| HUD | Barre de vie, nourriture, hachettes, score (chapitre 8) |
+| Menus et fin de run | Menu principal ; écran de fin en pop-up (score, étage atteint, seed de la run) ; retour au menu |
 
-**Hors MVP** (meme si ces elements apparaissent dans les autres chapitres) : monnaie (zone reservee au HUD) et marchands, equipement, bijoux, ceinture, runes et sorts, item de transformation, grandes potions de vie, familiers, artefacts, autres biomes, Odin, mecaniques de biome, test de touche (Dex), manette, tactile.
+**Hors v0.1.0** (même si ces éléments apparaissent dans les autres chapitres) : boss, loot (dont la potion de vie), brouillard, leaderboard, menu pause, attaque à distance des monstres, mécaniques spéciales du boss, monnaie et marchands, équipement, bijoux, ceinture, runes et sorts, item de transformation, grandes potions de vie, familiers, artefacts, autres biomes, Odin, mécaniques de biome, test de touche (Dex), manette, tactile.
 
-Le HUD et les systemes devront etre concus pour accueillir ces ajouts sans refonte.
-
-*Note : la liste du MVP n'est pas figee. Tout oubli sera ajoute en cours de developpement.*
+Le HUD et les systèmes sont conçus pour accueillir ces ajouts sans refonte.
 
 ### 10.3 Roadmap des ajouts
 
-Les paliers sont ordonnes par priorite. Chaque palier n'est aborde que si le precedent est termine et que le temps le permet.
+Les paliers sont ordonnés par priorité. Chaque palier n'est abordé que si le précédent est terminé et que le temps le permet.
 
-**Palier 0 - MVP** : voir 10.2.
+**Palier 0 - Prototype** : voir 10.2.
 
-**Palier 1 - Premiere couche de profondeur** (objectif souhaite)
+**Palier 0.5 - Éléments reportés du palier 0** (priorités à classer)
 
-- Une premiere arme physique (augmente les degats infliges)
-- Une premiere armure (reduit les degats recus)
-- Item de transformation de la nourriture en PV (nom [A DEFINIR])
-- Quelques **runes** permettant de lancer des sorts (effets [A DEFINIR])
-- Peut-etre : la ceinture (+2 emplacements d'inventaire)
+- Boss : étage de boss, victoire du prototype
+- Sprites
+- Animations
+- Items de base : nourriture et hachettes pour recharger les stocks, potion de vie
+- Autres items
+- Retours visuels (dégâts, mort, ramassage, textes contextuels)
+- Bruitages
+- Brouillard (zone de vision carrée, chapitre 8)
 
-**Palier 2 - Economie**
+Hors priorités : leaderboard local (top 10), menu pause, attaque à distance des monstres.
+
+**Palier 1 - Première couche de profondeur**
+
+- Une première arme physique (augmente les dégâts infligés)
+- Une première armure (réduit les dégâts reçus)
+- Item de transformation de la nourriture en PV (nom [À définir])
+- Quelques **runes** permettant de lancer des sorts (effets [À définir])
+
+**Palier 2 - Économie**
 
 - Monnaie
-- Marchands (4 items aleatoires proposes, chapitre 5)
+- Marchands (4 items aléatoires proposés, chapitre 5)
 
 **Palier 3 - Score et loot**
 
@@ -718,17 +725,35 @@ Les paliers sont ordonnes par priorite. Chaque palier n'est aborde que si le pre
 
 - Pets
 
-**Palier a positionner**
+**Palier à positionner**
 
 - Test de touche (Dex)
 - Support manette
+- Tester une résolution simultanée du tour (chapitre 6)
 
-### 10.4 Criteres de reussite de la vertical slice
+### 10.4 Critères de réussite du prototype
 
-- Une run complete est jouable de l'ecran de demarrage jusqu'a l'ecran de fin, victoire ou defaite.
-- La boucle "explorer - combattre - gerer sa nourriture" est comprehensible sans explication.
-- Le score est enregistre et visible au leaderboard.
-- Chaque nouvelle run propose une disposition d'etages differente.
-- Les monstres sont distincts dans leur comportement et leurs statistiques.
-- Le boss constitue une difficulte marquante par rapport aux etages precedents.
-- Le jeu est stable sur PC [A DEFINIR : configuration minimale].
+✅ atteint dans la v0.1.0 · ⏳ attend le palier 0.5
+
+- ✅ Une run complète est jouable de l'écran de démarrage jusqu'à l'écran de fin (défaite uniquement : la victoire attend le boss).
+- ❔ La boucle "explorer - combattre - gérer sa nourriture" est compréhensible sans explication.
+- ⏳ Le score est enregistré et visible au leaderboard.
+- ✅ Chaque nouvelle run propose une disposition d'étages différente.
+- ✅ Les monstres sont distincts dans leur comportement et leurs statistiques.
+- ⏳ Le boss constitue une difficulté marquante par rapport aux étages précédents.
+- ✅ Le jeu est stable sur PC (configuration minimale : [À définir]).
+
+---
+
+## Historique des versions
+
+| Version | Date | Changements |
+|---|---|---|
+| 0.1.0 | 13/12/2026 | Repasse complète après le prototype : décisions du proto intégrées, chapitre 10 réécrit |
+| - | 26/10/2026 | Refonte en 10 chapitres |
+| - | 15/10/2026 | Première version |
+
+
+---
+
+© 2026 Laurent Corten. Tous droits réservés. Toute reproduction ou réutilisation, totale ou partielle, sans autorisation écrite de l'auteur est interdite.
