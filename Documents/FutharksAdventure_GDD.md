@@ -10,7 +10,10 @@
 
 **Genre :** Roguelike - Tour par tour - Grid based
 
-**USP :** [À définir]
+**USP :**
+- "Un pas, un tour, une bouchée. Jusqu'où irez-vous avant de tomber ?"
+- "Le roguelike à l'état pur : Simple à prendre en main, impitoyable à maîtriser !"
+- "Neuf royaumes, neuf ambiances, une seule place au sommet. Gravez-y votre nom avant que vos ami.es ne vous la volent !"
 
 *Ce document décrit le jeu visé. Ce que contient réellement le prototype (v0.1.0) est précisé au [chapitre 10](#10-prototype).*
 

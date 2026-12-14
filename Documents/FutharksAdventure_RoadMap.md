@@ -1,6 +1,6 @@
 # FUTHARK'S ADVENTURE - Roadmap Proto (v3)
 
-Base : GDD octobre 2026 (chapitre 10), revue le 08/12/2026, mise à jour le 13/12/2026.
+Base : GDD octobre 2026 (chapitre 10), revue le 08/12/2026, mise à jour le 14/12/2026.
 Échéance : ~~slice fonctionnelle le 01/12/2026, produit fini le 15/12/2026.~~ Un bon proto jouable (palier 0), échéance dure le 15/12/2026.
 Budget : ~10-15 h/semaine jusqu'au 22/11, ~30 h/semaine du 23/11 au 07/12, ~70 h du 08/12 au 15/12.
 
@@ -36,7 +36,7 @@ Légende :
 | 6 | RunManager et étages successifs | ~10 h | 08/12 - 09/12  [terminé] |
 | 7 | State Machine, mort et score | ~10 h | 10/12 - 11/12  [terminé] |
 | 8 | Build test, debug et équilibrage approximatif | ~2 h | 11/12 [terminé] |
-| 9 | Petit polish et première release | ~10 h | 12/12 |
+| 9 | Petit polish et première release | ~10 h | 12/12 [terminé]  |
 | + | Rescope des éléments du palier 0.5 selon les priorités | reste (~30 h) | 13/12 - 15/12 |
 
 ---
@@ -356,10 +356,10 @@ Objectif : un carré qui se déplace sur une grille, un tour à la fois, caméra
 
 ---
 
-## Phase 9 - Petit polish et première release -> PROTO (fin du palier 0)
+## Phase 9 - Petit polish et première release -> PROTO (fin du palier 0) [terminé] 
 
-- [ ] Repasse de propreté : TEMPORARY, gardes, using, documentation du code, accents dans la roadmap, repasse du GDD, ReadMe
-- [ ] Merge dev → main et Release GitHub
+- [x] Repasse de propreté : TEMPORARY, gardes, using, documentation du code, accents dans la roadmap, repasse du GDD, ReadMe
+- [x] Merge dev → main et Release GitHub
 
 ---
 

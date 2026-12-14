@@ -23,33 +23,30 @@ Final project of the **Game Designer** training at **Bruxelles Formation – Dig
 
 The deliverable is twofold:
 - a professional **Game Design Document** describing the full game;
-- a playable **prototype**: one biome, several procedurally generated floors.
+- a playable **prototype**: endless procedurally generated floors, enemies and score.
 
 ### Status
-🚧 **In development** — prototype targeted for **December 2026**.
+✅ **Prototype v0.1.0 released** (December 2026) — development continues on Tier 0.5.
 
 | Version | Content |
 |---|---|
-| Current stable (`main`) | None yet: the first stable release will be the prototype |
-| Next milestone | Prototype, Tier 0 (MVP), December 2026 (see [Roadmap](Documents/FutharksAdventure_RoadMap.md)) |
+| Current stable (`main`) | **v0.1.0** — Prototype, Tier 0 ([download](https://github.com/LaurentCorten/GameDesigner_TFF_FutharksAdventure/releases/latest)) |
+| Next milestone | Tier 0.5 — features descoped from Tier 0 (see [Roadmap](Documents/FutharksAdventure_RoadMap.md)) |
 
-**Progress on `dev`** *(last update: 2026-12-11)*
+**Progress on `dev`** *(last update: 2026-12-14)*
 
 | Phase | Content | Status |
 |---|---|---|
 | 1 | Project setup: Unity, Git, assemblies, EditMode test runner | ✅ Done |
-| 2.1 | Grid model (Core) | ✅ Done |
-| 2.2 | Grid view: test floor rendered in a Tilemap | ✅ Done |
-| 2.3 | Turn system (Core): directions, event bus, cell occupancy, actions, turn manager, all unit tested | ✅ Done |
-| 2.4 | Input (Input System), entity display, camera follow (Cinemachine), Bootstrap | ✅ Done |
+| 2 | Foundations: grid model and view (Tilemap), turn system and event bus, input, camera follow, Bootstrap | ✅ Done |
 | 3 | Player: stats, food and starvation, combat | ✅ Done |
 | 4 | Enemies | ✅ Done |
 | 5 | Procedural generation | ✅ Done |
 | 6 | Run Manager and Floor progression | ✅ Done |
 | 7 | State Machine, death and score | ✅ Done |
 | 8 | Build test, debug and balancing | ✅ Done |
-| 9 | Small polish and first release -> Palier 0 | ⏳ Next |
-| + | Palier 0.5 | 🤞 |
+| 9 | Small polish and first release -> Tier 0 | ✅ Done |
+| + | Tier 0.5 | ⏳ Next |
 
 ### Tech & architecture
 - **Unity 6.5**, **C#**
@@ -63,12 +60,17 @@ The deliverable is twofold:
 ### Documentation
 | Document | Content |
 |---|---|
-| [Game Design Document *](Documents/FutharksAdventure_GDD.md) | Full game vision: universe, gameplay, items, enemies, generation, UI, art direction, prototype scope |
+| [Game Design Document *](Documents/FutharksAdventure_GDD.md) | Full game vision: universe, gameplay, items, enemies, generation, UI, art direction, prototype scope. Also available as [PDF](Documents/FutharksAdventure_GDD.pdf) |
 | [Roadmap *](Documents/FutharksAdventure_RoadMap.md) | Development plan of the prototype, phase by phase |
 | [CV](Documents/CORTENLaurent-CV_GameDesigner_Developer_2026.en.pdf) | Author's resume |
 | [Images](Documents/Images/) | Some pictures and screenshots to illustrate the project's progress  |
 
 **The documentation is written in French.*
+
+### Play
+1. Download the Windows build from the [latest release](https://github.com/LaurentCorten/GameDesigner_TFF_FutharksAdventure/releases/latest).
+2. Unzip it and launch `FutharksAdventure.exe`.
+3. Controls and rules are shown on the main menu.
 
 ### Run the project
 1. Clone the repository.
@@ -79,6 +81,8 @@ The deliverable is twofold:
 ### Credits & license
 - Design and code: **Laurent Corten** — [LinkedIn](https://www.linkedin.com/in/laurentcorten/)
 - External assets: <pack name, author, license> *(to be added)*
+
+*Futhark's Adventure is a personal project, not affiliated with Motion Twin.*
 
 © 2026 Laurent Corten. All rights reserved.
 
@@ -100,33 +104,30 @@ Travail de fin de formation **Game Designer** chez **Bruxelles Formation – Dig
 
 Le livrable est double :
 - un **Game Design Document** professionnel décrivant le jeu complet ;
-- un **prototype** jouable : un biome, plusieurs étages générés procéduralement.
+- un **prototype** jouable : étages générés procéduralement à l'infini, monstres et score.
 
 ### Avancement
-🚧 **En développement** — prototype prévu pour **décembre 2026**.
+✅ **Prototype v0.1.0 publié** (décembre 2026) — le développement continue sur le palier 0.5.
 
 | Version | Contenu |
 |---|---|
-| Version stable actuelle (`main`) | Aucune pour l'instant : la première version stable sera le prototype |
-| Prochain jalon | Prototype, palier 0 (MVP), décembre 2026 (voir [Roadmap](Documents/FutharksAdventure_RoadMap.md)) |
+| Version stable actuelle (`main`) | **v0.1.0** — Prototype, palier 0 ([télécharger](https://github.com/LaurentCorten/GameDesigner_TFF_FutharksAdventure/releases/latest)) |
+| Prochain jalon | Palier 0.5 — éléments reportés du palier 0 (voir [Roadmap](Documents/FutharksAdventure_RoadMap.md)) |
 
-**Avancement sur `dev`** *(dernière mise à jour : 11/12/2026)*
+**Avancement sur `dev`** *(dernière mise à jour : 14/12/2026)*
 
 | Phase | Contenu | Statut |
 |---|---|---|
 | 1 | Setup du projet : Unity, Git, assemblies, tests EditMode | ✅ Terminé |
-| 2.1 | Modèle de grille (Core) | ✅ Terminé |
-| 2.2 | Vue de grille : étage de test affiché dans un Tilemap | ✅ Terminé |
-| 2.3 | Système de tours (Core) : directions, bus d'événements, occupation des cases, actions, gestionnaire de tours, le tout testé | ✅ Terminé |
-| 2.4 | Input (Input System), affichage des entités, caméra qui suit (Cinemachine), Bootstrap | ✅ Terminé |
+| 2 | Fondations : modèle et vue de grille (Tilemap), système de tours et bus d'événements, input, caméra qui suit, Bootstrap | ✅ Terminé |
 | 3 | Joueur : stats, nourriture et famine, combat | ✅ Terminé |
 | 4 | Ennemis | ✅ Terminé |
 | 5 | Génération procédurale | ✅ Terminé |
 | 6 | Run Manager et étages successifs | ✅ Terminé |
 | 7 | State Machine, mort et score | ✅ Terminé |
 | 8 | Build test, debug et équilibrage | ✅ Terminé |
-| 9 | Petit polish et première release -> Palier 0 | ⏳ À suivre |
-| + | Palier 0.5 | 🤞 |
+| 9 | Petit polish et première release -> Palier 0 | ✅ Terminé |
+| + | Palier 0.5 | ⏳ À suivre |
 
 ### Technique et architecture
 - **Unity 6.5**, **C#**
@@ -140,10 +141,15 @@ Le livrable est double :
 ### Documentation
 | Document | Contenu |
 |---|---|
-| [Game Design Document](Documents/FutharksAdventure_GDD.md) | Vision complète du jeu : univers, gameplay, items, ennemis, génération, interface, direction artistique, périmètre du prototype |
+| [Game Design Document](Documents/FutharksAdventure_GDD.md) | Vision complète du jeu : univers, gameplay, items, ennemis, génération, interface, direction artistique, périmètre du prototype. Aussi disponible en [PDF](Documents/FutharksAdventure_GDD.pdf) |
 | [Roadmap](Documents/FutharksAdventure_RoadMap.md) | Plan de développement du prototype, phase par phase |
 | [CV](Documents/CORTENLaurent-CV_GameDesigner_Developer_2026.fr.pdf) | CV de l'auteur |
 | [Images](Documents/Images/) | Quelques photos et screenshots pour illustrer l'avancement du projet |
+
+### Jouer
+1. Télécharger la build Windows depuis la [dernière release](https://github.com/LaurentCorten/GameDesigner_TFF_FutharksAdventure/releases/latest).
+2. La dézipper et lancer `FutharksAdventure.exe`.
+3. Les contrôles et les règles sont affichés sur l'écran d'accueil.
 
 ### Lancer le projet
 1. Cloner le dépôt.
@@ -154,5 +160,7 @@ Le livrable est double :
 ### Crédits et licence
 - Design et code : **Laurent Corten** — [LinkedIn](https://www.linkedin.com/in/laurentcorten/)
 - Assets externes : <nom du pack, auteur, licence> *(à venir)*
+
+*Futhark's Adventure est un projet personnel, sans lien avec Motion Twin.*
 
 © 2026 Laurent Corten. Tous droits réservés.

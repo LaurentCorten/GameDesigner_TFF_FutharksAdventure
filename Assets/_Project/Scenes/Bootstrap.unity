@@ -855,11 +855,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6567925417411898908, guid: c7e82fc6c3f10be41b96432aadc7496e, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 420.58582
+      value: 420.4541
       objectReference: {fileID: 0}
     - target: {fileID: 6567925417411898908, guid: c7e82fc6c3f10be41b96432aadc7496e, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -399.08374
+      value: -399.19482
       objectReference: {fileID: 0}
     - target: {fileID: 6567925417411898908, guid: c7e82fc6c3f10be41b96432aadc7496e, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -1639,7 +1639,7 @@ MonoBehaviour:
   _baseLayerConfig: {fileID: 11400000, guid: d884d9d9d95727447bc5286bc096022c, type: 2}
   _biomeLayersConfig: {fileID: 11400000, guid: 70576ed9df40ecc4e9565849327b7339, type: 2}
   _forcedRunSeed: 0
-  _startingFloor: 1
+  _startingFloor: 0
 --- !u!4 &431645110
 Transform:
   m_ObjectHideFlags: 0
@@ -3099,11 +3099,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1820564748120657237, guid: 7804592ec7488054ea54b92f143b1cb5, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 420.58582
+      value: 420.4541
       objectReference: {fileID: 0}
     - target: {fileID: 1820564748120657237, guid: 7804592ec7488054ea54b92f143b1cb5, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -249.08374
+      value: -249.19482
       objectReference: {fileID: 0}
     - target: {fileID: 1820564748120657237, guid: 7804592ec7488054ea54b92f143b1cb5, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -3411,17 +3411,9 @@ MonoBehaviour:
     not adjacent. Your stock is limited, with no refill in v0.1.
 
 
-    - Enemies:
-    they wander around, and chase you once they spot you.
-
-
-    - Progression: the
-    exit leads to the next floor, endlessly. Your score adds points for each floor
-    completed and each enemy killed.
-
-
-    - End: when you die, a screen shows your
-    score, the floor reached and the seed. Every run gets a new seed.'
+    - Progression:
+    the exit leads to the next floor, endlessly. Your score adds points for each
+    floor completed and each enemy killed.'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -3448,7 +3440,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 28.85
+  m_fontSize: 35.45
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -3834,7 +3826,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0.4, y: 0.6}
-  m_AnchoredPosition: {x: 36.684937, y: 0}
+  m_AnchoredPosition: {x: 36.68506, y: 0}
   m_SizeDelta: {x: 73.3699, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1089694159
@@ -6448,7 +6440,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 202.95
+  m_fontSize: 202.9
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1
