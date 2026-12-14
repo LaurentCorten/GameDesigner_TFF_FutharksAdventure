@@ -1,25 +1,28 @@
+using FutharksAdventure.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using FutharksAdventure.Core;
 
 
 namespace FutharksAdventure.Game
 {
+    /// <summary>
+    /// Turns the Gameplay input actions into submissions to the current floor's <see cref="TurnManager"/>.
+    /// </summary>
     public class InputController : FutharksInputMap.IGameplayActions
     {
-
+        // --- Private Fields ---
         private readonly FutharksInputMap _inputActions;
         private TurnManager _turnManager;
 
 
-        //--- ctor -------------------
+        // --- Ctor ---
         public InputController(FutharksInputMap inputActions)
         {
             GameGuard.NotNull(inputActions, nameof(inputActions));
             _inputActions = inputActions;
         }
 
-        //--- LifeCycle -----
+        // --- Public Methods ---
         public void Enable()
         {
             _inputActions.Gameplay.AddCallbacks(this);
@@ -32,14 +35,24 @@ namespace FutharksAdventure.Game
             _inputActions.Gameplay.RemoveCallbacks(this);
         }
 
-        //--- CallBacks ---------------
+        /// <summary>
+        /// Must be called for each new floor, before the first input.
+        /// </summary>
+        public void SetTurnManagerRef(TurnManager turnManager)
+        {
+            GameGuard.NotNull(turnManager, nameof(turnManager));
+            _turnManager = turnManager;
+        }
+
+        // -- Input CallBacks (IGameplayActions) --
         public void OnMove(InputAction.CallbackContext context)
         {
             if (!context.performed)
                 return;
-            
+
             Vector2 moveDir = context.ReadValue<Vector2>();
 
+            // Only pure cardinal inputs are kept: diagonals are ignored
             Direction? direction = (moveDir.x, moveDir.y) switch
             {
                 (0f, 1f) => Direction.North,
@@ -51,7 +64,7 @@ namespace FutharksAdventure.Game
 
             if (direction == null)
                 return;
-            _turnManager.SubmitMove(direction.Value); 
+            _turnManager.SubmitMove(direction.Value);
         }
 
         public void OnRangedAttack(InputAction.CallbackContext context)
@@ -60,13 +73,6 @@ namespace FutharksAdventure.Game
                 return;
 
             _turnManager.SubmitThrow();
-        }
-
-        // --- Public Methods ---
-        public void SetTurnManagerRef(TurnManager turnManager)
-        {
-            GameGuard.NotNull(turnManager, nameof(turnManager));
-            _turnManager = turnManager;
         }
     }
 }

@@ -3,6 +3,9 @@ using UnityEngine;
 
 namespace FutharksAdventure.Game
 {
+    /// <summary>
+    /// All the data of one enemy type: stats, brain settings and prefab. The asset must be named "EnemyConfig_EnemyName".
+    /// </summary>
     [CreateAssetMenu(fileName = "EnemyConfig", menuName = "FutharksAdventure/EnemyConfig")]
     public class EnemyConfig : ScriptableObject
     {
@@ -25,14 +28,15 @@ namespace FutharksAdventure.Game
         [Header("Enemy Prefab")]
         [SerializeField] private EntityView _prefab;
 
-        // --- Enemy ---
+        // --- Properties ---
+        // -- Enemy --
         public int DifficultyTier => _difficultyTier;
         public int MaxHealth => _maxHealth;
         public int VisionRange => _visionRange;
         public int AttackDamage => _attackDamage;
         public int ScoreValue => _scoreValue;
 
-        // --- EnemyBrain Settings ---
+        // -- EnemyBrain Settings --
         public int StrollForwardProbability => _strollForwardProbability;
         public int StrollEachSideProbability => _strollEachSideProbability;
         public int StrollBackwardProbability => _strollBackwardProbability;
@@ -41,10 +45,11 @@ namespace FutharksAdventure.Game
         public int ChaseStayProbability => _chaseStayProbability;
         public int ChaseFurtherProbability => _chaseFurtherProbability;
 
-        // --- EnemyPrefab ---
+        // -- Prefab --
         public EntityView Prefab => _prefab;
 
-        // --- Gardes ---
+        // --- Life Cycle ---
+
         private void OnValidate() => ConfigValidator.TryMap(this, () => this.ToEnemyDto(out _));
     }
 }

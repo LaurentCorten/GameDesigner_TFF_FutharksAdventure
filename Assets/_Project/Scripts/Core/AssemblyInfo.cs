@@ -1,5 +1,5 @@
 using System.Runtime.CompilerServices;
 
-// Donne a l'assembly des tests l'acces aux membres "internal" du Core
-// (ex. le constructeur de DistanceMap). Le nom doit être exactement celui de l'asmdef des tests.
+// Gives the test assembly access to the Core's "internal" members
+// (e.g. the DistanceMap constructor). The name must match the test asmdef name exactly.
 [assembly: InternalsVisibleTo("FutharksAdventure.Tests")]

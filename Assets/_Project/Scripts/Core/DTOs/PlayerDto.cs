@@ -4,14 +4,16 @@ using System;
 
 namespace FutharksAdventure.Core
 {
+    /// <summary>
+    /// Validated starting stats of the <see cref="Player"/>.
+    /// </summary>
     public readonly struct PlayerDto
     {
-
         public int MaxHealth { get; }
-        public int Food {get;}
-        public int Hatchets {get;}
-        public int VisionRange {get;}
-        public int AttackDamage {get;}
+        public int Food { get; }
+        public int Hatchets { get; }
+        public int VisionRange { get; }
+        public int AttackDamage { get; }
 
         public PlayerDto(int maxHealth, int food, int hatchets, int visionRange, int attackDamage)
         {
@@ -27,7 +29,5 @@ namespace FutharksAdventure.Core
             VisionRange = visionRange;
             AttackDamage = attackDamage;
         }
-
-
     }
 }

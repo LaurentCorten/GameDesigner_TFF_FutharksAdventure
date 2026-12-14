@@ -1,13 +1,12 @@
+using FutharksAdventure.Core;
 using System;
 using UnityEngine;
 using UnityEngine.Tilemaps;
-using FutharksAdventure.Core;
 
 namespace FutharksAdventure.Game
 {
     /// <summary>
-    /// Maps each <see cref="TileType"/> to the tile drawn for it in a Tilemap.
-    /// Swapping this asset changes the look of the floor without touching any code.
+    /// Maps each <see cref="TileType"/> to the tile drawn for it. Swapping this asset changes the look of the floor without touching any code.
     /// </summary>
     [CreateAssetMenu(fileName = "TileSetConfig", menuName = "FutharksAdventure/TileSetConfig")]
     public class TileSetConfig : ScriptableObject
@@ -18,16 +17,9 @@ namespace FutharksAdventure.Game
         [SerializeField] private TileBase _entryTile;
 
         /// <summary>
-        /// Returns the tile to draw for the given type.
+        /// Returns null for <see cref="TileType.Empty"/>: nothing is drawn and the camera background shows through.
         /// </summary>
-        /// <param name="type">Type of the tile to draw.</param>
-        /// <returns>
-        /// The mapped tile, or null for <see cref="TileType.Empty"/>:
-        /// nothing is drawn and the camera background shows through.
-        /// </returns>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// <paramref name="type"/> has no mapping.
-        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">The type has no mapping.</exception>
         public TileBase GetTile(TileType type)
         {
             switch (type)

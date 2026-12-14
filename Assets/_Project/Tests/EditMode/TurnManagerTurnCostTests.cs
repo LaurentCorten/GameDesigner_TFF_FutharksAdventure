@@ -1,6 +1,6 @@
-using System.Collections.Generic;
 using FutharksAdventure.Core;
 using NUnit.Framework;
+using System.Collections.Generic;
 
 namespace FutharksAdventure.Tests
 {

@@ -1,40 +1,117 @@
 using FutharksAdventure.Core;
 using System;
-using System.Collections.Generic;
 using Unity.Cinemachine;
 using UnityEngine;
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
 
 
 
 namespace FutharksAdventure.Game
 {
     /// <summary>
-    /// Single entry point of the game (Composition Root):
-    /// the only place that creates objects and wires them together.
+    /// Single entry point of the game (Composition Root): creates the app-wide objects, wires the game states, then hands over to the state machine.
     /// </summary>
     public class Bootstrap : MonoBehaviour
     {
+        // --- Private Fields ---
+        // -- Serialized --
         [Header("Display/Views")]
         [SerializeField] private CinemachineCamera _cinemachineCamera;
         [SerializeField] private GridView _gridView;
         [SerializeField] private OccupancyView _occupancyView;
         [SerializeField] private PlayerStatsDisplay _playerStatsDisplay;
         [SerializeField] private ScoreDisplay _scoreDisplay;
-        [SerializeField] private ThrowDisplay _throwDisplay;
+        [SerializeField] private ThrowView _throwDisplay;
+        [SerializeField] private MenuPanel _menuPanel;
+        [SerializeField] private DeathPanel _deathPanel;
+        [SerializeField] private HudPanel _hudPanel;
 
         [Header("Prefabs")]
         [SerializeField] private Projectile _projectilePrefab;
 
-        [Header("Fichiers Config")]
+        [Header("Configs")]
         [SerializeField] private PlayerConfig _playerConfig;
         [SerializeField] private BaseLayerConfig _baseLayerConfig;
         [SerializeField] private BiomeLayersConfig _biomeLayersConfig;
 
-        [Header("TEMPORARY DEBUG")]
-        [SerializeField] private int _runSeed;
-        [SerializeField, Min(1)] private int _startingFloor = 1;
-        [SerializeField] private int _currentFloor;
-        [SerializeField] private int _floorSeed;
+        [Header("DEBUG")]
+        [SerializeField] private int _forcedRunSeed = 0;
+        [SerializeField, Min(0)] private int _startingFloor = 0;
+
+        // -- Generated --
+        private FutharksInputMap _inputMap;
+        private InputController _inputController;
+
+
+        // --- Life Cycle ---
+        private void Awake()
+        {
+            ValidateSerializedFields();
+        }
+
+        private void Start()
+        {
+            // App-wide objects
+            _inputMap = new FutharksInputMap();
+            _inputController = new InputController(_inputMap);
+            RunResultHolder runResultHolder = new();
+            StateMachine<IState, GameTrigger> stateMachine = new();
+
+            // Delegates given to the states
+            Action quitGame = () =>
+            {
+#if UNITY_EDITOR
+                EditorApplication.ExitPlaymode();
+#endif
+                Application.Quit();
+            };
+
+            Action<GameTrigger> fireTrigger =
+                gameTrigger => stateMachine.Fire(gameTrigger);
+
+            // Reads the DEBUG fields on each new run; they are ignored outside debug builds
+            Func<RunManager> instantiateRunManager = () =>
+                new RunManager(
+                    _cinemachineCamera,
+                    _gridView, _occupancyView,
+                    _playerStatsDisplay,
+                    _scoreDisplay, _throwDisplay,
+                    _projectilePrefab, _playerConfig,
+                    _baseLayerConfig,
+                    _biomeLayersConfig,
+                    _inputController,
+                    runResultHolder,
+                    Debug.isDebugBuild ? _forcedRunSeed : 0,
+                    Debug.isDebugBuild ? _startingFloor : 0
+                    );
+
+            // States and transitions
+            MenuState menuState = new MenuState(_menuPanel, quitGame, fireTrigger);
+            RunState runState = new RunState(_hudPanel, _inputController, fireTrigger, instantiateRunManager);
+            DeathState deathState = new DeathState(_deathPanel, runResultHolder, fireTrigger);
+
+            stateMachine.In(menuState)
+                .On(GameTrigger.NewRun)
+                .Goto(runState)
+                .Execute(runState.CreateRun);
+            stateMachine.In(runState)
+                .On(GameTrigger.PlayerDied)
+                .Goto(deathState);
+            stateMachine.In(deathState)
+                .On(GameTrigger.BackToMenu)
+                .Goto(menuState);
+            stateMachine.Start(menuState);
+        }
+
+        private void OnDestroy()
+        {
+            _inputController?.Disable();
+            _inputMap?.Dispose();
+        }
+
+        // --- Private Methods ---
 
         private void ValidateSerializedFields()
         {
@@ -44,71 +121,15 @@ namespace FutharksAdventure.Game
             GameGuard.NotNull(_playerStatsDisplay, nameof(_playerStatsDisplay));
             GameGuard.NotNull(_scoreDisplay, nameof(_scoreDisplay));
             GameGuard.NotNull(_throwDisplay, nameof(_throwDisplay));
+            GameGuard.NotNull(_menuPanel, nameof(_menuPanel));
+            GameGuard.NotNull(_deathPanel, nameof(_deathPanel));
+            GameGuard.NotNull(_hudPanel, nameof(_hudPanel));
 
             GameGuard.NotNull(_projectilePrefab, nameof(_projectilePrefab));
-            
+
             GameGuard.NotNull(_playerConfig, nameof(_playerConfig));
             GameGuard.NotNull(_baseLayerConfig, nameof(_baseLayerConfig));
             GameGuard.NotNull(_biomeLayersConfig, nameof(_biomeLayersConfig));
-        }
-
-        private FutharksInputMap _inputMap;
-        private InputController _inputController;
-        private RunManager _runManager;
-
-
-        // --- LifeCycle ---
-        private void Awake()
-        {
-            ValidateSerializedFields();
-        }
-
-        private void Start()
-        {
-            _inputMap = new FutharksInputMap();
-            _inputController = new InputController(_inputMap);
-
-            PickRunSeedIfNeeded(); // TEMPORARY
-
-            _runManager = new RunManager(_cinemachineCamera, _gridView, _occupancyView, _playerStatsDisplay, _scoreDisplay, _throwDisplay, _projectilePrefab, _playerConfig, _baseLayerConfig, _biomeLayersConfig, _inputController, _runSeed, _startingFloor);
-            _runManager.RunEnded += OnRunEnded;
-            _runManager.ChangingFloor += OnChangingFloor;
-            _runManager.StartRun();
-            _inputController.Enable();
-        }
-
-        private void OnDestroy()
-        {
-            _inputController?.Disable();
-            _inputMap?.Dispose();
-        }
-
-
-        // --- Callbacks
-        private void OnRunEnded()
-        {
-            _inputController?.Disable();
-            Debug.Log($"Run Ended !");
-            _runManager.RunEnded -= OnRunEnded;
-            _runManager.ChangingFloor -= OnChangingFloor;
-        }
-
-        private void OnChangingFloor()
-        {
-            _currentFloor = _runManager.FloorNumber;
-            _floorSeed = _runManager.FloorSeedValue;
-            Debug.Log($"RunSeed = {_runSeed} - Floor = {_currentFloor} - FloorSeed = {_floorSeed}");
-        }
-
-
-        // --- Private Methods ---
-        private void PickRunSeedIfNeeded()
-        {
-            if (_runSeed == 0)
-            {
-                System.Random random = new System.Random();
-                _runSeed = random.Next(1, int.MaxValue); 
-            }
         }
     }
 }

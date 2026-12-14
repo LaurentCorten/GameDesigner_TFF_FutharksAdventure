@@ -4,19 +4,20 @@ using System;
 
 namespace FutharksAdventure.Core
 {
+    /// <summary>
+    /// Validated data needed to create an <see cref="Enemy"/>.
+    /// </summary>
     public readonly struct EnemyDto
     {
-        // --- Enemy ---
-        public string Name {get;}
-        public int DifficultyTier {get;}
-        public int MaxHealth {get;}
-        public int VisionRange {get;}
+        public string Name { get; }
+        public int DifficultyTier { get; }
+        public int MaxHealth { get; }
+        public int VisionRange { get; }
         public int AttackDamage { get; }
         public int ScoreValue { get; }
 
         public EnemyBrainSettings EnemyBrainSettings { get; }
 
-        // ctor
         public EnemyDto(string name, int difficultyTier, int maxHealth, int visionRange, int attackDamage, int scoreValue, EnemyBrainSettings enemyBrainSettings)
         {
             if (string.IsNullOrWhiteSpace(name)) throw new ArgumentNullException(nameof(name));

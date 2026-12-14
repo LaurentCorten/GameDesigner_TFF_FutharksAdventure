@@ -1,12 +1,14 @@
-using System;
 using UnityEngine;
 
 namespace FutharksAdventure.Game
 {
+    /// <summary>
+    /// Starting stats and prefab of the player. Checked in the editor against the PlayerDto rules.
+    /// </summary>
     [CreateAssetMenu(fileName = "PlayerConfig", menuName = "FutharksAdventure/PlayerConfig")]
     public class PlayerConfig : ScriptableObject
     {
-        [Header("PlayerDto")]
+        [Header("Stats")]
         [SerializeField, Min(1)] private int _maxHealth = 17;
         [SerializeField, Min(0)] private int _food = 150;
         [SerializeField, Min(0)] private int _hatchets = 3;

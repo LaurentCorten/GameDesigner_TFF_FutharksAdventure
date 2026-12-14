@@ -2,15 +2,18 @@ using System;
 
 namespace FutharksAdventure.Core
 {
+    /// <summary>
+    /// Keeps the score of the current run: enemy kills and completed floors (the floor of death gives nothing).
+    /// </summary>
     public class ScoreKeeper
     {
-        // --- private fields ---
-        private readonly EventBus _eventBus;
+        // --- Private Fields ---
         private int _floorCompletionPoints = 0;
         private int _runScore = 0;
+        private readonly EventBus _eventBus;
 
 
-        // --- Properties
+        // --- Properties ---
         public int RunScore => _runScore;
 
         // --- Ctor ---
@@ -23,7 +26,21 @@ namespace FutharksAdventure.Core
             _eventBus.Subscribe<EnemyDied>(OnEnemyDied);
         }
 
-        // --- private Methods ---
+
+        // --- Public Methods ---
+
+        /// <summary>
+        /// Points given by the next completed floor. Set again each time a floor is built.
+        /// </summary>
+        public void SetFloorCompletionPointsValue(int floorCompletionPoints)
+        {
+            if (0 > floorCompletionPoints)
+                throw new ArgumentOutOfRangeException(nameof(floorCompletionPoints), "The floor score value must be greater than or equal to 0!");
+            _floorCompletionPoints = floorCompletionPoints;
+        }
+
+        // --- Private Methods ---
+        // -- CallBacks --
         private void OnFloorCompleted(FloorCompleted evt)
         {
             _runScore += _floorCompletionPoints;
@@ -34,14 +51,6 @@ namespace FutharksAdventure.Core
         {
             _runScore += evt.Enemy.ScoreValue;
             _eventBus.Publish(new ScoreChanged());
-        }
-
-        // --- public Methods ---
-        public void SetFloorCompletionPointsValue(int floorCompletionPoints)
-        {
-            if (0 > floorCompletionPoints)
-                throw new ArgumentOutOfRangeException(nameof(floorCompletionPoints), "La valeur de score d'étage doit être plus grande ou égale à 0 !");
-            _floorCompletionPoints = floorCompletionPoints;
         }
 
     }
