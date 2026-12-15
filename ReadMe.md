@@ -74,17 +74,43 @@ The deliverable is twofold:
 
 ### Run the project
 1. Clone the repository.
-2. Open it with **Unity 6.5**.
-3. Open the **Bootstrap** scene and press Play.
-4. Unit tests: *Window > General > Test Runner > EditMode*.
+2. **Before opening Unity**, add the third-party assets listed below.
+   They cannot be redistributed, so only their `.meta` files are versioned: dropping the files at the exact paths restores every reference.
+   *If Unity was opened first, it deletes these orphan `.meta` files: run `git restore Assets/` and try again.*
+3. Open the project with **Unity 6.5**.
+4. Open the **Bootstrap** scene and press Play.
+5. Unit tests: *Window > General > Test Runner > EditMode*.
+
+#### Third-party assets setup
+| Asset | Source | Path |
+|---|---|---|
+| Entry, exit, floor and wall tiles | [Free Dungeon Explorer Game Dev Kit](https://assetstore.unity.com/packages/2d/environments/free-dungeon-explorer-game-dev-kit-416818) | `Assets/_Project/Arts/Proto_Restricted/Tiles/Dungeon_Explorer_<Entry/Exit/Floor/Wall>Tile.png` |
+| Hatchet, health potion | Same pack | `Assets/_Project/Arts/Proto_Restricted/Dungeon_Explorer_<Hatchet/HealthPotion>.png` |
+| Wolf | [Free Pixel Art Platformer](https://assetstore.unity.com/packages/2d/environments/asset-fttgr-free-pixel-art-platformer-222174) | `Assets/_Project/Arts/Proto_Restricted/Wolf.png` |
+| Viking font | [1001fonts.com](https://www.1001fonts.com/viking-font.html) | `Assets/Fonts/viking/Viking.ttf` |
+
+*The Viking font asset (`Viking SDF.asset`) is not versioned either: regenerate it with TextMesh Pro at the same path, otherwise the affected texts fall back to the default font.*
 
 ### Credits & license
 - Design and code: **Laurent Corten** — [LinkedIn](https://www.linkedin.com/in/laurentcorten/)
-- External assets: <pack name, author, license> *(to be added)*
+
+**Art**
+- Tiles, hatchet, health potion — *Free Dungeon Explorer Game Dev Kit* by **ElvGames** ([Unity Asset Store](https://assetstore.unity.com/packages/2d/environments/free-dungeon-explorer-game-dev-kit-416818), Standard EULA)
+- Wolf — *Free Pixel Art Platformer* by **SP Superposition Principle** ([Unity Asset Store](https://assetstore.unity.com/packages/2d/environments/asset-fttgr-free-pixel-art-platformer-222174), Standard EULA)
+- Player — *Viking Shieldmaiden [Animated]* by **DezrasDragons** ([OpenGameArt](https://opengameart.org/content/viking-shieldmaiden-animated), CC0)
+- Draugr — *Zombies & Skeletons* by **artisticdude** ([OpenGameArt](https://opengameart.org/content/zombies-skeletons), CC0)
+- Meat — *Dungeon Crawl 32x32 tiles*, maintained by **Chris Hamons** ([OpenGameArt](https://opengameart.org/node/12210), CC0)
+- UI — *Pixel UI Kit* by **CrazyBurgerPacks** ([GegX on itch.io](https://gegx.itch.io/pixel-ui-kit-free))
+
+**Fonts**
+- *Viking* by **Typographer Mediengestaltung** (1001Fonts Free For Commercial Use License)
+- *Almendra* by **Ana Sanfelippo** ([Google Fonts](https://fonts.google.com/specimen/Almendra), SIL Open Font License 1.1)
+
+Many thanks to all these artists for sharing their work!
 
 *Futhark's Adventure is a personal project, not affiliated with Motion Twin.*
 
-© 2026 Laurent Corten. All rights reserved.
+© 2026 Laurent Corten. All rights reserved, except third-party assets, which remain the property of their respective authors.
 
 ---
 
@@ -153,14 +179,40 @@ Le livrable est double :
 
 ### Lancer le projet
 1. Cloner le dépôt.
-2. L'ouvrir avec **Unity 6.5**.
-3. Ouvrir la scène **Bootstrap** et lancer le Play mode.
-4. Tests unitaires : *Window > General > Test Runner > EditMode*.
+2. **Avant d'ouvrir Unity**, ajouter les assets tiers listés ci-dessous.
+   Ils ne peuvent pas être redistribués : seuls leurs fichiers `.meta` sont versionnés, et déposer les fichiers aux chemins exacts restaure toutes les références.
+   *Si Unity a été ouvert avant, il supprime ces `.meta` orphelins : lancer `git restore Assets/` et recommencer.*
+3. Ouvrir le projet avec **Unity 6.5**.
+4. Ouvrir la scène **Bootstrap** et lancer le Play mode.
+5. Tests unitaires : *Window > General > Test Runner > EditMode*.
+
+#### Installation des assets tiers
+| Asset | Source | Chemin |
+|---|---|---|
+| Tuiles d'entrée, sortie, sol et mur | [Free Dungeon Explorer Game Dev Kit](https://assetstore.unity.com/packages/2d/environments/free-dungeon-explorer-game-dev-kit-416818) | `Assets/_Project/Arts/Proto_Restricted/Tiles/Dungeon_Explorer_<Entry/Exit/Floor/Wall>Tile.png` |
+| Hachette, potion de soin | Même pack | `Assets/_Project/Arts/Proto_Restricted/Dungeon_Explorer_<Hatchet/HealthPotion>.png` |
+| Loup | [Free Pixel Art Platformer](https://assetstore.unity.com/packages/2d/environments/asset-fttgr-free-pixel-art-platformer-222174) | `Assets/_Project/Arts/Proto_Restricted/Wolf.png` |
+| Police Viking | [1001fonts.com](https://www.1001fonts.com/viking-font.html) | `Assets/Fonts/viking/Viking.ttf` |
+
+*Le Font Asset de Viking (`Viking SDF.asset`) n'est pas versionné non plus : le régénérer avec TextMesh Pro au même chemin, sinon les textes concernés utilisent la police par défaut.*
 
 ### Crédits et licence
 - Design et code : **Laurent Corten** — [LinkedIn](https://www.linkedin.com/in/laurentcorten/)
-- Assets externes : <nom du pack, auteur, licence> *(à venir)*
+
+**Graphismes**
+- Tuiles, hachette, potion de soin — *Free Dungeon Explorer Game Dev Kit* par **ElvGames** ([Unity Asset Store](https://assetstore.unity.com/packages/2d/environments/free-dungeon-explorer-game-dev-kit-416818), Standard EULA)
+- Loup — *Free Pixel Art Platformer* par **SP Superposition Principle** ([Unity Asset Store](https://assetstore.unity.com/packages/2d/environments/asset-fttgr-free-pixel-art-platformer-222174), Standard EULA)
+- Joueur·euse — *Viking Shieldmaiden [Animated]* par **DezrasDragons** ([OpenGameArt](https://opengameart.org/content/viking-shieldmaiden-animated), CC0)
+- Draugr — *Zombies & Skeletons* par **artisticdude** ([OpenGameArt](https://opengameart.org/content/zombies-skeletons), CC0)
+- Viande — *Dungeon Crawl 32x32 tiles*, maintenu par **Chris Hamons** ([OpenGameArt](https://opengameart.org/node/12210), CC0)
+- Interface — *Pixel UI Kit* par **CrazyBurgerPacks** ([GegX sur itch.io](https://gegx.itch.io/pixel-ui-kit-free))
+
+**Polices**
+- *Viking* par **Typographer Mediengestaltung** (licence 1001Fonts Free For Commercial Use)
+- *Almendra* par **Ana Sanfelippo** ([Google Fonts](https://fonts.google.com/specimen/Almendra), SIL Open Font License 1.1)
+
+Un grand merci à ces artistes pour le partage de leur travail !
 
 *Futhark's Adventure est un projet personnel, sans lien avec Motion Twin.*
 
-© 2026 Laurent Corten. Tous droits réservés.
+© 2026 Laurent Corten. Tous droits réservés, à l'exception des assets tiers, qui restent la propriété de leurs auteurs respectifs.

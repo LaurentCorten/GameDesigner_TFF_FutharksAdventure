@@ -1,6 +1,6 @@
 # FUTHARK'S ADVENTURE - Roadmap Proto (v3)
 
-Base : GDD octobre 2026 (chapitre 10), revue le 08/12/2026, mise à jour le 14/12/2026.
+Base : GDD octobre 2026 (chapitre 10), revue le 08/12/2026, mise à jour le 15/12/2026.
 Échéance : ~~slice fonctionnelle le 01/12/2026, produit fini le 15/12/2026.~~ Un bon proto jouable (palier 0), échéance dure le 15/12/2026.
 Budget : ~10-15 h/semaine jusqu'au 22/11, ~30 h/semaine du 23/11 au 07/12, ~70 h du 08/12 au 15/12.
 
@@ -38,6 +38,7 @@ Légende :
 | 8 | Build test, debug et équilibrage approximatif | ~2 h | 11/12 [terminé] |
 | 9 | Petit polish et première release | ~10 h | 12/12 [terminé]  |
 | + | Rescope des éléments du palier 0.5 selon les priorités | reste (~30 h) | 13/12 - 15/12 |
+| 0.5.1 | Sprites et polices | ~8 h | 15/12 [terminé] |
 
 ---
 
@@ -368,14 +369,25 @@ Objectif : un carré qui se déplace sur une grille, un tour à la fois, caméra
 Étape 1 : évaluer le temps restant, puis classer et implanter les priorités suivantes.
 
 Priorités (à classer) :
+- ~~Sprites~~ -> fait en 0.5.1 ; restent : Pixel Perfect Camera, Pixels Per Unit harmonisés, Rule Tile des murs
 - Boss : étage de boss (une grande pièce, le boss garde la sortie), boss = gros monstre, victoire ; extraction de la construction d'étage (BuildFloor) en classe du Core
-- Sprites : pack d'assets, tuiles, joueur, monstres, sortie, loot, icônes HUD ; Pixels Per Unit ; Pixel Perfect Camera
 - Animations : déplacement / attaque, blocage de l'input pendant les animations, projectile synchronisé avec la mise en scène, HUD vérifié avec les animations
 - Items de base : nourriture et hachettes au sol pour recharger les stocks, potion de vie au sol en usage direct (ramassage = consommation) (contenu de l'ancienne Phase 8 Items, version sans inventaire)
 - Autres items : inventaire en file de 3 emplacements, drops de monstres...
 - Retours visuels : dégâts, mort, ramassage, textes contextuels
 - Bruitages : pas, coup porté, coup reçu, ramassage, mort, musique
 - Brouillard : états par case, zone carrée de rayon VisionRange
+
+### 0.5.1 Sprites et polices - feature/sprites-fonts [terminé]
+- [x] (D) Charte UI : fond bleu nuit ; titres en Viking or (exception : "You died" en rouge sang) ; boutons en Viking vert-de-gris ; texte en Almendra gris pierre ; valeurs numériques en Viking
+- [x] (D) Effets de material (contour, biseau) réservés au texte d'affichage en grande taille ; un preset de material TMP par usage (Title, Button), rangé avec sa police
+- [x] Sprites : tuiles (entrée, sortie, sol, mur), joueur, monstres (draugr, loup), hachette ; viande et potion prêtes pour les items de base
+- [x] UI : panneaux, barres et slots (Pixel UI Kit)
+- [x] Polices : Viking (1001Fonts FFC) et Almendra (OFL)
+- [x] (D) Licences : assets non redistribuables (Asset Store, .ttf Viking) exclus du dépôt, seuls leurs .meta sont versionnés (GUID conservés) ; arts rangés en Proto_CC0 / Proto_Restricted
+- [x] ReadMe : installation des assets tiers et crédits de tous les artistes
+- [x] (V) Menu, HUD, écran de mort et étages affichés avec les nouveaux visuels
+- Reportés : Pixel Perfect Camera et Pixels Per Unit harmonisés (aujourd'hui de 8 à 64 selon les sprites), Rule Tile des murs
 
 Hors priorités (palier 0.5 jusqu'à nouvel ordre) :
 - Leaderboard local JSON, top 10
