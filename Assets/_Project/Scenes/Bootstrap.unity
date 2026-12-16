@@ -5484,6 +5484,7 @@ MonoBehaviour:
   _flashDuration: 0.3
   _damageColor: {r: 0.61960787, g: 0.18431373, b: 0.15294118, a: 1}
   _healColor: {r: 0.43529415, g: 0.627451, b: 0.54901963, a: 1}
+  _image: {fileID: 1653752854}
 --- !u!1 &1686684253
 GameObject:
   m_ObjectHideFlags: 0

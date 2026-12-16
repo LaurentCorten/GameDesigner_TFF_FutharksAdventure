@@ -54,6 +54,9 @@ namespace FutharksAdventure.Game
             transform.position = position;
         }
 
+        /// <summary>
+        /// Turns the sprite toward the left or the right, whatever the side its art faces.
+        /// </summary>
         public void FaceLeft(bool faceLeft)
         {
             _spriteRenderer.flipX = faceLeft != _spriteFacesLeft;

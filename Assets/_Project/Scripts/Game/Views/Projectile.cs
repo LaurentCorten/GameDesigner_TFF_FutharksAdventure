@@ -35,7 +35,6 @@ namespace FutharksAdventure.Game
             _target = GameGuard.NotNull(target, nameof(target));
             _gridView = GameGuard.NotNull(gridView, nameof(gridView));
 
-
             _startPosition = _gridView.CellToWorld(_thrower.Position);
             _endPosition = _gridView.CellToWorld(_target.Position);
             _distance = _endPosition - _startPosition;
@@ -58,7 +57,7 @@ namespace FutharksAdventure.Game
             GameGuard.NotNull(_spriteRenderer, nameof(_spriteRenderer));
         }
 
-        void Update()
+        private void Update()
         {
             _elapsedTime += Time.deltaTime;
             float percentageComplete = _elapsedTime / _lerpDuration;

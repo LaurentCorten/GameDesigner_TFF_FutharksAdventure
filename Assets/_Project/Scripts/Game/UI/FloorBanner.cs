@@ -21,8 +21,6 @@ namespace FutharksAdventure.Game
         private float TotalDuration => _fadeInDuration + _holdDuration + _fadeOutDuration;
 
 
-
-
         // --- Ctor ---
         public void Init(EventBus eventBus)
         {

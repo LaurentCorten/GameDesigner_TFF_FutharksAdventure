@@ -30,6 +30,7 @@ namespace FutharksAdventure.Game
         private void Awake()
         {
             _TMPObject = GetComponentInChildren<TextMeshPro>();
+            GameGuard.NotNull(_TMPObject, nameof(_TMPObject));
         }
 
         private void Update()

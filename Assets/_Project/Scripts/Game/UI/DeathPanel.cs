@@ -16,12 +16,6 @@ namespace FutharksAdventure.Game
 
         public event Action BackToMenuRequested;
 
-        private void Awake()
-        {
-            GameGuard.NotNull(_endScoreValue, nameof(_endScoreValue));
-            GameGuard.NotNull(_floorReachedValue, nameof(_floorReachedValue));
-            GameGuard.NotNull(_seedValue, nameof(_seedValue));
-        }
 
         public void Show() => gameObject.SetActive(true);
 
@@ -31,6 +25,10 @@ namespace FutharksAdventure.Game
 
         public void FillResultsIn(RunResultDto result)
         {
+            GameGuard.NotNull(_endScoreValue, nameof(_endScoreValue));
+            GameGuard.NotNull(_floorReachedValue, nameof(_floorReachedValue));
+            GameGuard.NotNull(_seedValue, nameof(_seedValue));
+
             _endScoreValue.text = result.Score.ToString();
             _floorReachedValue.text = result.FloorReached.ToString();
             _seedValue.text = result.Seed.ToString();

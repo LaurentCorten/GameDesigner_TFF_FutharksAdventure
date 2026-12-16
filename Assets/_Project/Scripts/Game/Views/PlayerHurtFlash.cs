@@ -11,12 +11,11 @@ namespace FutharksAdventure.Game
         [SerializeField, Min(0.01f)] private float _flashDuration;
         [SerializeField] private Color _damageColor;
         [SerializeField] private Color _healColor;
+        [SerializeField] private Image _image;
 
         private float _flashChrono = 0f;
-        private bool _isFlashing = false;
         private Color _currentColor;
         private EventBus _eventBus;
-        private Image _image;
 
 
         // --- Ctor ---
@@ -28,37 +27,24 @@ namespace FutharksAdventure.Game
             _eventBus = eventBus;
             _eventBus.Subscribe<HealthChanged>(OnHealthChanged);
 
-            _flashChrono = 0;
-            _isFlashing = false;
-            enabled = false;
+            ResetFlash();
         }
-
 
 
         // --- Life Cycle ---
-        private void Awake()
-        {
-            _image = GetComponent<Image>();
-            enabled = false;
-            _currentColor = _image.color;
-        }
-
         private void Update()
         {
-            if (_isFlashing)
+            // Only runs during a flash: the component is disabled otherwise
+            _flashChrono += Time.deltaTime;
+
+            if (_flashChrono >= _flashDuration)
             {
-                _flashChrono += Time.deltaTime;
-                if (_flashChrono >= _flashDuration) _isFlashing = false;
+                ResetFlash();
+                return;
             }
-            else enabled = false;
 
-            float flashFactor = _isFlashing ? Mathf.PingPong(_flashChrono / _flashDuration * 2f, 1f) : 0f;
-            float alpha = _isFlashing ? Mathf.Lerp(0, _maxAlpha, flashFactor) : 0;
-
-            _currentColor.a = alpha;
-
-            _image.color = _currentColor;
-
+            float flashFactor = Mathf.PingPong(_flashChrono / _flashDuration * 2f, 1f);
+            SetAlpha(Mathf.Lerp(0f, _maxAlpha, flashFactor));
         }
 
         private void OnDestroy()
@@ -66,19 +52,30 @@ namespace FutharksAdventure.Game
             _eventBus?.Unsubscribe<HealthChanged>(OnHealthChanged);
         }
 
+
         // --- Private Methods ---
+        private void ResetFlash()
+        {
+            _flashChrono = 0f;
+            SetAlpha(0f);
+            enabled = false;
+        }
+
+        private void SetAlpha(float alpha)
+        {
+            _currentColor.a = alpha;
+            _image.color = _currentColor;
+        }
+
         // -- CallBacks --
         private void OnHealthChanged(HealthChanged evt)
         {
-            if(evt.Creature is Player)
-            {
-                _currentColor = evt.Amount < 0 ? _damageColor : _healColor;
-                _currentColor.a = 0;
-                _image.color = _currentColor;
-                _flashChrono = 0;
-                _isFlashing = true;
-                enabled = true;
-            }
+            if (evt.Creature is not Player) return;
+
+            _currentColor = evt.Amount < 0 ? _damageColor : _healColor;
+            _flashChrono = 0f;
+            SetAlpha(0f);
+            enabled = true;
         }
     }
 }
