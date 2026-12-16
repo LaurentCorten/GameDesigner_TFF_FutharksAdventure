@@ -385,7 +385,10 @@ Objectif : un carré qui se déplace sur une grille, un tour à la fois, caméra
 - [x] Fondu du sprite à la mort d'un ennemi, la vue passant devant les autres pendant le fondu
 - [x] (D) Effets autonomes et non bloquants (input jamais bloqué) ; teinte (RGB) et fondu (alpha) sur deux canaux séparés, couleur recomposée à un seul endroit ; `Update` des vues actif seulement pendant un effet
 - [x] (V) Coups, famine, mort d'un ennemi et ennemi tué pendant qu'il clignote vérifiés en jeu
-- Reportés : bord rouge à l'écran quand le joueur est touché, « Étage N » au changement d'étage
+- [x] Bord rouge à l'écran quand le joueur est touché (vignette générée, remise à zéro à chaque run)
+- [x] « Floor N » affiché au début de chaque étage (événement `FloorStarted`)
+- [x] Orientation gauche/droite des créatures selon leur dernier déplacement horizontal ou leur lancer, réglage par prefab pour le sens d'origine du sprite
+- [x] Orientation de la hachette en vol selon la direction du lancer (rotation + flipX)
 
 
 ## Palier 0.5 - Descoped features
@@ -398,7 +401,7 @@ Priorités (à classer) :
 - Animations : déplacement / attaque, blocage de l'input pendant les animations, projectile synchronisé avec la mise en scène, HUD vérifié avec les animations
 - Items de base : nourriture et hachettes au sol pour recharger les stocks, potion de vie au sol en usage direct (ramassage = consommation) (contenu de l'ancienne Phase 8 Items, version sans inventaire)
 - Autres items : inventaire en file de 3 emplacements, drops de monstres...
-- ~~Retours visuels~~ -> fait en 10.2 ; restent : ramassage (avec les items), bord rouge à l'écran quand le joueur est touché, « Étage N » au changement d'étage
+- ~~Retours visuels~~ -> fait en 10.2 ; reste : ramassage (avec les items)
 - Bruitages : pas, coup porté, coup reçu, ramassage, mort, musique
 - Brouillard : états par case, zone carrée de rayon VisionRange
 

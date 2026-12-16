@@ -26,11 +26,11 @@ The deliverable is twofold:
 - a playable **prototype**: endless procedurally generated floors, enemies and score.
 
 ### Status
-✅ **Prototype v0.1.0 released** (December 2026) — development continues on Tier 0.5.
+✅ **Prototype v0.2.0 released** (December 2026) — development continues on Tier 0.5.
 
 | Version | Content |
 |---|---|
-| Current stable (`main`) | **v0.1.0** — Prototype, Tier 0 ([download](https://github.com/LaurentCorten/GameDesigner_TFF_FutharksAdventure/releases/latest)) |
+| Current stable (`main`) | **v0.2.0** — Prototype with sprites, fonts and visual feedback ([download](https://github.com/LaurentCorten/GameDesigner_TFF_FutharksAdventure/releases/latest)) |
 | Next milestone | Tier 0.5 — features descoped from Tier 0 (see [Roadmap](Documents/FutharksAdventure_RoadMap.md)) |
 
 **Progress on `dev`** *(last update: 2026-12-16)*
@@ -46,9 +46,10 @@ The deliverable is twofold:
 | 7 | State Machine, death and score | ✅ Done |
 | 8 | Build test, debug and balancing | ✅ Done |
 | 9 | Small polish and first release -> Tier 0 | ✅ Done |
-| 10.1 | Tier 0.5: sprites, fonts and UI style guide | ✅ Done |
-| 10.2 | Tier 0.5: visual feedback (damage, death) | ✅ Done |
-| + | Rest of Tier 0.5 | ⏳ Next |
+|---|---|---|
+| + | Extras from Tier 0.5 | ⏳ WIP |
+| 10.1 | sprites, fonts and UI style guide | ✅ Done |
+| 10.2 | visual feedback (damage, death, screen flash, floor banner, sprite facing) | ✅ Done |
 
 ### Tech & architecture
 - **Unity 6.5**, **C#**
@@ -135,11 +136,11 @@ Le livrable est double :
 - un **prototype** jouable : étages générés procéduralement à l'infini, monstres et score.
 
 ### Avancement
-✅ **Prototype v0.1.0 publié** (décembre 2026) — le développement continue sur le palier 0.5.
+✅ **Prototype v0.2.0 publié** (décembre 2026) — le développement continue sur le palier 0.5.
 
 | Version | Contenu |
 |---|---|
-| Version stable actuelle (`main`) | **v0.1.0** — Prototype, palier 0 ([télécharger](https://github.com/LaurentCorten/GameDesigner_TFF_FutharksAdventure/releases/latest)) |
+| Version stable actuelle (`main`) | **v0.2.0** — Prototype avec sprites, polices et retours visuels ([télécharger](https://github.com/LaurentCorten/GameDesigner_TFF_FutharksAdventure/releases/latest)) |
 | Prochain jalon | Palier 0.5 — éléments reportés du palier 0 (voir [Roadmap](Documents/FutharksAdventure_RoadMap.md)) |
 
 **Avancement sur `dev`** *(dernière mise à jour : 16/12/2026)*
@@ -155,9 +156,10 @@ Le livrable est double :
 | 7 | State Machine, mort et score | ✅ Terminé |
 | 8 | Build test, debug et équilibrage | ✅ Terminé |
 | 9 | Petit polish et première release -> Palier 0 | ✅ Terminé |
-| 10.1 | Palier 0.5 : sprites, polices et charte UI | ✅ Terminé |
-| 10.2 | Palier 0.5 : retours visuels (dégâts, mort) | ✅ Terminé |
-| + | Suite du palier 0.5 | ⏳ À suivre |
+|---|---|---|
+| + | Extras du palier 0.5 | ⏳ En cours |
+| 10.1 | sprites, polices et charte UI | ✅ Terminé |
+| 10.2 | retours visuels (dégâts, mort, flash à l'écran, bannière d'étage, orientation des sprites) | ✅ Terminé |
 
 ### Technique et architecture
 - **Unity 6.5**, **C#**
