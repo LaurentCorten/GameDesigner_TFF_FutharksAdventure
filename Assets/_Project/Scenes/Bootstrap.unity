@@ -318,14 +318,14 @@ MonoBehaviour:
   m_text: 17.000.000
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: d63ee2097f84d56408407a8ecc9b7d98, type: 2}
-  m_sharedMaterial: {fileID: 5152734698829474593, guid: d63ee2097f84d56408407a8ecc9b7d98, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 25e871b61ce361442b56b8c52ed76ff6, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 1689298842
-  m_fontColor: {r: 0.6039216, g: 0.654902, b: 0.6901961, a: 0.39215687}
+  m_fontColor: {r: 0.6039216, g: 0.654902, b: 0.6901961, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -461,7 +461,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.058823533, g: 0.10196079, b: 0.14117648, a: 0.9607843}
+  m_Color: {r: 0.058823533, g: 0.10196079, b: 0.14117648, a: 0.99607843}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -853,7 +853,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6567925417411898908, guid: c7e82fc6c3f10be41b96432aadc7496e, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6567925417411898908, guid: c7e82fc6c3f10be41b96432aadc7496e, type: 3}
       propertyPath: m_AnchorMin.x
@@ -861,7 +861,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6567925417411898908, guid: c7e82fc6c3f10be41b96432aadc7496e, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6567925417411898908, guid: c7e82fc6c3f10be41b96432aadc7496e, type: 3}
       propertyPath: m_SizeDelta.x
@@ -901,11 +901,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6567925417411898908, guid: c7e82fc6c3f10be41b96432aadc7496e, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 420.6978
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6567925417411898908, guid: c7e82fc6c3f10be41b96432aadc7496e, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -398.98914
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6567925417411898908, guid: c7e82fc6c3f10be41b96432aadc7496e, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -3143,7 +3143,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1820564748120657237, guid: 7804592ec7488054ea54b92f143b1cb5, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1820564748120657237, guid: 7804592ec7488054ea54b92f143b1cb5, type: 3}
       propertyPath: m_AnchorMin.x
@@ -3151,7 +3151,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1820564748120657237, guid: 7804592ec7488054ea54b92f143b1cb5, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1820564748120657237, guid: 7804592ec7488054ea54b92f143b1cb5, type: 3}
       propertyPath: m_SizeDelta.x
@@ -3191,11 +3191,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1820564748120657237, guid: 7804592ec7488054ea54b92f143b1cb5, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 420.6978
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1820564748120657237, guid: 7804592ec7488054ea54b92f143b1cb5, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -248.98914
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1820564748120657237, guid: 7804592ec7488054ea54b92f143b1cb5, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -6783,7 +6783,7 @@ RectTransform:
   m_Father: {fileID: 179844650}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.02, y: 0.04}
-  m_AnchorMax: {x: 0.98, y: 0.96}
+  m_AnchorMax: {x: 0.98, y: 0.9}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -6836,7 +6836,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 157.35
+  m_fontSize: 147.1
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1
