@@ -21,15 +21,20 @@ namespace FutharksAdventure.Game
         [SerializeField] private CinemachineCamera _cinemachineCamera;
         [SerializeField] private GridView _gridView;
         [SerializeField] private OccupancyView _occupancyView;
+        [SerializeField] private ThrowView _throwView;
+        [SerializeField] private DamageFeedbackView _damageFeedbackView;
+        [SerializeField] private PlayerHurtFlash _playerHurtFlash;
         [SerializeField] private PlayerStatsDisplay _playerStatsDisplay;
         [SerializeField] private ScoreDisplay _scoreDisplay;
-        [SerializeField] private ThrowView _throwDisplay;
         [SerializeField] private MenuPanel _menuPanel;
         [SerializeField] private DeathPanel _deathPanel;
+        [SerializeField] private FloorBanner _floorBanner;
         [SerializeField] private HudPanel _hudPanel;
 
         [Header("Prefabs")]
         [SerializeField] private Projectile _projectilePrefab;
+        [SerializeField] private FloatingText _floatingTextPrefab;
+
 
         [Header("Configs")]
         [SerializeField] private PlayerConfig _playerConfig;
@@ -75,10 +80,17 @@ namespace FutharksAdventure.Game
             Func<RunManager> instantiateRunManager = () =>
                 new RunManager(
                     _cinemachineCamera,
-                    _gridView, _occupancyView,
+                    _gridView,
+                    _occupancyView,
+                    _throwView,
+                    _damageFeedbackView,
+                    _playerHurtFlash,
                     _playerStatsDisplay,
-                    _scoreDisplay, _throwDisplay,
-                    _projectilePrefab, _playerConfig,
+                    _scoreDisplay,
+                    _floorBanner,
+                    _projectilePrefab,
+                    _floatingTextPrefab,
+                    _playerConfig,
                     _baseLayerConfig,
                     _biomeLayersConfig,
                     _inputController,
@@ -118,14 +130,18 @@ namespace FutharksAdventure.Game
             GameGuard.NotNull(_cinemachineCamera, nameof(_cinemachineCamera));
             GameGuard.NotNull(_gridView, nameof(_gridView));
             GameGuard.NotNull(_occupancyView, nameof(_occupancyView));
+            GameGuard.NotNull(_throwView, nameof(_throwView));
+            GameGuard.NotNull(_damageFeedbackView, nameof(_damageFeedbackView));
+            GameGuard.NotNull(_playerHurtFlash, nameof(_playerHurtFlash));
             GameGuard.NotNull(_playerStatsDisplay, nameof(_playerStatsDisplay));
             GameGuard.NotNull(_scoreDisplay, nameof(_scoreDisplay));
-            GameGuard.NotNull(_throwDisplay, nameof(_throwDisplay));
             GameGuard.NotNull(_menuPanel, nameof(_menuPanel));
             GameGuard.NotNull(_deathPanel, nameof(_deathPanel));
             GameGuard.NotNull(_hudPanel, nameof(_hudPanel));
+            GameGuard.NotNull(_floorBanner, nameof(_floorBanner));
 
             GameGuard.NotNull(_projectilePrefab, nameof(_projectilePrefab));
+            GameGuard.NotNull(_floatingTextPrefab, nameof(_floatingTextPrefab));
 
             GameGuard.NotNull(_playerConfig, nameof(_playerConfig));
             GameGuard.NotNull(_baseLayerConfig, nameof(_baseLayerConfig));

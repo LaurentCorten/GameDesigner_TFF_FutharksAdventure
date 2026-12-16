@@ -48,6 +48,9 @@ TagManager:
   - name: Entities
     uniqueID: 1694985669
     locked: 0
+  - name: Effects
+    uniqueID: 2170664503
+    locked: 0
   m_RenderingLayers:
   - Default
   m_MigratedRenderPipelines: []
