@@ -1,78 +1,105 @@
-using System;
 using UnityEngine;
-
 
 namespace FutharksAdventure.Game
 {
     /// <summary>
-    /// Visual of an entity. Passive: it is created, moved and destroyed by the <see cref="OccupancyView"/>.
+    /// Visual of an entity. Passive: it is created, moved and destroyed by the <see cref="OccupancyView"/>, and plays the effects it is asked for.
     /// </summary>
     public class EntityView : MonoBehaviour
     {
-
-        private SpriteRenderer _spriteRenderer;
-        private bool _shouldBlink = false;
+        // --- Private Fields ---
+        private int _fadeSortingOrderOffset = 10;
+        private float _blinkDuration = 0.2f;
+        private float _fadeDuration = 0.2f;
         private float _blinkChrono = 0f;
-        private float _blinkDuration;
-        private Color _startColor;
-        private Color _blinkColor;
-        private bool _shouldFadeAway = false;
         private float _fadeChrono = 0f;
-        private float _fadeDuration = 0.3f;
+        private bool _isBlinking = false;
+        private bool _isFading = false;
+        private Color _baseColor;
+        private Color _blinkColor;
+        private SpriteRenderer _spriteRenderer;
 
+
+        // --- Life Cycle ---
         private void Awake()
         {
             _spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+            GameGuard.NotNull(_spriteRenderer, nameof(_spriteRenderer));
+
+            _baseColor = _spriteRenderer.color;
+            enabled = false;
         }
 
         private void Update()
         {
-            if (_shouldBlink) Blink();
-            if (_shouldFadeAway) FadeAway();
+            AdvanceEffects();
+            ApplyColor();
+
+            if (_isFading && _fadeChrono >= _fadeDuration)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
+            if (!_isBlinking && !_isFading)
+                enabled = false;
         }
 
+
+        // --- Public Methods ---
         public void SetPosition(Vector3 position)
         {
             transform.position = position;
         }
 
-        public void StartBlink (Color blinkColor, float blinkDuration = 0.3f)
+        /// <summary>
+        /// Tints the sprite toward the given color and back. A new call restarts the blink.
+        /// </summary>
+        public void StartBlink(Color blinkColor)
         {
-            _startColor = _spriteRenderer.color;
             _blinkColor = blinkColor;
-            _blinkDuration = blinkDuration;
-            _blinkChrono = 0;
-            _shouldBlink = true;
+            _blinkChrono = 0f;
+            _isBlinking = true;
+            enabled = true;
         }
 
-        public void StartFadeAway() => _shouldFadeAway = true;
-
-
-        private void Blink()
+        /// <summary>
+        /// Brings the sprite to the front, fades it out, then destroys the view.
+        /// </summary>
+        public void StartFadeAway()
         {
-            _blinkChrono += Time.deltaTime;
-            float lerpratio = _blinkChrono / _blinkDuration;
+            if (_isFading) return;
 
-            if (lerpratio < 1)
-                _spriteRenderer.color = Color.Lerp(_startColor, _blinkColor, lerpratio);
-            else if (lerpratio < 2)
-                _spriteRenderer.color = Color.Lerp(_blinkColor, _startColor, lerpratio);
-            else
-                _shouldBlink = false;
+            _spriteRenderer.sortingOrder += _fadeSortingOrderOffset;
+            _fadeChrono = 0f;
+            _isFading = true;
+            enabled = true;
         }
 
-        private void FadeAway()
-        {
-            _fadeChrono += Time.deltaTime;
-            float lerpratio = _fadeChrono / _fadeDuration;
-            Color color = _spriteRenderer.color;
 
-            
-            color.a = Mathf.Lerp(1f, 0f, lerpratio);
+        // --- Private Methods ---
+        private void AdvanceEffects()
+        {
+            if (_isBlinking)
+            {
+                _blinkChrono += Time.deltaTime;
+                if (_blinkChrono >= _blinkDuration) _isBlinking = false;
+            }
+
+            if (_isFading)
+                _fadeChrono += Time.deltaTime;
+        }
+
+        private void ApplyColor()
+        {
+            // Each effect owns one channel: the blink drives RGB, the fade drives alpha.
+            float blinkFactor = _isBlinking ? Mathf.PingPong(_blinkChrono / _blinkDuration * 2f, 1f) : 0f;
+            float alpha = _isFading ? Mathf.Lerp(_baseColor.a, 0f, _fadeChrono / _fadeDuration) : _baseColor.a;
+
+            Color color = Color.Lerp(_baseColor, _blinkColor, blinkFactor);
+            color.a = alpha;
+
             _spriteRenderer.color = color;
-
-            if (lerpratio >= 1)
-                Destroy(gameObject);
         }
     }
 }

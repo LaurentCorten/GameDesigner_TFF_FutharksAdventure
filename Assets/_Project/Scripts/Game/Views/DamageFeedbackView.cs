@@ -1,9 +1,11 @@
 using FutharksAdventure.Core;
-using System;
 using UnityEngine;
 
 namespace FutharksAdventure.Game
 {
+    /// <summary>
+    /// Shows the health changes of creatures: a floating value above the creature and a blink of its view.
+    /// </summary>
     public class DamageFeedbackView : MonoBehaviour
     {
         // --- Private Fields ---

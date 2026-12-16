@@ -3,20 +3,18 @@ using UnityEngine;
 
 namespace FutharksAdventure.Game
 {
+    /// <summary>
+    /// Self-contained text that rises from a world position with an ease-out, then destroys itself.
+    /// </summary>
     public class FloatingText : MonoBehaviour
     {
         // --- Private Fields ---
-        // -- Serialized --
         [SerializeField] private float _floatingDuration = 1.0f;
 
-        // -- Received --
-        private Vector3 _startPosition;
-        private Color _textColor;
-        private string _textContent;
-
-
-        // -- Generated --
         private float _elapsedTime = 0;
+        private string _textContent;
+        private Color _textColor;
+        private Vector3 _startPosition;
         private TextMeshPro _TMPObject;
 
 
@@ -42,8 +40,9 @@ namespace FutharksAdventure.Game
         {
             _elapsedTime += Time.deltaTime;
             float percentageComplete = _elapsedTime / _floatingDuration;
+            float lerpFactor = 1 - (1 - percentageComplete) * (1 - percentageComplete);
 
-            transform.position = Vector3.Lerp(_startPosition, _startPosition + Vector3.up, percentageComplete);
+            transform.position = Vector3.Lerp(_startPosition, _startPosition + Vector3.up, lerpFactor);
 
             if (percentageComplete >= 1) Destroy(gameObject);
         }
