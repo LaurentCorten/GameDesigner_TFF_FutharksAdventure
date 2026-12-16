@@ -37,8 +37,9 @@ Légende :
 | 7 | State Machine, mort et score | ~10 h | 10/12 - 11/12  [terminé] |
 | 8 | Build test, debug et équilibrage approximatif | ~2 h | 11/12 [terminé] |
 | 9 | Petit polish et première release | ~10 h | 12/12 [terminé]  |
-| + | Rescope des éléments du palier 0.5 selon les priorités | reste (~30 h) | 13/12 - 15/12 |
-| 0.5.1 | Sprites et polices | ~8 h | 15/12 [terminé] |
+|---|---|---|---|
+| 10 | Rescope des éléments du palier 0.5 selon les priorités | reste (~30 h) | 13/12 - 15/12 |
+| 10.1 | Sprites et polices | ~8 h | 15/12 [terminé] |
 
 ---
 
@@ -364,6 +365,23 @@ Objectif : un carré qui se déplace sur une grille, un tour à la fois, caméra
 
 ---
 
+## Phase 10 - Rescope des éléments du palier 0.5 selon les priorités
+
+### 10.1 Sprites et polices - feature/sprites-fonts [terminé]
+- [x] (D) Charte UI : fond bleu nuit ; titres en Viking or (exception : "You died" en rouge sang) ; boutons en Viking vert-de-gris ; texte en Almendra gris pierre ; valeurs numériques en Viking
+- [x] (D) Effets de material (contour, biseau) réservés au texte d'affichage en grande taille ; un preset de material TMP par usage (Title, Button), rangé avec sa police
+- [x] Sprites : tuiles (entrée, sortie, sol, mur), joueur, monstres (draugr, loup), hachette ; viande et potion prêtes pour les items de base
+- [x] UI : panneaux, barres et slots (Pixel UI Kit)
+- [x] Polices : Viking (1001Fonts FFC) et Almendra (OFL)
+- [x] (D) Licences : assets non redistribuables (Asset Store, .ttf Viking) exclus du dépôt, seuls leurs .meta sont versionnés (GUID conservés) ; arts rangés en Proto_CC0 / Proto_Restricted
+- [x] ReadMe : installation des assets tiers et crédits de tous les artistes
+- [x] (V) Menu, HUD, écran de mort et étages affichés avec les nouveaux visuels
+- Reportés : Pixel Perfect Camera et Pixels Per Unit harmonisés (aujourd'hui de 8 à 64 selon les sprites), Rule Tile des murs
+
+### 10.2 Retours visuels - feature/visual-feedbacks
+- 
+
+
 ## Palier 0.5 - Descoped features
 
 Étape 1 : évaluer le temps restant, puis classer et implanter les priorités suivantes.
@@ -378,16 +396,6 @@ Priorités (à classer) :
 - Bruitages : pas, coup porté, coup reçu, ramassage, mort, musique
 - Brouillard : états par case, zone carrée de rayon VisionRange
 
-### 0.5.1 Sprites et polices - feature/sprites-fonts [terminé]
-- [x] (D) Charte UI : fond bleu nuit ; titres en Viking or (exception : "You died" en rouge sang) ; boutons en Viking vert-de-gris ; texte en Almendra gris pierre ; valeurs numériques en Viking
-- [x] (D) Effets de material (contour, biseau) réservés au texte d'affichage en grande taille ; un preset de material TMP par usage (Title, Button), rangé avec sa police
-- [x] Sprites : tuiles (entrée, sortie, sol, mur), joueur, monstres (draugr, loup), hachette ; viande et potion prêtes pour les items de base
-- [x] UI : panneaux, barres et slots (Pixel UI Kit)
-- [x] Polices : Viking (1001Fonts FFC) et Almendra (OFL)
-- [x] (D) Licences : assets non redistribuables (Asset Store, .ttf Viking) exclus du dépôt, seuls leurs .meta sont versionnés (GUID conservés) ; arts rangés en Proto_CC0 / Proto_Restricted
-- [x] ReadMe : installation des assets tiers et crédits de tous les artistes
-- [x] (V) Menu, HUD, écran de mort et étages affichés avec les nouveaux visuels
-- Reportés : Pixel Perfect Camera et Pixels Per Unit harmonisés (aujourd'hui de 8 à 64 selon les sprites), Rule Tile des murs
 
 Hors priorités (palier 0.5 jusqu'à nouvel ordre) :
 - Leaderboard local JSON, top 10
