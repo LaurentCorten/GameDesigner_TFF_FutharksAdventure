@@ -12,20 +12,23 @@ namespace FutharksAdventure.Game
 
         private EventBus _eventBus;
         private GridView _gridView;
+        private OccupancyView _occupancyView;
         private FloatingText _floatingTextPrefab;
 
 
         // --- Ctor ---
-        internal void Init(EventBus eventBus, GridView gridView, FloatingText floatingTextPrefab)
+        internal void Init(EventBus eventBus, GridView gridView, OccupancyView occupancyView, FloatingText floatingTextPrefab)
         {
             GameGuard.NotNull(eventBus, nameof(eventBus));
             GameGuard.NotNull(gridView, nameof(gridView));
+            GameGuard.NotNull(occupancyView, nameof(occupancyView));
             GameGuard.NotNull(floatingTextPrefab, nameof(floatingTextPrefab));
 
             _eventBus?.Unsubscribe<HealthChanged>(OnHealthChanged);
 
             _eventBus = eventBus;
             _gridView = gridView;
+            _occupancyView = occupancyView;
             _floatingTextPrefab = floatingTextPrefab;
 
             _eventBus.Subscribe<HealthChanged>(OnHealthChanged);
@@ -47,6 +50,9 @@ namespace FutharksAdventure.Game
 
             FloatingText floatingText = Instantiate(_floatingTextPrefab);
             floatingText.Init(_gridView.CellToWorld(evt.Creature.Position), color, evt.Amount.ToString());
+
+            EntityView entityView = _occupancyView.GetEntityView(evt.Creature);
+            entityView.StartBlink(_damageColor);
         }
     }
 }

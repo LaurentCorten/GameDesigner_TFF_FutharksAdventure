@@ -99,7 +99,7 @@ namespace FutharksAdventure.Game
             _scoreKeeper = new ScoreKeeper(_eventBus);
             _player = EntityGenerator.CreatePlayer(_playerConfig.ToPlayerDto(out _playerPrefab));
             _throwView.Init(_eventBus, _gridView, _projectilePrefab);
-            _damageFeedbackView.Init(_eventBus, _gridView, _floatingTextPrefab);
+            _damageFeedbackView.Init(_eventBus, _gridView, _occupancyView, _floatingTextPrefab);
             _scoreDisplay.Init(_eventBus, _scoreKeeper);
             _playerStatsDisplay.Init(_eventBus, _player);
 

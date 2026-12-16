@@ -127,8 +127,8 @@ namespace FutharksAdventure.Game
             if (!_entitiesAndViews.TryGetValue(evt.Entity, out entityViewGO))
                 throw new InvalidOperationException("The given entity has no linked view!");
 
-            Destroy(entityViewGO.gameObject);
             _entitiesAndViews.Remove(evt.Entity);
+            entityViewGO.StartFadeAway();
         }
     }
 }
