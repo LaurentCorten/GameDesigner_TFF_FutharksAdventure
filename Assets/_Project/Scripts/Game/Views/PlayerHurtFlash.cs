@@ -14,9 +14,9 @@ namespace FutharksAdventure.Game
 
         private float _flashChrono = 0f;
         private bool _isFlashing = false;
-        Color _currentColor;
+        private Color _currentColor;
         private EventBus _eventBus;
-        private Image _renderer;
+        private Image _image;
 
 
         // --- Ctor ---
@@ -27,14 +27,20 @@ namespace FutharksAdventure.Game
             _eventBus?.Unsubscribe<HealthChanged>(OnHealthChanged);
             _eventBus = eventBus;
             _eventBus.Subscribe<HealthChanged>(OnHealthChanged);
+
+            _flashChrono = 0;
+            _isFlashing = false;
+            enabled = false;
         }
+
 
 
         // --- Life Cycle ---
         private void Awake()
         {
-            _renderer = GetComponent<Image>();
+            _image = GetComponent<Image>();
             enabled = false;
+            _currentColor = _image.color;
         }
 
         private void Update()
@@ -51,7 +57,7 @@ namespace FutharksAdventure.Game
 
             _currentColor.a = alpha;
 
-            _renderer.color = _currentColor;
+            _image.color = _currentColor;
 
         }
 
@@ -68,7 +74,7 @@ namespace FutharksAdventure.Game
             {
                 _currentColor = evt.Amount < 0 ? _damageColor : _healColor;
                 _currentColor.a = 0;
-                _renderer.color = _currentColor;
+                _image.color = _currentColor;
                 _flashChrono = 0;
                 _isFlashing = true;
                 enabled = true;

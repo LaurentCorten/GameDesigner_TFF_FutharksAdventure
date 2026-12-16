@@ -5426,8 +5426,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2802f8341ad474d4f8f028a390e54092, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  _maxAlpha: 0.1
-  _flashDuration: 0.2
+  _maxAlpha: 0.3
+  _flashDuration: 0.3
   _damageColor: {r: 0.61960787, g: 0.18431373, b: 0.15294118, a: 1}
   _healColor: {r: 0.43529415, g: 0.627451, b: 0.54901963, a: 1}
 --- !u!1 &1686684253
