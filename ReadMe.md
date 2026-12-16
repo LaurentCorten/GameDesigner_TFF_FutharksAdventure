@@ -33,7 +33,7 @@ The deliverable is twofold:
 | Current stable (`main`) | **v0.1.0** — Prototype, Tier 0 ([download](https://github.com/LaurentCorten/GameDesigner_TFF_FutharksAdventure/releases/latest)) |
 | Next milestone | Tier 0.5 — features descoped from Tier 0 (see [Roadmap](Documents/FutharksAdventure_RoadMap.md)) |
 
-**Progress on `dev`** *(last update: 2026-12-14)*
+**Progress on `dev`** *(last update: 2026-12-16)*
 
 | Phase | Content | Status |
 |---|---|---|
@@ -46,7 +46,9 @@ The deliverable is twofold:
 | 7 | State Machine, death and score | ✅ Done |
 | 8 | Build test, debug and balancing | ✅ Done |
 | 9 | Small polish and first release -> Tier 0 | ✅ Done |
-| + | Tier 0.5 | ⏳ Next |
+| 10.1 | Tier 0.5: sprites, fonts and UI style guide | ✅ Done |
+| 10.2 | Tier 0.5: visual feedback (damage, death) | ✅ Done |
+| + | Rest of Tier 0.5 | ⏳ Next |
 
 ### Tech & architecture
 - **Unity 6.5**, **C#**
@@ -140,7 +142,7 @@ Le livrable est double :
 | Version stable actuelle (`main`) | **v0.1.0** — Prototype, palier 0 ([télécharger](https://github.com/LaurentCorten/GameDesigner_TFF_FutharksAdventure/releases/latest)) |
 | Prochain jalon | Palier 0.5 — éléments reportés du palier 0 (voir [Roadmap](Documents/FutharksAdventure_RoadMap.md)) |
 
-**Avancement sur `dev`** *(dernière mise à jour : 14/12/2026)*
+**Avancement sur `dev`** *(dernière mise à jour : 16/12/2026)*
 
 | Phase | Contenu | Statut |
 |---|---|---|
@@ -153,7 +155,9 @@ Le livrable est double :
 | 7 | State Machine, mort et score | ✅ Terminé |
 | 8 | Build test, debug et équilibrage | ✅ Terminé |
 | 9 | Petit polish et première release -> Palier 0 | ✅ Terminé |
-| + | Palier 0.5 | ⏳ À suivre |
+| 10.1 | Palier 0.5 : sprites, polices et charte UI | ✅ Terminé |
+| 10.2 | Palier 0.5 : retours visuels (dégâts, mort) | ✅ Terminé |
+| + | Suite du palier 0.5 | ⏳ À suivre |
 
 ### Technique et architecture
 - **Unity 6.5**, **C#**

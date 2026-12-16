@@ -12,8 +12,6 @@ namespace FutharksAdventure.Game
         [SerializeField] private float _floatingDuration = 1.0f;
 
         private float _elapsedTime = 0;
-        private string _textContent;
-        private Color _textColor;
         private Vector3 _startPosition;
         private TextMeshPro _TMPObject;
 
@@ -22,11 +20,9 @@ namespace FutharksAdventure.Game
         public void Init(Vector3 startPosition, Color textColor, string textContent)
         {
             _startPosition = startPosition;
-            _textColor = textColor;
-            _textContent = textContent;
 
-            _TMPObject.text = _textContent;
-            _TMPObject.color = _textColor;
+            _TMPObject.text = textContent;
+            _TMPObject.color = textColor;
         }
 
 
@@ -36,10 +32,10 @@ namespace FutharksAdventure.Game
             _TMPObject = GetComponentInChildren<TextMeshPro>();
         }
 
-        void Update()
+        private void Update()
         {
             _elapsedTime += Time.deltaTime;
-            float percentageComplete = _elapsedTime / _floatingDuration;
+            float percentageComplete = Mathf.Clamp01(_elapsedTime / _floatingDuration);
             float lerpFactor = 1 - (1 - percentageComplete) * (1 - percentageComplete);
 
             transform.position = Vector3.Lerp(_startPosition, _startPosition + Vector3.up, lerpFactor);

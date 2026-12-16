@@ -1,6 +1,6 @@
 # FUTHARK'S ADVENTURE - Roadmap Proto (v3)
 
-Base : GDD octobre 2026 (chapitre 10), revue le 08/12/2026, mise à jour le 15/12/2026.
+Base : GDD octobre 2026 (chapitre 10), revue le 08/12/2026, mise à jour le 16/12/2026.
 Échéance : ~~slice fonctionnelle le 01/12/2026, produit fini le 15/12/2026.~~ Un bon proto jouable (palier 0), échéance dure le 15/12/2026.
 Budget : ~10-15 h/semaine jusqu'au 22/11, ~30 h/semaine du 23/11 au 07/12, ~70 h du 08/12 au 15/12.
 
@@ -40,6 +40,7 @@ Légende :
 |---|---|---|---|
 | 10 | Rescope des éléments du palier 0.5 selon les priorités | reste (~30 h) | 13/12 - 15/12 |
 | 10.1 | Sprites et polices | ~8 h | 15/12 [terminé] |
+| 10.2 | Retours visuels | ~4h | 16/12 [terminé] |
 
 ---
 
@@ -378,8 +379,13 @@ Objectif : un carré qui se déplace sur une grille, un tour à la fois, caméra
 - [x] (V) Menu, HUD, écran de mort et étages affichés avec les nouveaux visuels
 - Reportés : Pixel Perfect Camera et Pixels Per Unit harmonisés (aujourd'hui de 8 à 64 selon les sprites), Rule Tile des murs
 
-### 10.2 Retours visuels - feature/visual-feedbacks
-- 
+### 10.2 Retours visuels - feature/visual-feedbacks [terminé]
+- [x] Chiffre de dégâts flottant en Viking au-dessus de la créature touchée (famine comprise), montée en ease-out
+- [x] Clignotement rouge du sprite touché
+- [x] Fondu du sprite à la mort d'un ennemi, la vue passant devant les autres pendant le fondu
+- [x] (D) Effets autonomes et non bloquants (input jamais bloqué) ; teinte (RGB) et fondu (alpha) sur deux canaux séparés, couleur recomposée à un seul endroit ; `Update` des vues actif seulement pendant un effet
+- [x] (V) Coups, famine, mort d'un ennemi et ennemi tué pendant qu'il clignote vérifiés en jeu
+- Reportés : bord rouge à l'écran quand le joueur est touché, « Étage N » au changement d'étage
 
 
 ## Palier 0.5 - Descoped features
@@ -387,12 +393,12 @@ Objectif : un carré qui se déplace sur une grille, un tour à la fois, caméra
 Étape 1 : évaluer le temps restant, puis classer et implanter les priorités suivantes.
 
 Priorités (à classer) :
-- ~~Sprites~~ -> fait en 0.5.1 ; restent : Pixel Perfect Camera, Pixels Per Unit harmonisés, Rule Tile des murs
+- ~~Sprites~~ -> fait en 10.1 ; restent : Pixel Perfect Camera, Pixels Per Unit harmonisés, Rule Tile des murs
 - Boss : étage de boss (une grande pièce, le boss garde la sortie), boss = gros monstre, victoire ; extraction de la construction d'étage (BuildFloor) en classe du Core
 - Animations : déplacement / attaque, blocage de l'input pendant les animations, projectile synchronisé avec la mise en scène, HUD vérifié avec les animations
 - Items de base : nourriture et hachettes au sol pour recharger les stocks, potion de vie au sol en usage direct (ramassage = consommation) (contenu de l'ancienne Phase 8 Items, version sans inventaire)
 - Autres items : inventaire en file de 3 emplacements, drops de monstres...
-- Retours visuels : dégâts, mort, ramassage, textes contextuels
+- ~~Retours visuels~~ -> fait en 10.2 ; restent : ramassage (avec les items), bord rouge à l'écran quand le joueur est touché, « Étage N » au changement d'étage
 - Bruitages : pas, coup porté, coup reçu, ramassage, mort, musique
 - Brouillard : états par case, zone carrée de rayon VisionRange
 
