@@ -28,6 +28,7 @@ namespace FutharksAdventure.Game
         [SerializeField] private MenuPanel _menuPanel;
         [SerializeField] private DeathPanel _deathPanel;
         [SerializeField] private HudPanel _hudPanel;
+        [SerializeField] private PlayerHurtFlash _playerHurtFlash;
 
         [Header("Prefabs")]
         [SerializeField] private Projectile _projectilePrefab;
@@ -84,6 +85,7 @@ namespace FutharksAdventure.Game
                     _damageFeedbackView,
                     _playerStatsDisplay,
                     _scoreDisplay,
+                    _playerHurtFlash,
                     _projectilePrefab,
                     _floatingTextPrefab,
                     _playerConfig,
