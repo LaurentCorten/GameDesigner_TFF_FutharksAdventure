@@ -8,6 +8,8 @@ namespace FutharksAdventure.Game
     public class EntityView : MonoBehaviour
     {
         // --- Private Fields ---
+        [SerializeField] private bool _spriteFacesLeft = false;
+        
         private int _fadeSortingOrderOffset = 10;
         private float _blinkDuration = 0.2f;
         private float _fadeDuration = 0.2f;
@@ -52,9 +54,11 @@ namespace FutharksAdventure.Game
             transform.position = position;
         }
 
-        /// <summary>
-        /// Tints the sprite toward the given color and back. A new call restarts the blink.
-        /// </summary>
+        public void FaceLeft(bool faceLeft)
+        {
+            _spriteRenderer.flipX = faceLeft != _spriteFacesLeft;
+        }
+
         public void StartBlink(Color blinkColor)
         {
             _blinkColor = blinkColor;
@@ -63,9 +67,6 @@ namespace FutharksAdventure.Game
             enabled = true;
         }
 
-        /// <summary>
-        /// Brings the sprite to the front, fades it out, then destroys the view.
-        /// </summary>
         public void StartFadeAway()
         {
             if (_isFading) return;

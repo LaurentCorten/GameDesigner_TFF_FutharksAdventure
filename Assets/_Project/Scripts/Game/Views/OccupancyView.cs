@@ -73,6 +73,7 @@ namespace FutharksAdventure.Game
             _eventBus.Subscribe<EntityPlaced>(OnEntityPlaced);
             _eventBus.Subscribe<EntityMoved>(OnEntityMoved);
             _eventBus.Subscribe<EntityRemoved>(OnEntityRemoved);
+            _eventBus.Subscribe<HatchetThrown>(OnHatchetThrown);
         }
 
         private void UnsubscribeToAllEvents()
@@ -80,8 +81,14 @@ namespace FutharksAdventure.Game
             _eventBus?.Unsubscribe<EntityPlaced>(OnEntityPlaced);
             _eventBus?.Unsubscribe<EntityMoved>(OnEntityMoved);
             _eventBus?.Unsubscribe<EntityRemoved>(OnEntityRemoved);
+            _eventBus?.Unsubscribe<HatchetThrown>(OnHatchetThrown);
         }
 
+        private static void FaceHorizontally(EntityView entityView, int deltaX)
+        {
+            // A purely vertical move keeps the current facing
+            if (deltaX != 0) entityView.FaceLeft(deltaX < 0);
+        }
 
         // -- CallBacks --
         private void OnEntityPlaced(EntityPlaced evt)
@@ -118,6 +125,7 @@ namespace FutharksAdventure.Game
 
             Vector3 entityWorldPosition = _gridView.CellToWorld(evt.To);
             entityViewGO.SetPosition(entityWorldPosition);
+            FaceHorizontally(entityViewGO, evt.To.X - evt.From.X);
         }
 
         private void OnEntityRemoved(EntityRemoved evt)
@@ -129,6 +137,12 @@ namespace FutharksAdventure.Game
 
             _entitiesAndViews.Remove(evt.Entity);
             entityViewGO.StartFadeAway();
+        }
+        
+        private void OnHatchetThrown(HatchetThrown evt)
+        {
+            EntityView throwerView = GetEntityView(evt.Thrower);
+            FaceHorizontally(throwerView, evt.Target.Position.X - evt.Thrower.Position.X);
         }
     }
 }

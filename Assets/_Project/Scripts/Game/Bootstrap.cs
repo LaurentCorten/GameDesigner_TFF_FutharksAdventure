@@ -87,7 +87,8 @@ namespace FutharksAdventure.Game
                     _playerHurtFlash,
                     _playerStatsDisplay,
                     _scoreDisplay,
-                    _floorBanner, _projectilePrefab,
+                    _floorBanner,
+                    _projectilePrefab,
                     _floatingTextPrefab,
                     _playerConfig,
                     _baseLayerConfig,
@@ -131,11 +132,13 @@ namespace FutharksAdventure.Game
             GameGuard.NotNull(_occupancyView, nameof(_occupancyView));
             GameGuard.NotNull(_throwView, nameof(_throwView));
             GameGuard.NotNull(_damageFeedbackView, nameof(_damageFeedbackView));
+            GameGuard.NotNull(_playerHurtFlash, nameof(_playerHurtFlash));
             GameGuard.NotNull(_playerStatsDisplay, nameof(_playerStatsDisplay));
             GameGuard.NotNull(_scoreDisplay, nameof(_scoreDisplay));
             GameGuard.NotNull(_menuPanel, nameof(_menuPanel));
             GameGuard.NotNull(_deathPanel, nameof(_deathPanel));
             GameGuard.NotNull(_hudPanel, nameof(_hudPanel));
+            GameGuard.NotNull(_floorBanner, nameof(_floorBanner));
 
             GameGuard.NotNull(_projectilePrefab, nameof(_projectilePrefab));
             GameGuard.NotNull(_floatingTextPrefab, nameof(_floatingTextPrefab));
