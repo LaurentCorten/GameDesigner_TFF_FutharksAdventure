@@ -486,6 +486,52 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 96285381}
   m_CullTransparentMesh: 1
+--- !u!1 &128133284
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 128133286}
+  - component: {fileID: 128133285}
+  m_Layer: 0
+  m_Name: DamageFeedbackView
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &128133285
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 128133284}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b66e94ef514ae47489fd8ca532cbe13d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FutharksAdventure.Game::FutharksAdventure.Game.DamageFeedbackView
+  _damageColor: {r: 0.61960787, g: 0.18431373, b: 0.15294118, a: 1}
+  _neutralColor: {r: 0.6039216, g: 0.654902, b: 0.6901961, a: 1}
+--- !u!4 &128133286
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 128133284}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &171358129
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1628,13 +1674,15 @@ MonoBehaviour:
   _cinemachineCamera: {fileID: 725857695}
   _gridView: {fileID: 1413802357}
   _occupancyView: {fileID: 820800432}
+  _throwView: {fileID: 857119415}
+  _damageFeedbackView: {fileID: 128133285}
   _playerStatsDisplay: {fileID: 2045187338}
   _scoreDisplay: {fileID: 727631363}
-  _throwDisplay: {fileID: 857119415}
   _menuPanel: {fileID: 96285383}
   _deathPanel: {fileID: 1695751657}
   _hudPanel: {fileID: 349279423}
   _projectilePrefab: {fileID: 2476535271954818805, guid: 56f8ae1e8c3c6b54fb267d645d48dc43, type: 3}
+  _floatingTextPrefab: {fileID: 5126845489586058355, guid: 9052341be5361094db31f14739bde1ba, type: 3}
   _playerConfig: {fileID: 11400000, guid: 871bff2addb61b54eb0f6668663e3930, type: 2}
   _baseLayerConfig: {fileID: 11400000, guid: d884d9d9d95727447bc5286bc096022c, type: 2}
   _biomeLayersConfig: {fileID: 11400000, guid: 70576ed9df40ecc4e9565849327b7339, type: 2}
@@ -3158,7 +3206,7 @@ GameObject:
   - component: {fileID: 857119416}
   - component: {fileID: 857119415}
   m_Layer: 0
-  m_Name: ThrowViewer
+  m_Name: ThrowView
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6744,6 +6792,7 @@ SceneRoots:
   - {fileID: 725857696}
   - {fileID: 820800433}
   - {fileID: 857119416}
+  - {fileID: 128133286}
   - {fileID: 843989343}
   - {fileID: 757530038}
   - {fileID: 431645110}

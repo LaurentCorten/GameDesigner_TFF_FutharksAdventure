@@ -17,10 +17,12 @@ namespace FutharksAdventure.Game
         private readonly CinemachineCamera _cinemachineCamera;
         private readonly GridView _gridView;
         private readonly OccupancyView _occupancyView;
+        private readonly ThrowView _throwView;
+        private readonly DamageFeedbackView _damageFeedbackView;
         private readonly PlayerStatsDisplay _playerStatsDisplay;
         private readonly ScoreDisplay _scoreDisplay;
-        private readonly ThrowView _throwDisplay;
         private readonly Projectile _projectilePrefab;
+        private readonly FloatingText _floatingTextPrefab;
         private readonly PlayerConfig _playerConfig;
         private readonly BaseLayerConfig _baseLayerConfig;
         private readonly BiomeLayersConfig _biomeLayersConfig;
@@ -52,15 +54,17 @@ namespace FutharksAdventure.Game
 
         /// <param name="forcedRunSeed">0 = random seed.</param>
         /// <param name="startingFloor">0 = floor 1.</param>
-        public RunManager(CinemachineCamera cinemachineCamera, GridView gridView, OccupancyView occupancyView, PlayerStatsDisplay playerStatsDisplay, ScoreDisplay scoreDisplay, ThrowView throwDisplay, Projectile projectilePrefab, PlayerConfig playerConfig, BaseLayerConfig baseLayerConfig, BiomeLayersConfig biomeLayersConfig, InputController inputController, RunResultHolder runResultHolder, int forcedRunSeed, int startingFloor)
+        public RunManager(CinemachineCamera cinemachineCamera, GridView gridView, OccupancyView occupancyView, ThrowView throwView, DamageFeedbackView damageFeedbackView, PlayerStatsDisplay playerStatsDisplay, ScoreDisplay scoreDisplay, Projectile projectilePrefab, FloatingText floatingTextPrefab, PlayerConfig playerConfig, BaseLayerConfig baseLayerConfig, BiomeLayersConfig biomeLayersConfig, InputController inputController, RunResultHolder runResultHolder, int forcedRunSeed, int startingFloor)
         {
             GameGuard.NotNull(cinemachineCamera, nameof(cinemachineCamera));
             GameGuard.NotNull(gridView, nameof(gridView));
             GameGuard.NotNull(occupancyView, nameof(occupancyView));
+            GameGuard.NotNull(throwView, nameof(throwView));
+            GameGuard.NotNull(damageFeedbackView, nameof(damageFeedbackView));
             GameGuard.NotNull(playerStatsDisplay, nameof(playerStatsDisplay));
             GameGuard.NotNull(scoreDisplay, nameof(scoreDisplay));
-            GameGuard.NotNull(throwDisplay, nameof(throwDisplay));
             GameGuard.NotNull(projectilePrefab, nameof(projectilePrefab));
+            GameGuard.NotNull(floatingTextPrefab, nameof(floatingTextPrefab));
             GameGuard.NotNull(playerConfig, nameof(playerConfig));
             GameGuard.NotNull(baseLayerConfig, nameof(baseLayerConfig));
             GameGuard.NotNull(biomeLayersConfig, nameof(biomeLayersConfig));
@@ -71,10 +75,12 @@ namespace FutharksAdventure.Game
             _cinemachineCamera = cinemachineCamera;
             _gridView = gridView;
             _occupancyView = occupancyView;
+            _throwView = throwView;
+            _damageFeedbackView = damageFeedbackView;
             _playerStatsDisplay = playerStatsDisplay;
             _scoreDisplay = scoreDisplay;
-            _throwDisplay = throwDisplay;
             _projectilePrefab = projectilePrefab;
+            _floatingTextPrefab = floatingTextPrefab;
             _playerConfig = playerConfig;
             _baseLayerConfig = baseLayerConfig;
             _biomeLayersConfig = biomeLayersConfig;
@@ -92,9 +98,10 @@ namespace FutharksAdventure.Game
             _eventBus = new EventBus();
             _scoreKeeper = new ScoreKeeper(_eventBus);
             _player = EntityGenerator.CreatePlayer(_playerConfig.ToPlayerDto(out _playerPrefab));
+            _throwView.Init(_eventBus, _gridView, _projectilePrefab);
+            _damageFeedbackView.Init(_eventBus, _gridView, _floatingTextPrefab);
             _scoreDisplay.Init(_eventBus, _scoreKeeper);
             _playerStatsDisplay.Init(_eventBus, _player);
-            _throwDisplay.Init(_projectilePrefab, _eventBus, _gridView);
 
             SetRunSeed();
             SetFloorNumber();
