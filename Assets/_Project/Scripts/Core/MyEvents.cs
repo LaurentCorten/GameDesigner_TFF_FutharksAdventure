@@ -116,6 +116,19 @@ namespace FutharksAdventure.Core
     public readonly struct FloorCompleted { }
 
     /// <summary>
+    /// A new floor is built and ready to be played.
+    /// </summary>
+    public readonly struct FloorStarted
+    {
+        public int FloorNumber { get; }
+
+        public FloorStarted(int floorNumber)
+        {
+            FloorNumber = floorNumber;
+        }
+    }
+
+    /// <summary>
     /// The new score is read on the ScoreKeeper.
     /// </summary>
     public readonly struct ScoreChanged { }

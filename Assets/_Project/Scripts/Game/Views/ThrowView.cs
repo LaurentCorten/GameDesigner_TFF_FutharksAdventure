@@ -15,7 +15,7 @@ namespace FutharksAdventure.Game
         private GridView _gridView;
 
 
-        public void Init(Projectile projectilePrefab, EventBus eventBus, GridView gridView)
+        public void Init(EventBus eventBus, GridView gridView, Projectile projectilePrefab)
         {
             GameGuard.NotNull(projectilePrefab, nameof(projectilePrefab));
             GameGuard.NotNull(gridView, nameof(gridView));

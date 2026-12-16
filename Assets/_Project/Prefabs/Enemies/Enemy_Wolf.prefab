@@ -52,13 +52,21 @@ PrefabInstance:
       propertyPath: m_Name
       value: Enemy_Wolf
       objectReference: {fileID: 0}
+    - target: {fileID: 4524554938396310844, guid: c402f78cf94999149aa70001c3f0aada, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4935160554766349000, guid: c402f78cf94999149aa70001c3f0aada, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: -458185587419916677, guid: 2bfa989fc4d24374c951b9c916cd4bc2, type: 3}
     - target: {fileID: 4935160554766349000, guid: c402f78cf94999149aa70001c3f0aada, type: 3}
       propertyPath: m_Color.b
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4935160554766349000, guid: c402f78cf94999149aa70001c3f0aada, type: 3}
       propertyPath: m_Color.g
-      value: 0.34901962
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4935160554766349000, guid: c402f78cf94999149aa70001c3f0aada, type: 3}
       propertyPath: m_Color.r

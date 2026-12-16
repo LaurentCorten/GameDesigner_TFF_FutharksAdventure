@@ -8,6 +8,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 457474700422395832, guid: c402f78cf94999149aa70001c3f0aada, type: 3}
+      propertyPath: _spriteFacesLeft
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 738562660031874141, guid: c402f78cf94999149aa70001c3f0aada, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -52,17 +56,25 @@ PrefabInstance:
       propertyPath: m_Name
       value: Enemy_Draugr
       objectReference: {fileID: 0}
+    - target: {fileID: 4524554938396310844, guid: c402f78cf94999149aa70001c3f0aada, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4935160554766349000, guid: c402f78cf94999149aa70001c3f0aada, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 912570506010775176, guid: aa1cc1c0b59ff624bbd320f4e87929de, type: 3}
     - target: {fileID: 4935160554766349000, guid: c402f78cf94999149aa70001c3f0aada, type: 3}
       propertyPath: m_Color.b
-      value: 0.8509804
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4935160554766349000, guid: c402f78cf94999149aa70001c3f0aada, type: 3}
       propertyPath: m_Color.g
-      value: 0.36470592
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4935160554766349000, guid: c402f78cf94999149aa70001c3f0aada, type: 3}
       propertyPath: m_Color.r
-      value: 0.75053614
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6440636032815909972, guid: c402f78cf94999149aa70001c3f0aada, type: 3}
       propertyPath: m_text

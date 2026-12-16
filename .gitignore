@@ -20,6 +20,13 @@
 /[Uu]ser[Ss]ettings/
 *.log
 
+# --- Assets non redistribuables (on garde les .meta pour les GUID) ---
+/Assets/_Project/Arts/Proto_Restricted/**/*.png
+/Assets/Fonts/viking/*
+!/Assets/Fonts/viking/*.meta
+!/Assets/Fonts/viking/*.mat
+
+
 # By default unity supports Blender asset imports, *.blend1 blender files do not need to be committed to version control.
 *.blend1
 *.blend1.meta
