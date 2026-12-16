@@ -23,12 +23,13 @@ namespace FutharksAdventure.Game
         [SerializeField] private OccupancyView _occupancyView;
         [SerializeField] private ThrowView _throwView;
         [SerializeField] private DamageFeedbackView _damageFeedbackView;
+        [SerializeField] private PlayerHurtFlash _playerHurtFlash;
         [SerializeField] private PlayerStatsDisplay _playerStatsDisplay;
         [SerializeField] private ScoreDisplay _scoreDisplay;
         [SerializeField] private MenuPanel _menuPanel;
         [SerializeField] private DeathPanel _deathPanel;
+        [SerializeField] private FloorBanner _floorBanner;
         [SerializeField] private HudPanel _hudPanel;
-        [SerializeField] private PlayerHurtFlash _playerHurtFlash;
 
         [Header("Prefabs")]
         [SerializeField] private Projectile _projectilePrefab;
@@ -83,10 +84,10 @@ namespace FutharksAdventure.Game
                     _occupancyView,
                     _throwView,
                     _damageFeedbackView,
+                    _playerHurtFlash,
                     _playerStatsDisplay,
                     _scoreDisplay,
-                    _playerHurtFlash,
-                    _projectilePrefab,
+                    _floorBanner, _projectilePrefab,
                     _floatingTextPrefab,
                     _playerConfig,
                     _baseLayerConfig,

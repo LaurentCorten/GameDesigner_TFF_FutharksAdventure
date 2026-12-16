@@ -19,9 +19,10 @@ namespace FutharksAdventure.Game
         private readonly OccupancyView _occupancyView;
         private readonly ThrowView _throwView;
         private readonly DamageFeedbackView _damageFeedbackView;
+        private readonly PlayerHurtFlash _playerHurtFlash;
         private readonly PlayerStatsDisplay _playerStatsDisplay;
         private readonly ScoreDisplay _scoreDisplay;
-        private readonly PlayerHurtFlash _playerHurtFlash;
+        private readonly FloorBanner _floorBanner;
         private readonly Projectile _projectilePrefab;
         private readonly FloatingText _floatingTextPrefab;
         private readonly PlayerConfig _playerConfig;
@@ -55,16 +56,17 @@ namespace FutharksAdventure.Game
 
         /// <param name="forcedRunSeed">0 = random seed.</param>
         /// <param name="startingFloor">0 = floor 1.</param>
-        public RunManager(CinemachineCamera cinemachineCamera, GridView gridView, OccupancyView occupancyView, ThrowView throwView, DamageFeedbackView damageFeedbackView, PlayerStatsDisplay playerStatsDisplay, ScoreDisplay scoreDisplay, PlayerHurtFlash playerHurtFlash, Projectile projectilePrefab, FloatingText floatingTextPrefab, PlayerConfig playerConfig, BaseLayerConfig baseLayerConfig, BiomeLayersConfig biomeLayersConfig, InputController inputController, RunResultHolder runResultHolder, int forcedRunSeed, int startingFloor)
+        public RunManager(CinemachineCamera cinemachineCamera, GridView gridView, OccupancyView occupancyView, ThrowView throwView, DamageFeedbackView damageFeedbackView, PlayerHurtFlash playerHurtFlash, PlayerStatsDisplay playerStatsDisplay, ScoreDisplay scoreDisplay, FloorBanner floorBanner, Projectile projectilePrefab, FloatingText floatingTextPrefab, PlayerConfig playerConfig, BaseLayerConfig baseLayerConfig, BiomeLayersConfig biomeLayersConfig, InputController inputController, RunResultHolder runResultHolder, int forcedRunSeed, int startingFloor)
         {
             GameGuard.NotNull(cinemachineCamera, nameof(cinemachineCamera));
             GameGuard.NotNull(gridView, nameof(gridView));
             GameGuard.NotNull(occupancyView, nameof(occupancyView));
             GameGuard.NotNull(throwView, nameof(throwView));
             GameGuard.NotNull(damageFeedbackView, nameof(damageFeedbackView));
+            GameGuard.NotNull(playerHurtFlash, nameof(playerHurtFlash));
             GameGuard.NotNull(playerStatsDisplay, nameof(playerStatsDisplay));
             GameGuard.NotNull(scoreDisplay, nameof(scoreDisplay));
-            GameGuard.NotNull(playerHurtFlash, nameof(playerHurtFlash));
+            GameGuard.NotNull(floorBanner, nameof(floorBanner));
             GameGuard.NotNull(projectilePrefab, nameof(projectilePrefab));
             GameGuard.NotNull(floatingTextPrefab, nameof(floatingTextPrefab));
             GameGuard.NotNull(playerConfig, nameof(playerConfig));
@@ -79,9 +81,10 @@ namespace FutharksAdventure.Game
             _occupancyView = occupancyView;
             _throwView = throwView;
             _damageFeedbackView = damageFeedbackView;
+            _playerHurtFlash = playerHurtFlash;
             _playerStatsDisplay = playerStatsDisplay;
             _scoreDisplay = scoreDisplay;
-            _playerHurtFlash = playerHurtFlash;
+            _floorBanner = floorBanner;
             _projectilePrefab = projectilePrefab;
             _floatingTextPrefab = floatingTextPrefab;
             _playerConfig = playerConfig;
@@ -103,9 +106,10 @@ namespace FutharksAdventure.Game
             _player = EntityGenerator.CreatePlayer(_playerConfig.ToPlayerDto(out _playerPrefab));
             _throwView.Init(_eventBus, _gridView, _projectilePrefab);
             _damageFeedbackView.Init(_eventBus, _gridView, _occupancyView, _floatingTextPrefab);
+            _playerHurtFlash.Init(_eventBus);
             _scoreDisplay.Init(_eventBus, _scoreKeeper);
             _playerStatsDisplay.Init(_eventBus, _player);
-            _playerHurtFlash.Init(_eventBus);
+            _floorBanner.Init(_eventBus);
 
             SetRunSeed();
             SetFloorNumber();
@@ -149,7 +153,7 @@ namespace FutharksAdventure.Game
             TurnManager turnManager = new TurnManager(_player, intentResolver, _eventBus, damageHandler, enemyBrains);
             _inputController.SetTurnManagerRef(turnManager);
             _gridView.Render(_floorGrid);
-
+            _eventBus.Publish(new FloorStarted(_floorNumber));
         }
 
         private void SubscribeToRunEvents()
