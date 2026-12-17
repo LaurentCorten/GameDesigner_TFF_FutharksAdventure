@@ -56,6 +56,7 @@ Laisser la slide quelques secondes à l'écran, puis **alt-tab** vers le jeu.
 3. Expliquer la tension : explorer rapporte du score, mais coûte de la nourriture.
 4. Lancer une hachette : visée automatique, nombre limité.
 5. Prendre la sortie et montrer le score qui monte.
+6. Au passage, faire remarquer le *game feel* (nouveau en v0.2.0) : chiffres de dégâts flottants, clignotement rouge de la créature touchée, bord rouge de l'écran quand on est touché, bannière d'étage.
 
 ### Partie 2 : l'IA des monstres
 
@@ -79,6 +80,7 @@ Puis **alt-tab** pour revenir aux slides.
   1. **Une structure :** le gabarit garantit que tout est relié.
   2. **Du hasard dans la structure :** les tailles des pièces, les croisements.
   3. **Des garde-fous :** les distances minimales, la régénération d'un étage raté.
+- Les captures sont en **vue de debug** (une couleur par type de case) : on y lit mieux la structure qu'avec les sprites.
 - Les fusions : quand deux grandes pièces se touchent, elles fusionnent visuellement, sans mur, mais restent deux pièces distinctes dans les calculs. Ça casse la régularité de la grille à peu de frais. Le montrer sur une capture où ça se voit.
 - Bonus pour un public technique : chaque étage a sa propre seed, dérivée de celle de la run. Une run est donc reproductible à l'identique, ce qui est pratique pour le debug et pour la démo.
 
@@ -119,13 +121,13 @@ Puis **alt-tab** pour revenir aux slides.
   - « Je l'utilise comme un collègue exigeant, pas comme un générateur de code. »
   - « Je dois justifier chaque choix, et je sais expliquer chaque ligne. »
   - « C'est un outil du métier aujourd'hui, et je préfère vous montrer comment je l'utilise. »
-- **Git :** chaque vague bleue est une fonctionnalité développée à part, puis intégrée dans dev. Les grises sont des refactorisations. main ne reçoit que des versions stables, ici la v0.1.0.
+- **Git :** 26 branches en deux mois. Chaque vague vert-de-gris est une fonctionnalité développée à part, puis intégrée dans dev. Les grises sont des refactorisations. main ne reçoit que des versions stables, aujourd'hui la v0.2.0.
 
 ---
 
 ## 10. Et ensuite ?
 
-- Parcourir rapidement la frise : v0.1.0, puis le palier 0.5, puis la vertical slice, puis le jeu complet.
+- Parcourir rapidement la frise : v0.2.0 (prototype avec sprites et retours visuels), puis le palier 0.5, puis la vertical slice, puis le jeu complet.
 - La difficulté « gestion de projet », en 30 secondes :
   - « Mon objectif était une vertical slice. »
   - « À mi-parcours, j'ai vu que je n'y arriverais pas sans sacrifier la qualité. »

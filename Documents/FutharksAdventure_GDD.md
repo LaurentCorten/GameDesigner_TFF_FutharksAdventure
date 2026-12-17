@@ -2,7 +2,7 @@
 
 **Auteur :** Laurent Corten
 
-**Version :** 0.1.0 · **Créé le :** 15/10/2026 · **Dernière mise à jour :** 13/12/2026
+**Version :** 0.2.0 · **Créé le :** 15/10/2026 · **Dernière mise à jour :** 17/12/2026
 
 **Engine :** Unity 6 (C#)
 
@@ -13,9 +13,9 @@
 **USP :**
 - "Un pas, un tour, une bouchée. Jusqu'où irez-vous avant de tomber ?"
 - "Le roguelike à l'état pur : Simple à prendre en main, impitoyable à maîtriser !"
-- "Neuf royaumes, neuf ambiances, une seule place au sommet. Gravez-y votre nom avant que vos ami.es ne vous la volent !"
+- "Neuf royaumes, neuf ambiances, une seule place au sommet. Gravez-y votre nom avant que vos ami.es ne s'y installent !"
 
-*Ce document décrit le jeu visé. Ce que contient réellement le prototype (v0.1.0) est précisé au [chapitre 10](#10-prototype).*
+*Ce document décrit le jeu visé. Ce que contient réellement le prototype (v0.2.0) est précisé au [chapitre 10](#10-prototype).*
 
 *Futhark's Adventure est un projet personnel, sans lien avec Motion Twin.*
 
@@ -610,7 +610,7 @@ L'interface reprend les codes de la culture nordique, tout en restant sobre pour
 
 | Élément | Choix |
 |---|---|
-| Police de caractère | Police d'inspiration viking de type "Viking Normal" [À confirmer] |
+| Police de caractère | Police d'inspiration viking [À définir] |
 | Forme des cadres et boutons | Bords **"cassés"** : rectangles dont les angles sont coupés (formes octogonales) |
 | Ornements | **Motifs tribaux** : entrelacs, nœuds, frises géométriques répétées |
 | Format | 16:9 en paysage ; variante portrait pour le tactile (chapitre 8) |
@@ -649,7 +649,7 @@ Rôle du son dans le gameplay : les retours sonores doivent confirmer chaque act
 
 ### 9.7 Éléments à trancher
 
-- Assets graphiques : **externes** (achat possible si le prix reste raisonnable) ; choix du pack et vérification des licences (assets et police) : [À définir].
+- Assets graphiques définitifs du jeu (création ou achat, vérification des licences des assets et des polices) : [À définir]. Le prototype utilise des assets externes temporaires (chapitre 10).
 - Nombre d'assets à produire pour le prototype : voir chapitre 10.
 - Options d'accessibilité visuelle (contraste, taille du texte, daltonisme) : [À définir].
 
@@ -659,11 +659,11 @@ Rôle du son dans le gameplay : les retours sonores doivent confirmer chaque act
 
 Le prototype est une version jouable de bout en bout qui prouve que la boucle de jeu fonctionne : démarrer une run, explorer plusieurs étages générés procéduralement, combattre des monstres, gérer ses ressources, puis voir son score. Il correspond grosso modo au **premier biome** du jeu dans sa version la plus épurée.
 
-Une vraie vertical slice inclura en plus les paliers complémentaires (10.3), mais dans le cadre de mon Travail de Fin de Formation, l'objectif est de produire un proto viable correspondant au **palier 0**, livré en **v0.1.0**. Pour tenir l'échéance, le boss et le loot ont été reportés au palier 0.5 (voir 10.3).
+Une vraie vertical slice inclura en plus les paliers complémentaires (10.3), mais dans le cadre de mon Travail de Fin de Formation, l'objectif est de produire un prototype viable correspondant au **palier 0**, livré en **v0.1.0**, puis enrichi en **v0.2.0** des premiers éléments du palier 0.5 (rendu et retours visuels). Pour tenir l'échéance, le boss et le loot ont été reportés au palier 0.5 (voir 10.3).
 
 Support cible : **PC, clavier/souris**. Les contrôles manette et tactile sont décrits au chapitre 4 mais ne font pas partie du prototype.
 
-### 10.2 Contenu de la v0.1.0 (palier 0)
+### 10.2 Contenu de la v0.2.0
 
 | Domaine | Contenu |
 |---|---|
@@ -676,8 +676,10 @@ Support cible : **PC, clavier/souris**. Les contrôles manette et tactile sont d
 | Score | Étages terminés et monstres tués (chapitre 3) |
 | HUD | Barre de vie, nourriture, hachettes, score (chapitre 8) |
 | Menus et fin de run | Menu principal ; écran de fin en pop-up (score, étage atteint, seed de la run) ; retour au menu |
+| Rendu | Sprites temporaires (assets externes crédités dans le ReadMe) ; polices Viking (titres, boutons, valeurs numériques) et Almendra (texte) ; charte UI : fond bleu nuit, titres or, boutons vert-de-gris, texte gris pierre, rouge sang pour la mort. Ces choix valent pour le prototype et ne préjugent pas de la direction artistique définitive (chapitre 9) |
+| Retours visuels | Chiffres de dégâts flottants, clignotement rouge de la créature touchée, fondu à la mort d'un ennemi, bord rouge de l'écran quand le joueur est touché, bannière de début d'étage, orientation des créatures et de la hachette |
 
-**Hors v0.1.0** (même si ces éléments apparaissent dans les autres chapitres) : boss, loot (dont la potion de vie), brouillard, leaderboard, menu pause, attaque à distance des monstres, mécaniques spéciales du boss, monnaie et marchands, équipement, bijoux, ceinture, runes et sorts, item de transformation, grandes potions de vie, familiers, artefacts, autres biomes, Odin, mécaniques de biome, test de touche (Dex), manette, tactile.
+**Hors v0.2.0** (même si ces éléments apparaissent dans les autres chapitres) : boss, loot (dont la potion de vie), brouillard, leaderboard, menu pause, attaque à distance des monstres, mécaniques spéciales du boss, monnaie et marchands, équipement, bijoux, ceinture, runes et sorts, item de transformation, grandes potions de vie, familiers, artefacts, autres biomes, Odin, mécaniques de biome, test de touche (Dex), manette, tactile.
 
 Le HUD et les systèmes sont conçus pour accueillir ces ajouts sans refonte.
 
@@ -689,12 +691,12 @@ Les paliers sont ordonnés par priorité. Chaque palier n'est abordé que si le 
 
 **Palier 0.5 - Éléments reportés du palier 0** (priorités à classer)
 
+- ✅ Sprites temporaires, polices et charte UI (v0.2.0) ; restent : Pixel Perfect Camera, harmonisation des Pixels Per Unit, Rule Tile des murs
+- ✅ Retours visuels (v0.2.0) : dégâts, mort, flash à l'écran, bannière d'étage ; reste : ramassage (avec les items)
 - Boss : étage de boss, victoire du prototype
-- Sprites
 - Animations
 - Items de base : nourriture et hachettes pour recharger les stocks, potion de vie
 - Autres items
-- Retours visuels (dégâts, mort, ramassage, textes contextuels)
 - Bruitages
 - Brouillard (zone de vision carrée, chapitre 8)
 
@@ -733,7 +735,7 @@ Hors priorités : leaderboard local (top 10), menu pause, attaque à distance de
 
 ### 10.4 Critères de réussite du prototype
 
-✅ atteint dans la v0.1.0 · ⏳ attend le palier 0.5
+✅ atteint dans la v0.2.0 · ⏳ attend le palier 0.5
 
 - ✅ Une run complète est jouable de l'écran de démarrage jusqu'à l'écran de fin (défaite uniquement : la victoire attend le boss).
 - ❔ La boucle "explorer - combattre - gérer sa nourriture" est compréhensible sans explication.
@@ -749,6 +751,7 @@ Hors priorités : leaderboard local (top 10), menu pause, attaque à distance de
 
 | Version | Date | Changements |
 |---|---|---|
+| 0.2.0 | 17/12/2026 | Mise à jour pour la v0.2.0 du prototype : rendu et retours visuels (chapitre 10) ; assets et police du jeu définitif laissés à définir (chapitre 9) |
 | 0.1.0 | 13/12/2026 | Repasse complète après le prototype : décisions du proto intégrées, chapitre 10 réécrit |
 | - | 26/10/2026 | Refonte en 10 chapitres |
 | - | 15/10/2026 | Première version |
